@@ -1,0 +1,339 @@
+/* ───────────────────────── Circuit Sense design tokens ───────────────────────── */
+:root {
+  --font: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --paper: #f4ebe0;
+  --paper-2: #f9f3ea;
+  --paper-3: #fbf7f1;
+  --card: #f8f0e6;
+  --ink: #1d1b18;
+  --ink-2: #34302b;
+  --muted: #6f6961;
+  --faint: #9a9286;
+  --line: #c6bbac;
+  --line-soft: #ddd3c5;
+
+  /* accents */
+  --pcb: #cfe3b2;        /* soldermask green, pale */
+  --pcb-ink: #2f5d2a;
+  --pcb-soft: #eef3e2;
+  --copper: #c8743a;
+  --copper-soft: #f6dcc4;
+  --amber: #f2c14e;      /* electrons */
+  --amber-soft: #fbedc6;
+  --sky: #b9d6ef;
+  --sky-ink: #24527a;
+  --lilac: #ddd1f0;
+  --lilac-ink: #4c3a75;
+  --rose: #f3c9c4;
+  --rose-ink: #8a2c22;
+
+  /* voltage colors (Falstad-style: high = green, 0 V = grey) */
+  --v-high: #3f9b4b;
+  --v-zero: #a49c90;
+
+  --shadow-hard: 3px 4px 0 0 var(--ink);
+  --shadow-btn: 1.5px 2.5px 0 0 var(--ink);
+  --shadow-soft: 0 1px 0 0 rgba(255, 255, 255, 0.6), 0 8px 18px -16px rgba(80, 60, 35, 0.45);
+
+  --r-sm: 6px;
+  --r: 9px;
+  --r-lg: 14px;
+
+  --scene-bg: #f7efe4;
+  --scene-dot: rgba(120, 100, 75, 0.22);
+
+  color-scheme: light;
+}
+
+html.dark {
+  --paper: #16140f;
+  --paper-2: #1d1a15;
+  --paper-3: #221f19;
+  --card: #1f1c17;
+  --ink: #efe6d8;
+  --ink-2: #d7ccbb;
+  --muted: #a69c8d;
+  --faint: #7d7468;
+  --line: #4a4339;
+  --line-soft: #37312a;
+
+  --pcb: #3b5a2f;
+  --pcb-ink: #cfe8b5;
+  --pcb-soft: #222b1b;
+  --copper: #e09358;
+  --copper-soft: #4a3020;
+  --amber: #f5c95c;
+  --amber-soft: #43381d;
+  --sky: #2c4a63;
+  --sky-ink: #b9d9f5;
+  --lilac: #3d3352;
+  --lilac-ink: #ddd0f7;
+  --rose: #5b2b26;
+  --rose-ink: #f6c3bc;
+
+  --v-high: #6fd07c;
+  --v-zero: #6b6358;
+
+  --shadow-hard: 3px 4px 0 0 #000;
+  --shadow-btn: 1.5px 2.5px 0 0 #000;
+  --shadow-soft: 0 10px 22px -18px rgba(0, 0, 0, 0.9);
+
+  --scene-bg: #1b1813;
+  --scene-dot: rgba(230, 210, 180, 0.1);
+
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.25s, color 0.25s;
+}
+
+a {
+  color: inherit;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+code,
+.code {
+  font-family: var(--font);
+  background: var(--paper-3);
+  border: 1px solid var(--line-soft);
+  border-radius: 5px;
+  padding: 0.05em 0.4em;
+  font-size: 0.92em;
+}
+
+::selection {
+  background: var(--pcb);
+  color: var(--ink);
+}
+
+/* ───────────────────────── Reusable bits ───────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.55em 1em;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--r);
+  background: var(--paper-3);
+  box-shadow: var(--shadow-btn);
+  cursor: pointer;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform 0.12s, box-shadow 0.12s, background 0.2s;
+  white-space: nowrap;
+}
+
+.btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 2.5px 3.5px 0 0 var(--ink);
+}
+
+.btn:active {
+  transform: translate(1px, 1.5px);
+  box-shadow: 0 0 0 0 var(--ink);
+}
+
+.btn.primary {
+  background: var(--pcb);
+  color: var(--ink);
+}
+
+html.dark .btn.primary {
+  color: var(--pcb-ink);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--r);
+  background: var(--paper-3);
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.icon-btn:hover {
+  border-color: var(--ink);
+}
+
+.icon-btn.active {
+  background: var(--pcb);
+  border-color: var(--ink);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.15em 0.65em;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  background: var(--paper-3);
+  box-shadow: 1.5px 2px 0 0 var(--ink);
+  white-space: nowrap;
+}
+
+.chip.amber {
+  background: var(--amber-soft);
+}
+.chip.green {
+  background: var(--pcb-soft);
+}
+.chip.lilac {
+  background: var(--lilac);
+}
+
+.panel {
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-soft);
+}
+
+.eyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.formula {
+  display: inline-block;
+  font-weight: 800;
+  background: var(--amber-soft);
+  border: 1.5px solid var(--ink);
+  border-radius: 7px;
+  padding: 0.05em 0.5em;
+  box-shadow: 1.5px 2px 0 var(--ink);
+  white-space: nowrap;
+}
+
+.term {
+  font-weight: 700;
+  background: linear-gradient(transparent 55%, var(--pcb) 55%);
+}
+
+.kbd {
+  font-size: 11px;
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  padding: 0 0.4em;
+  color: var(--muted);
+  background: var(--paper-2);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+/* ───────────────────────── SVG scene styles ───────────────────────── */
+.scene-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+  user-select: none;
+}
+
+.scene-svg text {
+  font-family: var(--font);
+}
+
+.wire-outer {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.wire-inner {
+  fill: none;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke 0.35s;
+}
+
+.ink-stroke {
+  stroke: var(--ink);
+}
+
+.part-fill {
+  fill: var(--paper-3);
+}
+
+.clickable {
+  cursor: pointer;
+}
+
+.clickable:hover .hover-ring {
+  opacity: 1;
+}
+
+.hover-ring {
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
