@@ -50,8 +50,8 @@ const done = (slug: string, steps: number) => (progress.value[slug] ?? -1) >= st
       <div class="copy">
         <span class="eyebrow">An interactive electronics course</span>
         <h1>
-          <span class="w">See</span> <span class="w">what</span> <span class="w">the</span>
-          <span class="w"><mark>electrons</mark></span> <span class="w">are</span> <span class="w">doing.</span>
+          <!-- keep on one line: Vue drops whitespace between elements when it contains a newline -->
+          <span class="w">See</span> <span class="w">what</span> <span class="w">the</span> <span class="w"><mark>electrons</mark></span> <span class="w">are</span> <span class="w">doing.</span>
         </h1>
         <p class="lede">
           Learn electronics by poking at live circuits. Close switches, drag resistances, burn out LEDs (for free) and
@@ -61,7 +61,7 @@ const done = (slug: string, steps: number) => (progress.value[slug] ?? -1) >= st
           <NuxtLink v-if="resume" class="btn primary" :to="`/learn/${resume.lesson.slug}/${resume.step}`">
             Continue: {{ resume.lesson.title }} →
           </NuxtLink>
-          <NuxtLink v-else class="btn primary" to="/learn/electricity/1">Start with lesson 1 →</NuxtLink>
+          <NuxtLink v-else class="btn primary" to="/learn/atoms/1">Start with lesson 1 →</NuxtLink>
           <span class="stats">{{ allLessons.length }} lessons · {{ totalSteps }} interactive steps</span>
         </div>
       </div>

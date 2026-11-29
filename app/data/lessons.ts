@@ -1,7 +1,15 @@
 /**
  * The whole course lives here. Each lesson is a sequence of steps; every step
  * carries a `state` object that its scene component animates to with GSAP.
+ * Newer lessons live in ./more/*.ts; they only import types from here, so there's no runtime cycle.
  */
+import { multimeter } from './more/multimeter'
+import { kirchhoff } from './more/kirchhoff'
+import { inductors } from './more/inductors'
+import { mosfets } from './more/mosfets'
+import { timer555 } from './more/timer555'
+import { pwm } from './more/pwm'
+import { microcontrollers } from './more/microcontrollers'
 export type Tag = 'concept' | 'technique' | 'try it' | 'pitfall' | 'recap' | 'analogy' | 'myth'
 
 export interface Quiz {
@@ -48,7 +56,470 @@ export interface Chapter {
 
 export const isLesson = (l: Lesson | SoonLesson): l is Lesson => !('soon' in l)
 
-/* ═══════════════════════════════ 01 · FOUNDATIONS ═══════════════════════════════ */
+/* ═══════════════════════════════ 01 · THE BASICS ═══════════════════════════════ */
+
+const atoms: Lesson = {
+  slug: 'atoms',
+  title: 'Atoms, Electrons & Charge',
+  summary: 'Zoom into matter to find the tiny charged particles that every circuit is really about.',
+  minutes: 10,
+  level: 'Beginner',
+  scene: 'SceneAtoms',
+  learn: [
+    { text: 'What atoms are made of', at: 1 },
+    { text: 'Positive and negative charge', at: 2 },
+    { text: 'Opposite charges attract, like charges repel', at: 3 },
+    { text: 'Why metals have free electrons', at: 4 },
+    { text: 'Static electricity vs electric current', at: 6 },
+    { text: 'What a coulomb and an ampere are', at: 7 },
+  ],
+  steps: [
+    {
+      short: 'Atoms',
+      title: 'Everything is made of atoms',
+      tag: 'concept',
+      body: 'Your desk, the air, a copper wire: all of it is made of <b class="term">atoms</b>, far too small to see. A grain of sand holds more atoms than there are stars in the Milky Way.<br><br>Every atom has a heavy centre, the <b class="term">nucleus</b>, with even tinier <b class="term">electrons</b> whizzing around it. Electricity is the story of those electrons.',
+      tip: { kind: 'know', text: 'This "planets around a sun" picture is simplified. Real electrons behave more like fuzzy clouds, but the simple picture is all you need for circuits.' },
+      changes: ['Zoomed into a single atom'],
+      state: { view: 'atom' },
+    },
+    {
+      short: 'Charge',
+      title: 'Protons, neutrons, electrons',
+      tag: 'concept',
+      body: 'The nucleus holds <b class="term">protons</b>, which carry a <b>positive</b> charge (+), and <b class="term">neutrons</b>, which carry none. Each electron carries a <b>negative</b> charge (−) of exactly the same size.<br><br>Normally an atom has as many electrons as protons, so the charges cancel and the atom is <b class="term">neutral</b>. Use the buttons to add or remove an electron and watch the total charge.',
+      tip: { kind: 'know', text: 'An atom with a missing or extra electron is called an ion. Charge is never created or destroyed; it only moves around.' },
+      changes: ['+ Particle labels', '+ Add / remove electron buttons', '+ Charge counter'],
+      state: { view: 'atom', labels: true, controls: true },
+    },
+    {
+      short: 'Forces',
+      title: 'Opposites attract',
+      tag: 'concept',
+      body: 'Charges push and pull on each other without touching. <b>Opposite</b> charges (+ and −) <b>attract</b>. <b>Like</b> charges (+ and +, or − and −) <b>repel</b>.<br><br>Change the charge on each ball and see how they move. This invisible pull is what pushes electrons through every wire.',
+      tip: { kind: 'know', text: 'A charged object also weakly attracts a neutral one: it nudges the neutral object\'s electrons to one side. That is why a rubbed balloon sticks to a wall.' },
+      changes: ['Two charged balls', '+ Charge pickers for each ball'],
+      state: { view: 'forces', a: 1, b: -1 },
+    },
+    {
+      short: 'Metals',
+      title: 'Metals have free electrons',
+      tag: 'concept',
+      body: 'In most materials every electron stays tied to its own atom. Metals are different. Each copper atom has <b>one outer electron</b> that is barely held, and in solid copper those electrons break loose and wander between the atoms.<br><br>These <b class="term">free electrons</b> form a kind of "electron sea" inside the metal. They zip around randomly, but in every direction at once, so on average they go nowhere.',
+      tip: { kind: 'know', text: 'The random motion is fast, around a thousand kilometres per second. Because it points every which way, it carries no current.' },
+      changes: ['Inside a piece of copper wire', 'Fixed copper atoms (+) and wandering free electrons (−)'],
+      state: { view: 'metal', push: 0 },
+    },
+    {
+      short: 'Static',
+      title: 'Moving charge: static electricity',
+      tag: 'try it',
+      body: 'Rub a balloon on a wool jumper and electrons hop from the wool onto the balloon. Now the balloon has <b>extra</b> electrons (negative) and the wool is <b>missing</b> some (positive).<br><br>Press <b>Rub</b> a few times. The charges are out of balance, so the two attract. That is <b class="term">static electricity</b>: charge that has piled up and sits still.',
+      tip: { kind: 'know', text: 'The small shock from a doorknob is the extra charge rushing away in a tiny spark. For a split second, that is an electric current.' },
+      changes: ['Wool and a balloon, both neutral', '+ Rub button moves electrons'],
+      state: { view: 'static' },
+    },
+    {
+      short: 'Current',
+      title: 'Push them all one way: current',
+      tag: 'concept',
+      body: 'Back inside the copper. Now connect a battery: its <b>−</b> end repels electrons and its <b>+</b> end attracts them. On top of the random jiggling, every free electron starts to <b>drift</b> towards the + end.<br><br>That steady drift of charge is an <b class="term">electric current</b>. Use the slider to change the push and watch the drift speed up.',
+      tip: { kind: 'myth', text: 'Myth: "electricity is electrons racing through the wire at light speed." The drift is slow, often under a millimetre per second. What travels fast is the push, like a long tube already full of marbles.' },
+      changes: ['+ Battery connected: − on the left, + on the right', '+ Push slider', 'Electrons drift right'],
+      state: { view: 'metal', push: 0.55, controls: true },
+    },
+    {
+      short: 'Counting',
+      title: 'Counting charge: coulombs and amps',
+      tag: 'concept',
+      body: 'One electron is far too small to count with, so we bundle them. One <b class="term">coulomb</b> (C) is about <b>6 240 000 000 000 000 000</b> electrons.<br><br>Current is how many coulombs pass a point each second. One coulomb per second is one <b class="term">ampere</b> (A). The gate in the scene counts electrons as they cross it, though each dot really stands for an enormous bundle of them.',
+      tip: { kind: 'know', text: 'A phone charger cable carries 1 to 3 A. That is billions of billions of electrons crossing every second, each one barely creeping along.' },
+      changes: ['+ Counting gate', '+ Net crossings per second'],
+      state: { view: 'metal', push: 0.55, counter: true, controls: true },
+    },
+    {
+      short: 'Recap',
+      title: 'Recap',
+      tag: 'recap',
+      body: '<ul><li>Matter is made of <b>atoms</b>: protons (+), neutrons (0) and electrons (−).</li><li><b>Opposite</b> charges attract, <b>like</b> charges repel.</li><li>Metals have <b>free electrons</b> that can move between atoms.</li><li><b>Static</b> electricity is charge piled up; <b>current</b> is charge moving steadily one way.</li><li>1 ampere = 1 coulomb of charge passing per second.</li></ul>',
+      state: { view: 'metal', push: 0.55, counter: true, controls: true },
+      quiz: {
+        q: 'Why does copper conduct electricity so well?',
+        options: ['It contains extra protons', 'Its outer electrons are free to move between atoms', 'It stores electricity inside its atoms', 'Copper atoms themselves flow along the wire'],
+        answer: 1,
+        why: 'Each copper atom lets go of one outer electron. Those free electrons can drift through the metal, so a small push makes a current. The atoms themselves stay put.',
+      },
+    },
+  ],
+}
+
+const conductors: Lesson = {
+  slug: 'conductors',
+  title: 'Conductors & Insulators',
+  summary: 'Drop different materials into a circuit and find out which ones let charge through, and why.',
+  minutes: 8,
+  level: 'Beginner',
+  scene: 'SceneMaterials',
+  learn: [
+    { text: 'What makes a conductor', at: 2 },
+    { text: 'What makes an insulator', at: 3 },
+    { text: 'Materials in between', at: 4 },
+    { text: 'Why wires are copper wrapped in plastic', at: 5 },
+    { text: 'Your body conducts too', at: 7 },
+  ],
+  steps: [
+    {
+      short: 'Test rig',
+      title: 'A circuit with a gap',
+      tag: 'concept',
+      body: 'Here is a 9 V battery and a bulb, but the bottom wire has a <b>gap</b> with a slot in it. Whatever we put in the slot becomes part of the loop.<br><br>Right now the slot holds only air, and the bulb stays dark. The magnifier shows what is happening inside the slot at atom scale.',
+      changes: ['Battery 9 V', 'Test slot: air', 'Magnifier on the slot'],
+      state: { material: 'air' },
+    },
+    {
+      short: 'Copper',
+      title: 'Copper: a conductor',
+      tag: 'concept',
+      body: 'Slide in a copper bar. The bulb lights at full brightness, exactly as if the wire had no gap.<br><br>Look in the magnifier: copper is full of <b>free electrons</b>, so the battery\'s push moves them easily. A material that lets charge flow easily is a <b class="term">conductor</b>.',
+      tip: { kind: 'know', text: 'Silver conducts slightly better than copper, but copper is far cheaper. Gold is used on connectors because it never corrodes.' },
+      changes: ['Test slot: copper', 'Bulb: full brightness'],
+      state: { material: 'copper' },
+    },
+    {
+      short: 'Plastic',
+      title: 'Plastic: an insulator',
+      tag: 'concept',
+      body: 'Swap in plastic. The bulb goes dark.<br><br>In plastic every electron is tightly bound to its own atom. They can jiggle in place, but they cannot travel, so no charge gets through. A material like this is an <b class="term">insulator</b>. Rubber, glass, dry wood and air are insulators too.',
+      tip: { kind: 'know', text: 'Copper conducts roughly 100 000 000 000 000 000 000 times better than plastic. Few physical properties span such an enormous range.' },
+      changes: ['Test slot: plastic', 'Bulb: off', 'Magnifier: electrons stuck to their atoms'],
+      state: { material: 'plastic' },
+    },
+    {
+      short: 'In between',
+      title: 'Somewhere in between',
+      tag: 'concept',
+      body: 'Not everything is a perfect conductor or a perfect insulator. The graphite in a pencil has <em>some</em> free electrons: the bulb glows, but only dimly.<br><br>Salt water conducts in a different way: dissolved salt splits into charged <b class="term">ions</b> that can swim through the water. How much a material resists the flow is called its <b class="term">resistance</b>, which you will meet properly in the Ohm\'s law lesson.',
+      tip: { kind: 'know', text: 'Pure water is actually a poor conductor. Tap water, sea water and sweat conduct well because of the salts and minerals dissolved in them.' },
+      changes: ['Test slot: pencil graphite', 'Bulb: dim'],
+      state: { material: 'graphite' },
+    },
+    {
+      short: 'Wires',
+      title: 'Why wires look like this',
+      tag: 'technique',
+      body: 'Now look at a real wire in cross-section. It uses <b>both</b> kinds of material: a <b>copper core</b> to carry the current, wrapped in a <b>plastic jacket</b> so the current can\'t escape into your fingers or into the wire next to it.<br><br>Every cable you own, from a USB lead to a kettle cord, is built like this.',
+      tip: { kind: 'know', text: 'Flexible wire uses many thin copper strands instead of one thick one, so it can bend without breaking.' },
+      changes: ['Magnifier: cable cross-section', 'Copper core + plastic insulation'],
+      state: { material: 'copper', cable: true },
+    },
+    {
+      short: 'Try it',
+      title: 'Your turn: test everything',
+      tag: 'try it',
+      body: 'Pick any material and watch the bulb, the current and the magnifier. Try to sort them into three groups: <b>conductors</b>, <b>poor conductors</b> and <b>insulators</b>.',
+      changes: ['+ Material picker'],
+      state: { material: 'aluminium', picker: true },
+    },
+    {
+      short: 'You',
+      title: 'Pitfall: you are a conductor too',
+      tag: 'pitfall',
+      body: 'Your body is mostly salty water, so it conducts. Dry skin resists strongly (around 100 kΩ from hand to hand), so 9 V pushes only about <b>90 µA</b> through you. You won\'t even feel it.<br><br>Wet skin can drop that resistance a hundredfold, and mains voltage is 25 times higher than 9 V. That combination can be deadly. The Energy & Safety lesson covers this in detail.',
+      tip: { kind: 'warn', text: 'Never experiment with mains electricity (the wall socket). Everything in this course is meant for batteries of 12 V or less.' },
+      changes: ['Test slot: human hand (dry)', 'Current: about 90 µA'],
+      state: { material: 'body', picker: true },
+    },
+    {
+      short: 'Recap',
+      title: 'Recap',
+      tag: 'recap',
+      body: '<ul><li><b>Conductors</b> (metals) have free electrons, so charge flows easily.</li><li><b>Insulators</b> (plastic, rubber, glass, air) hold their electrons tightly, so almost nothing flows.</li><li>Some materials sit in between (graphite, salt water).</li><li>Wires combine both: a copper core inside plastic insulation.</li></ul>',
+      state: { material: 'copper', picker: true },
+      quiz: {
+        q: 'Why is the copper in a cable wrapped in plastic?',
+        options: ['To make the copper conduct better', 'To keep the current inside the copper and away from people and other wires', 'To store charge for later', 'Plastic is cheaper than copper'],
+        answer: 1,
+        why: 'Plastic is an insulator. It keeps the current flowing along the copper core instead of leaking into your hand or into a neighbouring wire.',
+      },
+    },
+  ],
+}
+
+const circuits: Lesson = {
+  slug: 'circuits',
+  title: 'What Makes a Circuit',
+  summary: 'Source, path, load and control: build a circuit, break it, and short it out safely.',
+  minutes: 9,
+  level: 'Beginner',
+  scene: 'SceneCircuit',
+  learn: [
+    { text: 'The four parts of every circuit', at: 1 },
+    { text: 'Open vs closed circuits', at: 3 },
+    { text: 'Where the energy goes', at: 4 },
+    { text: 'What a short circuit is', at: 5 },
+    { text: 'How a fuse protects you', at: 6 },
+  ],
+  steps: [
+    {
+      short: 'Parts',
+      title: 'Four ingredients',
+      tag: 'concept',
+      body: 'Every circuit, from a torch to a computer, has the same four ingredients:<ul><li>a <b class="term">source</b> that provides the push (a battery)</li><li>a <b class="term">path</b> for the charge (wires)</li><li>a <b class="term">load</b> that does something useful with the energy (a bulb)</li><li>usually a <b class="term">control</b> to turn it on and off (a switch)</li></ul>',
+      changes: ['Battery, wires, bulb, switch', '+ Role labels'],
+      state: { roles: true, closed: false },
+    },
+    {
+      short: 'Closed',
+      title: 'A closed circuit',
+      tag: 'concept',
+      body: 'Close the switch and the path forms an unbroken loop from the battery\'s + terminal, through the bulb, and back to its − terminal. Current flows and the bulb lights.<br><br>This is a <b class="term">closed circuit</b>.',
+      changes: ['Switch: closed', 'Current flows', 'Bulb: on'],
+      state: { roles: true, closed: true },
+    },
+    {
+      short: 'Open',
+      title: 'Break it anywhere',
+      tag: 'try it',
+      body: 'Now the bottom wire has been cut. The switch is still closed, but the bulb goes out: a gap <b>anywhere</b> in the loop stops the current <b>everywhere</b>.<br><br>That is an <b class="term">open circuit</b>. A switch is just a controlled way of making a gap. Click the bottom wire to repair it or cut it again.',
+      tip: { kind: 'know', text: 'Most "it doesn\'t work" problems in hobby electronics are open circuits: a loose jumper wire, a cold solder joint, or a dead battery contact.' },
+      changes: ['Bottom wire: cut', 'Current: 0', '+ Click the wire to cut or repair it'],
+      state: { closed: true, cut: true },
+    },
+    {
+      short: 'Energy',
+      title: 'The load does the work',
+      tag: 'concept',
+      body: 'The battery turns <b>chemical energy</b> into electrical energy. The charges carry that energy round the loop, and the bulb turns it into <b>light</b> and <b>heat</b>.<br><br>The electrons are not used up: they come back to the battery to be pushed round again. Only the energy is handed over.',
+      tip: { kind: 'know', text: 'An old-style filament bulb is a better heater than a lamp: around 90% of its energy comes out as heat. LEDs turn far more of it into light.' },
+      changes: ['Wire repaired', '+ Energy labels: chemical → electrical → light + heat'],
+      state: { closed: true, energy: true },
+    },
+    {
+      short: 'Short',
+      title: 'A short circuit',
+      tag: 'pitfall',
+      body: 'Here a bare wire has been connected straight across the bulb. Charge always takes every available path, and this shortcut has almost <b>no resistance</b>, so nearly all the current rushes through it instead of the bulb.<br><br>The bulb goes dark, and the current jumps to around <b>6 A</b>, twenty times normal. The wires get hot and the battery heats up fast. This is a <b class="term">short circuit</b>.',
+      tip: { kind: 'warn', text: 'A shorted lithium battery can overheat, swell and catch fire. Never let a bare wire, a coin or keys bridge a battery\'s terminals.' },
+      changes: ['+ Shortcut wire across the bulb', 'Current: about 6 A', 'Bulb: off, wires: hot'],
+      state: { closed: true, short: true },
+    },
+    {
+      short: 'Fuse',
+      title: 'How a fuse saves the day',
+      tag: 'technique',
+      body: 'Add a <b class="term">fuse</b> to the loop: a thin wire designed to melt if the current gets too high. This one is rated at 1 A.<br><br>The normal 0.3 A passes happily. When the short pulls 6 A, the fuse wire melts in a flash, opens the circuit, and the danger stops. Click the shortcut wire to remove it and add it again, or click the blown fuse to fit a new one.',
+      tip: { kind: 'know', text: 'Circuit breakers at home do the same job, but they can be reset instead of replaced. Many battery packs have a protection chip that does it electronically.' },
+      changes: ['+ Fuse rated 1 A', 'Short circuit → fuse blows → current 0'],
+      state: { closed: true, short: true, fuse: true },
+    },
+    {
+      short: 'Try it',
+      title: 'Your turn',
+      tag: 'try it',
+      body: 'Use the controls to build any combination: open or close the switch, cut the wire, add the short, and decide whether to fit a fuse. Predict what the bulb and meter will do before you click.',
+      changes: ['+ Controls for switch, cut, short and fuse'],
+      state: { closed: true, fuse: true, controls: true },
+    },
+    {
+      short: 'Recap',
+      title: 'Recap',
+      tag: 'recap',
+      body: '<ul><li>A circuit needs a <b>source</b>, a <b>path</b>, a <b>load</b> and usually a <b>control</b>.</li><li>A gap anywhere makes an <b>open circuit</b>: no current anywhere.</li><li>The load converts the <b>energy</b>; the charge just goes round.</li><li>A <b>short circuit</b> bypasses the load, so a dangerous current flows.</li><li>A <b>fuse</b> melts and opens the circuit when the current is too high.</li></ul>',
+      state: { closed: true, fuse: true, controls: true },
+      quiz: {
+        q: 'A wire accidentally connects the two ends of a bulb. What happens?',
+        options: ['The bulb gets brighter', 'Nothing changes', 'The bulb goes dark and a large current flows through the wire', 'The battery stops pushing'],
+        answer: 2,
+        why: 'The wire offers a path with almost no resistance, so the current bypasses the bulb. Without the bulb limiting it, the current becomes very large: a short circuit.',
+      },
+    },
+  ],
+}
+
+const units: Lesson = {
+  slug: 'units',
+  title: 'Units, Prefixes & Symbols',
+  summary: 'Learn the language of electronics: volts, amps, ohms and watts, milli and kilo, and schematic symbols.',
+  minutes: 10,
+  level: 'Beginner',
+  scene: 'SceneSymbols',
+  learn: [
+    { text: 'The four core quantities and their units', at: 1 },
+    { text: 'Prefixes: µ, m, k and M', at: 2 },
+    { text: 'Shorthand like 4k7 and 100n', at: 3 },
+    { text: 'Schematic symbols for common parts', at: 5 },
+    { text: 'Reading a simple schematic', at: 6 },
+  ],
+  steps: [
+    {
+      short: 'Units',
+      title: 'Four quantities you will use daily',
+      tag: 'concept',
+      body: 'Almost everything in beginner electronics comes down to four quantities:<ul><li><b>Voltage</b>, the push, in <b>volts (V)</b></li><li><b>Current</b>, the flow, in <b>amperes (A)</b>, usually just "amps"</li><li><b>Resistance</b>, how hard it is to push through, in <b>ohms (Ω)</b></li><li><b>Power</b>, how fast energy is used, in <b>watts (W)</b></li></ul>',
+      tip: { kind: 'know', text: 'In formulas, current is written I (from the French "intensité"), not C. So Ohm\'s law is V = I × R.' },
+      changes: ['Four quantity cards'],
+      state: { view: 'units' },
+    },
+    {
+      short: 'Prefixes',
+      title: 'Prefixes: milli, kilo and friends',
+      tag: 'concept',
+      body: 'Electronic values span a huge range, so we use <b class="term">prefixes</b> instead of long rows of zeros. Each step is a factor of 1000:<ul><li><b>µ</b> micro = one millionth</li><li><b>m</b> milli = one thousandth</li><li><b>k</b> kilo = one thousand</li><li><b>M</b> mega = one million</li></ul>Drag the slider and watch the same value written different ways.',
+      tip: { kind: 'warn', text: 'Capitalisation matters: m (milli) is a billion times smaller than M (mega).' },
+      changes: ['Prefix ruler', '+ Value slider and unit picker'],
+      state: { view: 'prefix', value: 0.02, unit: 'A' },
+    },
+    {
+      short: 'Shorthand',
+      title: 'Values you will see on parts',
+      tag: 'technique',
+      body: 'Click the examples to put them on the ruler. You will meet these every day: a <b>20 mA</b> LED, a <b>4.7 kΩ</b> resistor, a <b>100 µF</b> capacitor.<br><br>On schematics the prefix often replaces the decimal point, because a dot can vanish when a drawing is copied: <b>4k7</b> means 4.7 kΩ, <b>2R2</b> means 2.2 Ω and <b>1M</b> means 1 MΩ.',
+      changes: ['+ Clickable real-world examples'],
+      state: { view: 'prefix', value: 4700, unit: 'Ω', examples: true },
+    },
+    {
+      short: 'Parts',
+      title: 'Real parts…',
+      tag: 'concept',
+      body: 'These are the parts you have met so far, drawn the way they actually look: a battery, a resistor, a bulb, a switch and an LED.<br><br>Drawing them like this every time would be slow and messy, especially for circuits with hundreds of parts.',
+      changes: ['Five components drawn realistically'],
+      state: { view: 'symbols', morph: false },
+    },
+    {
+      short: 'Symbols',
+      title: '…and their symbols',
+      tag: 'concept',
+      body: 'So engineers draw each part as a simple <b class="term">schematic symbol</b>. Notice the battery: its <b>long</b> line is the + terminal and its <b>short</b> line is the − terminal. The LED symbol is an arrow showing which way current can flow, with little arrows for the light.<br><br>Hover a symbol to highlight its real part.',
+      tip: { kind: 'know', text: 'Symbols vary a little by country. A resistor is a zigzag in the US style and a plain rectangle in the European (IEC) style. Both mean the same thing.' },
+      changes: ['+ Schematic symbol under each part'],
+      state: { view: 'symbols', morph: true },
+    },
+    {
+      short: 'Schematic',
+      title: 'Reading a schematic',
+      tag: 'technique',
+      body: 'A <b class="term">schematic</b> is a map of connections, not a picture of the layout. On the left is a real LED circuit; on the right is its schematic, deliberately drawn in a different shape but with exactly the same connections.<br><br>Lines are wires. Their length and shape don\'t matter, only what they connect. Hover any part to find its partner on the other side.',
+      tip: { kind: 'know', text: 'Two very differently shaped drawings can describe exactly the same circuit, as long as the same terminals are connected.' },
+      changes: ['Real circuit on the left', 'Schematic on the right', '+ Hover to match parts'],
+      state: { view: 'schematic' },
+    },
+    {
+      short: 'Dots',
+      title: 'Junctions, crossings and ground',
+      tag: 'technique',
+      body: 'Three more conventions:<ul><li>A <b>dot</b> where wires meet means they <b>are connected</b>.</li><li>Wires that <b>cross without a dot</b> are <b>not</b> connected.</li><li>The <b class="term">ground</b> symbol marks the 0 V reference point that other voltages are measured from. In a battery circuit, it is usually the − terminal.</li></ul>',
+      changes: ['+ Junction, crossing and ground symbols'],
+      state: { view: 'schematic', extras: true },
+    },
+    {
+      short: 'Recap',
+      title: 'Recap',
+      tag: 'recap',
+      body: '<ul><li>Voltage <b>V</b> (volts), current <b>I</b> (amps), resistance <b>R</b> (ohms, Ω), power <b>P</b> (watts).</li><li>Prefixes step by ×1000: <b>µ</b> → <b>m</b> → base → <b>k</b> → <b>M</b>.</li><li>4k7 = 4.7 kΩ, 100n = 100 nF.</li><li>A schematic shows <b>connections</b>, not physical layout. Dot = joined, no dot = crossing.</li></ul>',
+      state: { view: 'schematic', extras: true },
+      quiz: {
+        q: 'How many milliamps are in 0.25 A?',
+        options: ['2.5 mA', '25 mA', '250 mA', '2500 mA'],
+        answer: 2,
+        why: '1 A = 1000 mA, so 0.25 A × 1000 = 250 mA.',
+      },
+    },
+  ],
+}
+
+const power: Lesson = {
+  slug: 'power',
+  title: 'Energy, Power & Safety',
+  summary: 'Watts, watt-hours and mAh, and why 9 V is harmless while the wall socket is not.',
+  minutes: 10,
+  level: 'Beginner',
+  scene: 'ScenePower',
+  learn: [
+    { text: 'Power = voltage × current', at: 1 },
+    { text: 'Energy = power × time (Wh, kWh)', at: 3 },
+    { text: 'How long a battery lasts (mAh)', at: 4 },
+    { text: 'It is current through the body that harms', at: 5 },
+    { text: 'Safe habits for your workbench', at: 7 },
+  ],
+  steps: [
+    {
+      short: 'Power',
+      title: 'Power: how fast energy is used',
+      tag: 'concept',
+      body: '<b class="term">Power</b> is how quickly energy is converted, measured in <b>watts (W)</b>. In a circuit it is simply:<div class="formula">P = V × I</div>A 12 V lamp drawing 2 A uses 24 W: every second it turns 24 joules of electrical energy into light and heat.',
+      changes: ['12 V source, lamp load', 'Power readout'],
+      state: { view: 'power', volts: 12, ohms: 6 },
+    },
+    {
+      short: 'Push or flow',
+      title: 'More push or more flow',
+      tag: 'try it',
+      body: 'Drag the sliders. Doubling the voltage on the same lamp doubles the current too, so the power goes up <b>four times</b>.<br><br>That is why voltage matters so much: small changes in push make big changes in power.',
+      tip: { kind: 'know', text: 'Your laptop charger and a kettle both plug into the same socket voltage. The kettle simply draws far more current: around 10 A versus less than 1 A.' },
+      changes: ['+ Voltage and resistance sliders'],
+      state: { view: 'power', volts: 12, ohms: 6, controls: true },
+    },
+    {
+      short: 'Energy',
+      title: 'Energy adds up over time',
+      tag: 'concept',
+      body: 'Power is a <em>rate</em>. <b class="term">Energy</b> is the total: power multiplied by how long it runs. Energy companies bill you in <b>kilowatt-hours</b> (kWh): 1000 W running for one hour.<br><br>The meter is running with time sped up (1 real second = 1 minute). Watch the energy pile up.',
+      tip: { kind: 'know', text: '1 Wh = 3600 J. A phone battery holds about 15 Wh, and a car battery about 600 Wh.' },
+      changes: ['+ Energy meter (time sped up 60×)'],
+      state: { view: 'power', volts: 12, ohms: 6, controls: true, energy: true },
+    },
+    {
+      short: 'Batteries',
+      title: 'How long will a battery last?',
+      tag: 'technique',
+      body: 'Battery capacity is usually printed in <b class="term">milliamp-hours</b> (mAh): how much current it can supply for how long. A 2000 mAh cell can deliver 200 mA for about:<div class="formula">2000 mAh ÷ 200 mA = 10 h</div>Change the capacity and the load and watch the battery drain.',
+      tip: { kind: 'warn', text: 'Real batteries deliver less than their rating at high currents, and the voltage sags as they empty. Treat the result as a best case.' },
+      changes: ['Battery gauge', '+ Capacity and load sliders'],
+      state: { view: 'battery', mah: 2000, ma: 200 },
+    },
+    {
+      short: 'Your body',
+      title: 'What makes electricity dangerous',
+      tag: 'concept',
+      body: 'Harm comes from <b>current flowing through your body</b>. Around 1 mA is a tingle, around 10 mA makes your muscles clamp so you can\'t let go, and around 50 mA through the chest can stop the heart.<br><br>Voltage matters because it decides how much current your body\'s resistance lets through. Drag the voltage from a 9 V battery up to mains.',
+      tip: { kind: 'myth', text: 'Myth: "it\'s the volts that kill, not the amps" (or the reverse). Both matter: voltage drives the current, and the current does the damage.' },
+      changes: ['Body circuit, dry skin ≈ 100 kΩ', '+ Voltage slider', '+ Effect scale'],
+      state: { view: 'body', volts: 9, wet: false, controls: true },
+    },
+    {
+      short: 'Wet skin',
+      title: 'Pitfall: wet skin',
+      tag: 'pitfall',
+      body: 'Water and sweat can cut skin resistance to around <b>1 kΩ</b>. Now even modest voltages push dangerous currents.<br><br>At mains voltage (230 V in Europe, 120 V in North America), wet skin means hundreds of milliamps: far beyond the danger line.',
+      tip: { kind: 'warn', text: 'This is why bathrooms have special rules for sockets and why you should never handle mains appliances with wet hands.' },
+      changes: ['Skin: wet ≈ 1 kΩ', 'Voltage: 230 V'],
+      state: { view: 'body', volts: 230, wet: true, controls: true },
+    },
+    {
+      short: 'Rules',
+      title: 'Safe habits for the bench',
+      tag: 'pitfall',
+      body: '<ul><li>Stick to <b>batteries and USB power (≤ 12 V)</b> while you learn. Never open mains devices.</li><li><b>Disconnect power</b> before changing a circuit.</li><li>Never <b>short</b> a battery, especially lithium cells.</li><li>If something gets <b>hot, smells or smokes</b>, disconnect it straight away.</li><li>Wear <b>eye protection</b> when soldering or cutting leads.</li></ul>',
+      changes: ['Dry skin, 9 V: safe'],
+      state: { view: 'body', volts: 9, wet: false, controls: true, rules: true },
+    },
+    {
+      short: 'Recap',
+      title: 'Recap',
+      tag: 'recap',
+      body: '<ul><li><b>P = V × I</b>, measured in watts.</li><li>Energy = power × time, in joules, Wh or kWh.</li><li>Battery life ≈ capacity (mAh) ÷ load current (mA).</li><li>Current through the body does the harm; voltage and skin resistance decide how much flows.</li><li>Low voltage + dry hands = safe. Mains or wet skin = danger.</li></ul>',
+      state: { view: 'body', volts: 9, wet: false, controls: true, rules: true },
+      quiz: {
+        q: 'A USB device draws 0.5 A at 5 V. What is its power?',
+        options: ['0.1 W', '2.5 W', '5.5 W', '10 W'],
+        answer: 1,
+        why: 'P = V × I = 5 V × 0.5 A = 2.5 W.',
+      },
+    },
+  ],
+}
+
+/* ═══════════════════════════════ 02 · FOUNDATIONS ═══════════════════════════════ */
 
 const electricity: Lesson = {
   slug: 'electricity',
@@ -315,7 +786,7 @@ const colorCode: Lesson = {
   ],
 }
 
-/* ═══════════════════════════════ 02 · CIRCUITS ═══════════════════════════════ */
+/* ═══════════════════════════════ 03 · CIRCUITS ═══════════════════════════════ */
 
 const seriesParallel: Lesson = {
   slug: 'series-parallel',
@@ -575,7 +1046,7 @@ const acdc: Lesson = {
   ],
 }
 
-/* ═══════════════════════════════ 03 · COMPONENTS ═══════════════════════════════ */
+/* ═══════════════════════════════ 04 · COMPONENTS ═══════════════════════════════ */
 
 const leds: Lesson = {
   slug: 'leds',
@@ -835,7 +1306,7 @@ const transistors: Lesson = {
   ],
 }
 
-/* ═══════════════════════════════ 04 · DIGITAL ═══════════════════════════════ */
+/* ═══════════════════════════════ 05 · DIGITAL ═══════════════════════════════ */
 
 const logic: Lesson = {
   slug: 'logic-gates',
@@ -925,37 +1396,43 @@ const logic: Lesson = {
 export const chapters: Chapter[] = [
   {
     id: '01',
-    title: 'Foundations',
-    blurb: 'What electricity is, and the one law that rules it.',
-    lessons: [electricity, ohm, colorCode, { slug: 'multimeter', title: 'Using a Multimeter', soon: true }],
+    title: 'The Basics',
+    blurb: 'What electricity actually is, before you build anything.',
+    lessons: [atoms, conductors, circuits, units, power],
   },
   {
     id: '02',
-    title: 'Circuits',
-    blurb: 'Combining parts: sharing voltage, splitting current.',
-    lessons: [seriesParallel, divider, acdc, { slug: 'kirchhoff', title: 'Kirchhoff\'s Laws', soon: true }],
+    title: 'Foundations',
+    blurb: 'Voltage, current and the one law that rules them.',
+    lessons: [electricity, ohm, colorCode, multimeter],
   },
   {
     id: '03',
+    title: 'Circuits',
+    blurb: 'Combining parts: sharing voltage, splitting current.',
+    lessons: [seriesParallel, divider, acdc, kirchhoff],
+  },
+  {
+    id: '04',
     title: 'Components',
     blurb: 'The parts in every kit, and how to use them safely.',
     lessons: [
       leds,
       capacitors,
       transistors,
-      { slug: 'inductors', title: 'Inductors & Relays', soon: true },
-      { slug: 'mosfets', title: 'MOSFETs', soon: true },
+      inductors,
+      mosfets,
     ],
   },
   {
-    id: '04',
+    id: '05',
     title: 'Digital',
     blurb: 'From voltages to ones and zeros, and on to computers.',
     lessons: [
       logic,
-      { slug: '555', title: 'The 555 Timer', soon: true },
-      { slug: 'pwm', title: 'PWM & Dimming', soon: true },
-      { slug: 'microcontrollers', title: 'Your First Microcontroller', soon: true },
+      timer555,
+      pwm,
+      microcontrollers,
     ],
   },
 ]

@@ -15,27 +15,29 @@ Requires **Node 22.22+** (Nuxt 4.7). With nvm-windows you can run it without swi
 ```powershell
 $env:PATH = "$env:LOCALAPPDATA\nvm\v22.23.4;" + $env:PATH
 npm install
-npm run dev        # http://localhost:3000
+npm run dev        # http://localhost:3000 (use --port to pick another)
 npm run build      # production build → .output/
 npm run generate   # static site (deploy to Vercel/Netlify/Cloudflare Pages)
 ```
 
 ## Course
 
+22 lessons, 8 interactive steps each.
+
 | # | Chapter | Lessons |
 |---|---------|---------|
-| 01 | Foundations | Charge, Voltage & Current · Resistance & Ohm's Law · Reading Resistors |
-| 02 | Circuits | Series & Parallel · Voltage Dividers · AC vs DC |
-| 03 | Components | Diodes & LEDs · Capacitors & RC Timing · The Transistor Switch |
-| 04 | Digital | Logic Gates |
-
-Plus "coming soon" placeholders (multimeter, Kirchhoff, inductors, MOSFETs, 555, PWM, microcontrollers).
+| 01 | The Basics | Atoms, Electrons & Charge · Conductors & Insulators · What Makes a Circuit · Units, Prefixes & Symbols · Energy, Power & Safety |
+| 02 | Foundations | Charge, Voltage & Current · Resistance & Ohm's Law · Reading Resistors · Using a Multimeter |
+| 03 | Circuits | Series & Parallel · Voltage Dividers · AC vs DC · Kirchhoff's Laws |
+| 04 | Components | Diodes & LEDs · Capacitors & RC Timing · The Transistor Switch · Inductors & Relays · MOSFETs |
+| 05 | Digital | Logic Gates · The 555 Timer · PWM & Dimming · Your First Microcontroller |
 
 ## How it's built
 
 ```
 app/
-  data/lessons.ts          ← ALL course content: chapters, lessons, steps, quizzes
+  data/lessons.ts          ← types, chapters, and the content of the original lessons
+  data/more/*.ts           ← one file per newer lesson (multimeter, kirchhoff, inductors, mosfets, 555, pwm, microcontrollers)
   scenes/Scene*.vue        ← one interactive SVG scene per lesson (code-split)
   components/circuit/*     ← reusable SVG parts: Battery, Bulb, Led, Resistor, Switch,
                              Capacitor, Meter, Pill, Wire, Flow (animated electrons)
@@ -55,7 +57,7 @@ app/
 
 ## Add a lesson
 
-1. Add a `Lesson` object to `app/data/lessons.ts` (steps with `title`, `body`, `tag`, optional `tip`, `changes`, `quiz`, and a `state` object).
+1. Add a `Lesson` object in `app/data/more/your-thing.ts` and list it in a chapter in `app/data/lessons.ts` (steps with `title`, `body`, `tag`, optional `tip`, `changes`, `quiz`, and a `state` object).
 2. Create `app/scenes/SceneYourThing.vue` with `useStepState(props, defaults, tweenKeys)` and draw with the `Circuit*` parts.
 3. Register it in `app/scenes/index.ts`.
 
