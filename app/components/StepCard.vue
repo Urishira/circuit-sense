@@ -19,15 +19,16 @@ watch(
   },
 )
 
-const tag = computed(() => tagStyles[props.step.tag])
-const tipTitle = { know: 'Good to know', warn: 'Careful', myth: 'Myth buster' }
+const { t } = useLocale()
+const tag = computed(() => ({ ...tagStyles[props.step.tag], label: t(`tag.${props.step.tag}`) }))
+const tipTitle = computed(() => ({ know: t('tip.know'), warn: t('tip.warn'), myth: t('tip.myth') }))
 const tipIcon = { know: '💡', warn: '⚠️', myth: '🔎' }
 </script>
 
 <template>
   <article ref="card" class="step-card panel">
     <header class="anim">
-      <span class="eyebrow">Step {{ index + 1 }} / {{ total }}</span>
+      <span class="eyebrow">{{ t('step.count', { n: index + 1, total }) }}</span>
       <span class="tag" :style="{ background: tag.bg, color: tag.fg }">{{ tag.label }}</span>
     </header>
     <h2 class="anim">{{ step.title }}</h2>
@@ -43,7 +44,7 @@ const tipIcon = { know: '💡', warn: '⚠️', myth: '🔎' }
     </aside>
 
     <div v-if="step.changes?.length" class="changes anim">
-      <span class="eyebrow">What changed</span>
+      <span class="eyebrow">{{ t('step.changed') }}</span>
       <ul>
         <!-- eslint-disable-next-line vue/no-v-html -->
         <li v-for="c in step.changes" :key="c"><span class="plus">+</span><span v-html="c.replace(/^\+ /, '')" /></li>

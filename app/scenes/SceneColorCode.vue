@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /** Lesson 3 — a giant resistor whose bands you can click, with a live decoded value. */
 import gsap from 'gsap'
-import { DIGIT_COLORS, MULT_COLORS, TOL_COLORS, COLOR_HEX, TOLERANCE, multiplierOf, valueOf } from '~/utils/resistor'
+import { DIGIT_COLORS, MULT_COLORS, TOL_COLORS, COLOR_HEX, TOLERANCE, multiplierOf, valueOf, colorName } from '~/utils/resistor'
 
 const props = defineProps<{ state?: Record<string, unknown>; step: number }>()
 const fx = useSvgTransition()
@@ -54,7 +54,14 @@ const bandLabels = computed(() => [
   multLabel.value,
   `±${tol.value}%`,
 ])
-const roles = ['digit 1', 'digit 2', 'multiplier', 'tolerance']
+const { tr, locale } = useLocale()
+const roles = computed(() => [
+  tr('digit 1', 'dígito 1'),
+  tr('digit 2', 'dígito 2'),
+  tr('multiplier', 'multiplicador'),
+  tr('tolerance', 'tolerancia'),
+])
+const cName = (c: string) => colorName(c, locale.value)
 const isFocus = (i: number) => !s.focus || s.focus.includes(i)
 
 // celebrate a solved challenge
@@ -84,10 +91,10 @@ watch(value, () => {
 })
 
 const metrics = computed(() => [
-  { label: 'Digits', icon: '#', value: `${digitOf(bands.value[0]!)}${digitOf(bands.value[1]!)}` },
-  { label: 'Multiplier', icon: '×', value: multLabel.value },
-  { label: 'Tolerance', icon: '±', value: `${tol.value}%` },
-  { label: 'Value', icon: 'Ω', value: fmt(value.value, 'Ω') },
+  { label: tr('Digits', 'Dígitos'), icon: '#', value: `${digitOf(bands.value[0]!)}${digitOf(bands.value[1]!)}` },
+  { label: tr('Multiplier', 'Multiplicador'), icon: '×', value: multLabel.value },
+  { label: tr('Tolerance', 'Tolerancia'), icon: '±', value: `${tol.value}%` },
+  { label: tr('Value', 'Valor'), icon: 'Ω', value: fmt(value.value, 'Ω') },
 ])
 
 const BODY =
@@ -95,7 +102,7 @@ const BODY =
 </script>
 
 <template>
-  <SceneFrame :metrics="metrics" :flow-legend="false" aria-label="Resistor colour code decoder">
+  <SceneFrame :metrics="metrics" :flow-legend="false" :aria-label="tr('Resistor colour code decoder', 'Decodificador del código de colores de resistores')">
     <!-- leads -->
     <line x1="60" y1="150" x2="740" y2="150" class="lead" />
     <g :transform="`translate(400 150) scale(${SCALE})`">
@@ -134,7 +141,7 @@ const BODY =
     <Transition v-bind="fx">
       <g v-if="s.flipHint">
         <path d="M180 60 H610" class="arrow" marker-end="url(#cc-arrow)" />
-        <CircuitPill :x="400" :y="52" text="read left → right · gold band on the right" tone="amber" :size="12" />
+        <CircuitPill :x="400" :y="52" :text="tr('read left → right · gold band on the right', 'lee de izquierda → derecha · dorado a la derecha')" tone="amber" :size="12" />
       </g>
     </Transition>
     <defs>
@@ -150,14 +157,14 @@ const BODY =
     <Transition v-bind="fx">
       <g v-if="s.range">
         <text x="400" y="368" text-anchor="middle" class="range">
-          real part: {{ fmt(value * (1 - tol / 100), 'Ω', 4) }} – {{ fmt(value * (1 + tol / 100), 'Ω', 4) }}
+          {{ tr('real part:', 'pieza real:') }} {{ fmt(value * (1 - tol / 100), 'Ω', 4) }} – {{ fmt(value * (1 + tol / 100), 'Ω', 4) }}
         </text>
       </g>
     </Transition>
 
     <Transition v-bind="fx">
       <g v-if="s.challenge">
-        <CircuitPill :x="400" :y="398" :text="solved ? '✓ That\'s 10 kΩ, brown-black-orange!' : `target: ${fmt(s.challenge, 'Ω')}`" :tone="solved ? 'green' : 'paper'" :size="13" />
+        <CircuitPill :x="400" :y="398" :text="solved ? tr('✓ That\'s 10 kΩ, brown-black-orange!', '✓ ¡Son 10 kΩ: marrón-negro-naranja!') : `${tr('target:', 'objetivo:')} ${fmt(s.challenge, 'Ω')}`" :tone="solved ? 'green' : 'paper'" :size="13" />
       </g>
     </Transition>
     <g ref="confetti" transform="translate(400 330)">
@@ -185,8 +192,8 @@ const BODY =
               class="chip-c"
               :class="{ on: bands[i] === c }"
               :style="{ background: COLOR_HEX[c] }"
-              :title="c"
-              :aria-label="`${roles[i]}: ${c}`"
+              :title="cName(c)"
+              :aria-label="`${roles[i]}: ${cName(c)}`"
               @click="setBand(i, c)"
             />
           </div>

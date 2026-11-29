@@ -54,12 +54,27 @@ app/
   `useStepState` tweens numeric values (volts, ohms…) from the previous step to the next one.
 - **Keyboard**: ← / → change steps, Ctrl K searches, Esc closes overlays.
 - Progress is saved to `localStorage`; dark mode follows the system and can be toggled.
+- **English / Spanish**: the EN · ES switch in the header changes the whole course live (saved in a `cs-lang`
+  cookie; a first visit from a Spanish browser starts in Spanish).
+
+## Translations
+
+English is the source. Spanish is a text-only overlay, so the steps, states and quiz answers stay in one place:
+
+- `app/data/ui.ts`: header, pager, cards and other app strings (`t('key')` from `useLocale()`).
+- `app/data/es/<slug>.ts`: one `LessonText` per lesson (title, summary, learn list, step text, tips, quizzes),
+  picked up automatically. The steps must match the English lesson one to one, and quiz options keep their order.
+  A missing file just falls back to English.
+- Scenes translate their own labels inline: `const { tr } = useLocale()` and `tr('Battery', 'Batería')`. Keep
+  labels inside a `computed` so they update when the language changes.
+- Pages and components read lessons through `useCourse()`, which returns the course in the current language.
 
 ## Add a lesson
 
 1. Add a `Lesson` object in `app/data/more/your-thing.ts` and list it in a chapter in `app/data/lessons.ts` (steps with `title`, `body`, `tag`, optional `tip`, `changes`, `quiz`, and a `state` object).
 2. Create `app/scenes/SceneYourThing.vue` with `useStepState(props, defaults, tweenKeys)` and draw with the `Circuit*` parts.
 3. Register it in `app/scenes/index.ts`.
+4. Add the Spanish text in `app/data/es/your-slug.ts` (see Translations above).
 
 > Tip: anything wrapped in `<Transition v-bind="useSvgTransition()">` must be a plain `<g>`. GSAP writes its
 > `transform`, which would otherwise override a part's own `translate(x y)`.

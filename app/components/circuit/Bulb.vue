@@ -20,6 +20,7 @@ watch(
 const uid = useId()
 const glassFill = computed(() => `color-mix(in oklab, #ffd35a ${Math.round(glow.b * 85)}%, var(--paper-3))`)
 const filament = computed(() => (glow.b > 0.04 ? `color-mix(in oklab, #fff4c2 ${Math.round(glow.b * 100)}%, #9a5a2a)` : 'var(--ink)'))
+const { tr } = useLocale()
 </script>
 
 <template>
@@ -28,7 +29,7 @@ const filament = computed(() => (glow.b > 0.04 ? `color-mix(in oklab, #fff4c2 ${
     :class="{ clickable }"
     :transform="`translate(${x} ${y}) rotate(${rotate})`"
     role="img"
-    :aria-label="broken ? 'broken bulb' : `bulb at ${Math.round(brightness * 100)}% brightness`"
+    :aria-label="broken ? tr('broken bulb', 'foco fundido') : tr(`bulb at ${Math.round(brightness * 100)}% brightness`, `foco al ${Math.round(brightness * 100)}% de brillo`)"
     @click="clickable && $emit('click')"
   >
     <defs>

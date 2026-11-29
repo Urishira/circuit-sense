@@ -44,17 +44,19 @@ const twoSig = (v: number) => {
   return Math.round(v / p) * p
 }
 
+const { tr } = useLocale()
+
 const metrics = computed(() => [
-  { label: 'V in', icon: '⚡', value: `${VIN} V` },
+  { label: tr('V in', 'V entrada'), icon: '⚡', value: `${VIN} V` },
   { label: 'R₁', icon: 'Ω', value: fmt(r1.value, 'Ω', 2) },
   { label: 'R₂', icon: 'Ω', value: fmt(r2.value, 'Ω', 2) },
-  { label: 'V out', icon: '⊸', value: fmt(vout.value, 'V') },
-  { label: 'Current', icon: '↻', value: fmt(iTotal.value, 'A') },
+  { label: tr('V out', 'V salida'), icon: '⊸', value: fmt(vout.value, 'V') },
+  { label: tr('Current', 'Corriente'), icon: '↻', value: fmt(iTotal.value, 'A') },
 ])
 </script>
 
 <template>
-  <SceneFrame :metrics="metrics" aria-label="Voltage divider" :legend="[{ label: '9 V', color: 'var(--v-high)' }, { label: '0 V', color: 'var(--v-zero)' }]">
+  <SceneFrame :metrics="metrics" :aria-label="tr('Voltage divider', 'Divisor de voltaje')" :legend="[{ label: '9 V', color: 'var(--v-high)' }, { label: '0 V', color: 'var(--v-zero)' }]">
     <!-- main loop wires -->
     <CircuitWire d="M130 178 V70 H400 V150" :color="col(VIN)" />
     <CircuitWire d="M400 330 V410 H130 V302" :color="col(0)" />
@@ -74,7 +76,7 @@ const metrics = computed(() => [
       <rect x="381" y="94" width="34" height="288" rx="10" class="pot-body" />
       <rect x="389" y="108" width="18" height="260" rx="6" class="pot-track" />
       <path :d="`M432 ${wiperY} L416 ${wiperY - 9} L416 ${wiperY + 9} Z`" class="wiper" />
-      <CircuitPill :x="318" :y="240" text="10 kΩ pot" :size="11" />
+      <CircuitPill :x="318" :y="240" :text="tr('10 kΩ pot', 'pot. de 10 kΩ')" :size="11" />
     </g>
 
     <CircuitBattery :x="130" :y="240" :volts="VIN" />
@@ -85,7 +87,7 @@ const metrics = computed(() => [
         <CircuitWire :d="`M${s.pot ? 432 : 400} ${tapY} H520 V240 H557`" :color="col(vout)" />
         <circle :cx="s.pot ? 432 : 400" :cy="tapY" r="6" class="node" />
         <CircuitWire d="M615 266 V410 H400" :color="col(0)" dashed />
-        <CircuitMeter :x="615" :y="240" kind="V" :value="fmt(vout, 'V')" caption="V out" />
+        <CircuitMeter :x="615" :y="240" kind="V" :value="fmt(vout, 'V')" :caption="tr('V out', 'V salida')" />
       </g>
     </Transition>
 
@@ -96,7 +98,7 @@ const metrics = computed(() => [
         <CircuitWire d="M520 330 V410" :color="col(0)" />
         <CircuitFlow d="M520 240 V410 H400" :speed="sp(iL)" />
         <CircuitResistor :x="520" :y="330" :rotate="90" :ohms="s.RL" />
-        <CircuitPill :x="520" :y="434" :text="`load R_L ${fmt(s.RL, 'Ω', 2)}`" tone="rose" :size="11" />
+        <CircuitPill :x="520" :y="434" :text="`${tr('load', 'carga')} R_L ${fmt(s.RL, 'Ω', 2)}`" tone="rose" :size="11" />
       </g>
     </Transition>
 
@@ -115,12 +117,12 @@ const metrics = computed(() => [
     </g>
 
     <template v-if="s.controls.length" #controls>
-      <UiSlider v-if="s.controls.includes('pot')" v-model="s.potPos" label="Wiper" :min="0" :max="1" :step="0.01" :format="(v) => `${Math.round(v * 100)}%`" />
+      <UiSlider v-if="s.controls.includes('pot')" v-model="s.potPos" :label="tr('Wiper', 'Cursor')" :min="0" :max="1" :step="0.01" :format="(v) => `${Math.round(v * 100)}%`" />
       <UiSlider v-if="s.controls.includes('R1')" v-model="s.R1" label="R₁" :min="100" :max="100000" log :snap="twoSig" :format="(v) => fmt(v, 'Ω', 2)" />
       <UiSlider v-if="s.controls.includes('R2')" v-model="s.R2" label="R₂" :min="100" :max="100000" log :snap="twoSig" :format="(v) => fmt(v, 'Ω', 2)" />
       <template v-if="s.controls.includes('load')">
-        <button class="btn" :class="{ primary: s.load }" @click="s.load = !s.load">{{ s.load ? 'Remove load' : 'Add load' }}</button>
-        <UiSlider v-if="s.load" v-model="s.RL" label="Load" :min="100" :max="100000" log :snap="twoSig" :format="(v) => fmt(v, 'Ω', 2)" />
+        <button class="btn" :class="{ primary: s.load }" @click="s.load = !s.load">{{ s.load ? tr('Remove load', 'Quitar carga') : tr('Add load', 'Agregar carga') }}</button>
+        <UiSlider v-if="s.load" v-model="s.RL" :label="tr('Load', 'Carga')" :min="100" :max="100000" log :snap="twoSig" :format="(v) => fmt(v, 'Ω', 2)" />
       </template>
     </template>
   </SceneFrame>

@@ -11,6 +11,7 @@ type Strip = 'none' | 'freq' | 'gamma'
 
 const props = defineProps<{ state?: Record<string, unknown>; step: number }>()
 const fx = useSvgTransition()
+const { tr } = useLocale()
 const { paused } = useSim()
 const uid = useId()
 
@@ -114,9 +115,9 @@ const trace = computed(() => {
   return p
 })
 const avgY = computed(() => vy(duty.value * VH))
-const avgText = computed(() => `average ${fmt(duty.value * VH, 'V', 2)}`)
-const onText = computed(() => (servo.value ? `pulse ${s.pulse.toFixed(2)} ms` : `on ${Math.round(duty.value * 100)}% of the time`))
-const cycleText = computed(() => `1 cycle = ${fmt(1 / freqReal.value, 's', 3)}`)
+const avgText = computed(() => `${tr('average', 'promedio')} ${fmt(duty.value * VH, 'V', 2)}`)
+const onText = computed(() => (servo.value ? `${tr('pulse', 'pulso')} ${s.pulse.toFixed(2)} ms` : tr(`on ${Math.round(duty.value * 100)}% of the time`, `encendido ${Math.round(duty.value * 100)}% del tiempo`)))
+const cycleText = computed(() => `${tr('1 cycle', '1 ciclo')} = ${fmt(1 / freqReal.value, 's', 3)}`)
 const dotX = computed(() => S.x + phase.value * P)
 const dotY = computed(() => (isOn.value ? yH : yL))
 
@@ -171,14 +172,14 @@ const halfLooks = 0.5 ** GAMMA
 const hornDeg = computed(() => (Math.min(2, Math.max(1, s.pulse)) - 1.5) * 90)
 const hornLabel = computed(() => {
   const a = Math.round(hornDeg.value)
-  return a === 0 ? '0° (centre)' : `${a > 0 ? '+' : ''}${a}°`
+  return a === 0 ? tr('0° (centre)', '0° (centro)') : `${a > 0 ? '+' : ''}${a}°`
 })
 
 const eyeText = computed(() => {
-  if (s.slow) return `slow motion ×${slowFactor.value}`
-  if (visible.value) return duty.value > 0 && duty.value < 1 ? 'blinking' : 'no change'
-  if (flickers.value) return 'flickering!'
-  return 'looks steady'
+  if (s.slow) return `${tr('slow motion', 'cámara lenta')} ×${slowFactor.value}`
+  if (visible.value) return duty.value > 0 && duty.value < 1 ? tr('blinking', 'enciende y apaga') : tr('no change', 'sin cambio')
+  if (flickers.value) return tr('flickering!', '¡parpadeo!')
+  return tr('looks steady', 'se ve estable')
 })
 const eyeTone = computed(() => (s.slow || visible.value ? 'amber' : flickers.value ? 'rose' : 'green'))
 
@@ -195,18 +196,18 @@ const viewOptions: { value: View; label: string }[] = [
 const metrics = computed(() =>
   servo.value
     ? [
-        { label: 'Pulse width', icon: '⊓', value: `${s.pulse.toFixed(2)} ms` },
-        { label: 'Repeats every', icon: '⟳', value: '20 ms (50 Hz)' },
-        { label: 'Duty', icon: '%', value: `${(duty.value * 100).toFixed(1)}%` },
-        { label: 'Horn', icon: '◜', value: hornLabel.value },
+        { label: tr('Pulse width', 'Ancho de pulso'), icon: '⊓', value: `${s.pulse.toFixed(2)} ms` },
+        { label: tr('Repeats every', 'Se repite cada'), icon: '⟳', value: '20 ms (50 Hz)' },
+        { label: tr('Duty', 'Ciclo de trabajo'), icon: '%', value: `${(duty.value * 100).toFixed(1)}%` },
+        { label: tr('Horn', 'Brazo'), icon: '◜', value: hornLabel.value },
       ]
     : [
-        { label: 'Duty cycle', icon: '%', value: `${Math.round(duty.value * 100)}%` },
-        { label: 'Average', icon: '⌀', value: fmt(duty.value * VH, 'V', 2) },
-        { label: 'Frequency', icon: '∿', value: fmtHz(freqReal.value) + (s.slow ? ' (slow-mo)' : '') },
+        { label: tr('Duty cycle', 'Ciclo de trabajo'), icon: '%', value: `${Math.round(duty.value * 100)}%` },
+        { label: tr('Average', 'Promedio'), icon: '⌀', value: fmt(duty.value * VH, 'V', 2) },
+        { label: tr('Frequency', 'Frecuencia'), icon: '∿', value: fmtHz(freqReal.value) + (s.slow ? tr(' (slow-mo)', ' (cámara lenta)') : '') },
         s.view === 'led'
-          ? { label: 'Your eye sees', icon: '◉', value: eyeText.value, warn: flickers.value && !s.slow }
-          : { label: 'Motor speed', icon: '⟳', value: `≈ ${Math.round(duty.value * 100)}%` },
+          ? { label: tr('Your eye sees', 'Tu ojo ve'), icon: '◉', value: eyeText.value, warn: flickers.value && !s.slow }
+          : { label: tr('Motor speed', 'Velocidad del motor'), icon: '⟳', value: `≈ ${Math.round(duty.value * 100)}%` },
       ],
 )
 </script>
@@ -215,10 +216,10 @@ const metrics = computed(() =>
   <SceneFrame
     :metrics="metrics"
     :flow-legend="s.view !== 'servo'"
-    aria-label="PWM square wave driving an LED, motor or servo"
+    :aria-label="tr('PWM square wave driving an LED, motor or servo', 'Onda cuadrada PWM que controla un LED, un motor o un servo')"
     :legend="[
-      { label: 'pin high (5 V)', color: 'var(--v-high)' },
-      { label: 'pin low (0 V)', color: 'var(--v-zero)' },
+      { label: tr('pin high (5 V)', 'pin en alto (5 V)'), color: 'var(--v-high)' },
+      { label: tr('pin low (0 V)', 'pin en bajo (0 V)'), color: 'var(--v-zero)' },
     ]"
   >
     <defs>
@@ -266,7 +267,7 @@ const metrics = computed(() =>
         class="handle clickable"
         role="slider"
         tabindex="0"
-        :aria-label="servo ? 'Pulse width' : 'Duty cycle'"
+        :aria-label="servo ? tr('Pulse width', 'Ancho de pulso') : tr('Duty cycle', 'Ciclo de trabajo')"
         :aria-valuenow="servo ? s.pulse : Math.round(duty * 100)"
         @pointerdown="onDown"
         @pointermove="onMove"
@@ -282,9 +283,9 @@ const metrics = computed(() =>
     </g>
     <text :x="S.x - 16" :y="yH + 4" text-anchor="end" class="axis-t">5V</text>
     <text :x="S.x - 16" :y="yL + 4" text-anchor="end" class="axis-t">0V</text>
-    <text :x="S.x - 12" y="304" class="caption">voltage ↕ · time →</text>
+    <text :x="S.x - 12" y="304" class="caption">{{ tr('voltage ↕ · time →', 'voltaje ↕ · tiempo →') }}</text>
     <text :x="S.x + S.w + 12" y="304" text-anchor="end" class="caption">
-      {{ fmtHz(freqReal) }}{{ s.slow ? ` · slowed ×${slowFactor}` : '' }}
+      {{ fmtHz(freqReal) }}{{ s.slow ? ` · ${tr('slowed', 'cámara lenta')} ×${slowFactor}` : '' }}
     </text>
 
     <!-- ── frequency strip: where flicker lives ── -->
@@ -294,8 +295,8 @@ const metrics = computed(() =>
         <rect :x="fxs(60)" y="358" :width="fxs(100) - fxs(60)" height="18" :fill="`url(#fz${uid})`" />
         <rect :x="fxs(100)" y="358" :width="450 - fxs(100)" height="18" class="zone-green" />
         <rect x="90" y="358" width="360" height="18" rx="3" class="zone-frame" />
-        <text :x="(90 + fxs(60)) / 2" y="371" text-anchor="middle" class="zone-t red">you'd see flicker</text>
-        <text :x="(fxs(100) + 450) / 2" y="371" text-anchor="middle" class="zone-t green">looks steady</text>
+        <text :x="(90 + fxs(60)) / 2" y="371" text-anchor="middle" class="zone-t red">{{ tr("you'd see flicker", 'verías parpadeo') }}</text>
+        <text :x="(fxs(100) + 450) / 2" y="371" text-anchor="middle" class="zone-t green">{{ tr('looks steady', 'se ve estable') }}</text>
         <text v-for="(lab, i) in ['1 Hz', '10 Hz', '100 Hz', '1 kHz']" :key="lab" :x="90 + i * 120" y="394" text-anchor="middle" class="tick">{{ lab }}</text>
         <line :x1="needleX" :x2="needleX" y1="352" y2="382" class="needle" />
         <CircuitPill :x="Math.min(430, Math.max(110, needleX))" :y="340" :text="fmtHz(freqReal)" :tone="flickers ? 'rose' : 'paper'" :size="10" />
@@ -305,16 +306,16 @@ const metrics = computed(() =>
     <!-- ── gamma strip: power vs perceived brightness ── -->
     <Transition v-bind="fx">
       <g v-if="showGamma" class="gstrip">
-        <text x="72" y="346" class="g-label">LED power (duty)</text>
+        <text x="72" y="346" class="g-label">{{ tr('LED power (duty)', 'potencia LED (ciclo)') }}</text>
         <rect x="230" y="336" width="190" height="12" rx="6" class="g-track" />
         <rect x="230" y="336" :width="190 * duty" height="12" rx="6" class="g-fill" />
         <text x="428" y="346" class="g-val">{{ Math.round(duty * 100) }}%</text>
-        <text x="72" y="374" class="g-label">looks this bright</text>
+        <text x="72" y="374" class="g-label">{{ tr('looks this bright', 'brillo percibido') }}</text>
         <rect x="230" y="364" width="190" height="12" rx="6" class="g-track" />
         <rect x="230" y="364" :width="190 * perceived(duty)" height="12" rx="6" class="g-fill eye" />
         <text x="428" y="374" class="g-val">{{ Math.round(perceived(duty) * 100) }}%</text>
         <text x="72" y="404" class="g-note">
-          "half as bright" needs only ≈ {{ Math.round(halfLooks * 100) }}% → analogWrite {{ Math.round(halfLooks * 255) }}
+          {{ tr('"half as bright" needs only', '"medio brillo" requiere solo') }} ≈ {{ Math.round(halfLooks * 100) }}% → analogWrite {{ Math.round(halfLooks * 255) }}
         </text>
       </g>
     </Transition>
@@ -369,7 +370,7 @@ const metrics = computed(() =>
           <text x="712" y="254" class="fet-t">MOSFET</text>
         </g>
         <CircuitPill :x="628" :y="250" text="PIN 9 ~" tone="sky" :size="11" />
-        <CircuitPill :x="630" :y="330" :text="`speed ≈ ${Math.round(motorSpd * 100)}%`" :size="10" />
+        <CircuitPill :x="630" :y="330" :text="`${tr('speed', 'velocidad')} ≈ ${Math.round(motorSpd * 100)}%`" :size="10" />
         <g v-if="s.code"><CircuitPill :x="640" :y="420" :text="code" tone="amber" :size="11" /></g>
       </g>
 
@@ -391,37 +392,37 @@ const metrics = computed(() =>
         </g>
         <circle cx="680" cy="212" r="12" class="shaft" />
         <circle cx="680" cy="212" r="4" class="hub" />
-        <CircuitPill :x="680" :y="330" text="PIN 9 · signal" tone="sky" :size="10" />
+        <CircuitPill :x="680" :y="330" :text="tr('PIN 9 · signal', 'PIN 9 · señal')" tone="sky" :size="10" />
         <CircuitPill :x="680" :y="366" :text="`${s.pulse.toFixed(2)} ms → ${hornLabel}`" :size="11" />
         <g v-if="s.code"><CircuitPill :x="670" :y="404" :text="code" tone="amber" :size="10" /></g>
       </g>
     </Transition>
 
     <template v-if="s.controls.length" #controls>
-      <UiSegment v-if="has('view')" v-model="s.view" label="Load" :options="viewOptions" />
+      <UiSegment v-if="has('view')" v-model="s.view" :label="tr('Load', 'Carga')" :options="viewOptions" />
       <UiSlider
         v-if="has('duty') && !servo"
         v-model="s.duty"
-        label="Duty cycle"
+        :label="tr('Duty cycle', 'Ciclo de trabajo')"
         :min="0"
         :max="1"
         :step="0.01"
         :format="(v) => `${Math.round(v * 100)}% · ${Math.round(v * 255)}/255`"
       />
-      <UiSlider v-if="has('freq') && !servo" v-model="s.freq" label="Frequency" :min="1" :max="1000" log :snap="twoSig" :format="fmtHz" />
+      <UiSlider v-if="has('freq') && !servo" v-model="s.freq" :label="tr('Frequency', 'Frecuencia')" :min="1" :max="1000" log :snap="twoSig" :format="fmtHz" />
       <UiSlider
         v-if="has('pulse') && servo"
         v-model="s.pulse"
-        label="Pulse width"
+        :label="tr('Pulse width', 'Ancho de pulso')"
         :min="1"
         :max="2"
         :step="0.05"
         :format="(v) => `${v.toFixed(2)} ms`"
       />
       <button v-if="has('slow')" class="btn" :class="{ primary: s.slow }" @click="s.slow = !s.slow">
-        {{ s.slow ? 'Slow motion: on' : 'Slow motion: off' }}
+        {{ s.slow ? tr('Slow motion: on', 'Cámara lenta: sí') : tr('Slow motion: off', 'Cámara lenta: no') }}
       </button>
-      <span v-if="canDrag" class="hint">Or drag the ⇔ handle on the scope.</span>
+      <span v-if="canDrag" class="hint">{{ tr('Or drag the ⇔ handle on the scope.', 'O arrastra el control ⇔ en el osciloscopio.') }}</span>
     </template>
   </SceneFrame>
 </template>

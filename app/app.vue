@@ -3,6 +3,12 @@ const drawer = useState('drawer-open', () => false)
 const search = useState('search-open', () => false)
 const { sync } = useTheme()
 const { load } = useProgress()
+const { locale, t } = useLocale()
+
+useHead(() => ({
+  htmlAttrs: { lang: locale.value },
+  meta: [{ name: 'description', content: t('meta.description') }],
+}))
 
 function onKey(e: KeyboardEvent) {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {

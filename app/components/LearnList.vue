@@ -3,6 +3,7 @@ import gsap from 'gsap'
 
 const props = defineProps<{ items: { text: string; at: number }[]; current: number }>()
 const boxes = ref<HTMLElement[]>([])
+const { t } = useLocale()
 
 watch(
   () => props.current,
@@ -18,9 +19,9 @@ watch(
 
 <template>
   <section class="learn panel">
-    <span class="eyebrow">You'll learn</span>
+    <span class="eyebrow">{{ t('learn.title') }}</span>
     <ul>
-      <li v-for="(it, i) in items" :key="it.text" :class="{ done: it.at <= current }">
+      <li v-for="(it, i) in items" :key="i" :class="{ done: it.at <= current }">
         <span :ref="(el) => (boxes[i] = el as HTMLElement)" class="box" aria-hidden="true">
           <svg v-if="it.at <= current" viewBox="0 0 16 16" width="12" height="12"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
         </span>

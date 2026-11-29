@@ -239,27 +239,38 @@ const sparkPath = (cx: number, cy: number) =>
     .map(([dx, dy], k) => `${k ? 'L' : 'M'}${cx + dx!} ${cy + dy!}`)
     .join(' ')
 
+const { tr } = useLocale()
+/** NO (normally open) is NA (normalmente abierto) in Spanish; NC stays NC */
+const contactName = (w: Wiring) => (w === 'NO' ? tr('NO', 'NA') : 'NC')
+
 const metrics = computed(() => {
   if (s.view === 'coil')
     return [
-      { label: 'Switch', icon: '⏻', value: s.on ? 'on' : 'off' },
-      { label: 'Coil current', icon: '↻', value: fmt(ampsNow.value, 'A', 2) },
-      { label: 'Back-EMF', icon: '⚡', value: signedV(emf.value), warn: emf.value < -20 },
-      { label: 'Last kick', icon: '↯', value: kickPeak.value < -0.01 ? signedV(kickPeak.value) : '—', warn: kickPeak.value < -20 },
+      { label: tr('Switch', 'Interruptor'), icon: '⏻', value: s.on ? tr('on', 'encendido') : tr('off', 'apagado') },
+      { label: tr('Coil current', 'Corriente bobina'), icon: '↻', value: fmt(ampsNow.value, 'A', 2) },
+      { label: tr('Back-EMF', 'Contra-FEM'), icon: '⚡', value: signedV(emf.value), warn: emf.value < -20 },
+      { label: tr('Last kick', 'Último pico'), icon: '↯', value: kickPeak.value < -0.01 ? signedV(kickPeak.value) : '—', warn: kickPeak.value < -20 },
       { label: 'τ = L/R', icon: '⏱', value: '10 ms' },
     ]
   return [
-    { label: 'Coil', icon: '↻', value: fmt(ampsNow.value, 'A', 2) },
-    { label: 'Armature', icon: '⤓', value: pulled.value ? 'pulled in' : 'released' },
-    { label: 'COM →', icon: '⇄', value: pulled.value ? 'NO' : 'NC' },
-    { label: 'Lamp', icon: '☀', value: loadOn.value ? `on · ${fmt(LOAD_I, 'A')}` : 'off' },
-    { label: 'Flyback diode', icon: '▷|', value: s.diode ? 'fitted' : 'none', warn: !s.diode },
+    { label: tr('Coil', 'Bobina'), icon: '↻', value: fmt(ampsNow.value, 'A', 2) },
+    { label: tr('Armature', 'Armadura'), icon: '⤓', value: pulled.value ? tr('pulled in', 'atraída') : tr('released', 'suelta') },
+    { label: 'COM →', icon: '⇄', value: contactName(pulled.value ? 'NO' : 'NC') },
+    { label: tr('Lamp', 'Lámpara'), icon: '☀', value: loadOn.value ? `${tr('on', 'encendida')} · ${fmt(LOAD_I, 'A')}` : tr('off', 'apagada') },
+    { label: tr('Flyback diode', 'Diodo flyback'), icon: '▷|', value: s.diode ? tr('fitted', 'puesto') : tr('none', 'no hay'), warn: !s.diode },
   ]
 })
 </script>
 
 <template>
-  <SceneFrame :metrics="metrics" :aria-label="s.view === 'coil' ? 'A coil switched on and off, with a current graph' : 'A relay switching a lamp'">
+  <SceneFrame
+    :metrics="metrics"
+    :aria-label="
+      s.view === 'coil'
+        ? tr('A coil switched on and off, with a current graph', 'Una bobina que se enciende y apaga, con una gráfica de corriente')
+        : tr('A relay switching a lamp', 'Un relé que conmuta una lámpara')
+    "
+  >
     <!-- ═════════════ COIL VIEW ═════════════ -->
     <Transition v-bind="fx">
       <g v-if="s.view === 'coil'">
@@ -295,20 +306,24 @@ const metrics = computed(() => {
           <CircuitFlybackDiode :x="400" :y="240" :active="loopOn" />
           <circle cx="245" cy="130" r="6" class="node" />
           <circle cx="580" cy="240" r="6" class="node" />
-          <CircuitPill :x="505" :y="214" text="flyback diode" tone="sky" :size="10" />
+          <CircuitPill :x="505" :y="214" :text="tr('flyback diode', 'diodo flyback')" tone="sky" :size="10" />
         </template>
 
-        <CircuitPill :x="690" :y="90" text="slow motion ×100" :size="10" />
+        <CircuitPill :x="690" :y="90" :text="tr('slow motion ×100', 'cámara lenta ×100')" :size="10" />
         <CircuitPill :x="690" :y="130" text="L 0.9 H · R 90 Ω" :size="10" />
 
         <Transition v-bind="fx">
-          <g v-if="loopOn"><CircuitPill :x="690" :y="240" text="current loops via diode" tone="sky" :size="10" /></g>
+          <g v-if="loopOn"><CircuitPill :x="690" :y="240" :text="tr('current loops via diode', 'recircula por el diodo')" tone="sky" :size="10" /></g>
         </Transition>
         <Transition v-bind="fx">
-          <g v-if="kickRecent"><CircuitPill :x="180" :y="56" :text="`kick ≈ ${signedV(kickSize)}!`" tone="rose" :size="11" /></g>
+          <g v-if="kickRecent">
+            <CircuitPill :x="180" :y="56" :text="tr(`kick ≈ ${signedV(kickSize)}!`, `¡pico ≈ ${signedV(kickSize)}!`)" tone="rose" :size="11" />
+          </g>
         </Transition>
         <Transition v-bind="fx">
-          <g v-if="!s.on && cur < 0.01 && !kickRecent"><CircuitPill :x="180" :y="196" text="click the switch" tone="green" :size="10" /></g>
+          <g v-if="!s.on && cur < 0.01 && !kickRecent">
+            <CircuitPill :x="180" :y="196" :text="tr('click the switch', 'haz clic aquí')" tone="green" :size="10" />
+          </g>
         </Transition>
 
         <!-- spark across the open switch -->
@@ -322,17 +337,17 @@ const metrics = computed(() => {
         <Transition v-bind="fx">
           <g v-if="s.graph">
             <rect x="30" y="312" width="360" height="128" rx="12" class="card" />
-            <text x="44" y="330" class="card-t">coil current</text>
+            <text x="44" y="330" class="card-t">{{ tr('coil current', 'corriente de la bobina') }}</text>
             <line :x1="G1.x" :x2="G1.x + G1.w" :y1="G1.y" :y2="G1.y" class="ref-line" />
             <text :x="G1.x + G1.w" :y="G1.y - 4" text-anchor="end" class="tick">100 mA</text>
             <path :d="`M${G1.x} ${G1.y - 4} V${G1.y + G1.h} H${G1.x + G1.w}`" class="axis" />
             <text :x="G1.x - 5" :y="G1.y + G1.h + 4" text-anchor="end" class="tick">0</text>
             <path :d="pathI" class="trace" />
             <circle :cx="G1.x + G1.w" :cy="y1(cur)" r="5" class="dot" />
-            <text :x="G1.x + G1.w" :y="436" text-anchor="end" class="tick">last 6 s →</text>
+            <text :x="G1.x + G1.w" :y="436" text-anchor="end" class="tick">{{ tr('last 6 s →', 'últimos 6 s →') }}</text>
 
             <rect x="415" y="312" width="360" height="128" rx="12" class="card" />
-            <text x="429" y="330" class="card-t">back-EMF</text>
+            <text x="429" y="330" class="card-t">{{ tr('back-EMF', 'fuerza contraelectromotriz') }}</text>
             <line :x1="G2.x" :x2="G2.x + G2.w" :y1="y2(9)" :y2="y2(9)" class="ref-line" />
             <line :x1="G2.x" :x2="G2.x + G2.w" :y1="y2(-9)" :y2="y2(-9)" class="ref-line" />
             <line :x1="G2.x" :x2="G2.x + G2.w" :y1="y2(0)" :y2="y2(0)" class="axis thin" />
@@ -342,8 +357,16 @@ const metrics = computed(() => {
             <text :x="G2.x - 5" :y="y2(-9) + 4" text-anchor="end" class="tick">−9</text>
             <path :d="pathE" class="trace emf" />
             <circle :cx="G2.x + G2.w" :cy="y2(emf)" r="5" class="dot" />
-            <text :x="G2.x + G2.w" :y="436" text-anchor="end" class="tick">volts · last 6 s →</text>
-            <g v-if="kickInChart"><CircuitPill :x="690" :y="326" :text="`off the chart: ${signedV(kickSize)}`" tone="rose" :size="9" /></g>
+            <text :x="G2.x + G2.w" :y="436" text-anchor="end" class="tick">{{ tr('volts · last 6 s →', 'voltios · últimos 6 s →') }}</text>
+            <g v-if="kickInChart">
+              <CircuitPill
+                :x="690"
+                :y="326"
+                :text="tr(`off the chart: ${signedV(kickSize)}`, `fuera de escala: ${signedV(kickSize)}`)"
+                tone="rose"
+                :size="9"
+              />
+            </g>
           </g>
         </Transition>
       </g>
@@ -353,7 +376,7 @@ const metrics = computed(() => {
     <Transition v-bind="fx">
       <g v-if="s.view === 'relay'">
         <rect x="272" y="84" width="306" height="300" rx="16" class="case" />
-        <text x="425" y="374" text-anchor="middle" class="case-t">relay</text>
+        <text x="425" y="374" text-anchor="middle" class="case-t">{{ tr('relay', 'relé') }}</text>
 
         <!-- control circuit wires -->
         <template v-if="s.driver === 'switch'">
@@ -385,7 +408,7 @@ const metrics = computed(() => {
 
         <!-- parts -->
         <CircuitBattery :x="90" :y="275" :volts="RELAY.v" />
-        <CircuitSwitch v-if="s.driver === 'switch'" :x="175" :y="180" :closed="s.on" clickable label="coil switch" @toggle="setOn(!s.on)" />
+        <CircuitSwitch v-if="s.driver === 'switch'" :x="175" :y="180" :closed="s.on" clickable :label="tr('coil switch', 'interruptor')" @toggle="setOn(!s.on)" />
         <g v-else class="npn">
           <circle cx="178" cy="383" r="22" class="t-shadow" />
           <circle cx="175" cy="380" r="22" class="t-body" :class="{ on: s.on }" />
@@ -394,8 +417,8 @@ const metrics = computed(() => {
           <path d="M169 388 L155 372" class="t-lead" />
           <path d="M157 374 L165.3 377.9 L159.3 383.1 Z" class="t-arrow" />
           <line x1="175" y1="388" x2="175" y2="402" class="t-lead" />
-          <g class="clickable" role="button" tabindex="0" aria-label="Toggle the logic pin" @click="setOn(!s.on)" @keydown.enter.space.prevent="setOn(!s.on)">
-            <CircuitPill :x="262" :y="418" :text="`pin ${s.on ? 'HIGH' : 'LOW'}`" :tone="s.on ? 'green' : 'paper'" :size="10" />
+          <g class="clickable" role="button" tabindex="0" :aria-label="tr('Toggle the logic pin', 'Alternar el pin lógico')" @click="setOn(!s.on)" @keydown.enter.space.prevent="setOn(!s.on)">
+            <CircuitPill :x="262" :y="418" :text="`pin ${s.on ? tr('HIGH', 'ALTO') : tr('LOW', 'BAJO')}`" :tone="s.on ? 'green' : 'paper'" :size="10" />
           </g>
         </g>
         <CircuitPill :x="130" :y="120" text="control · 5 V" tone="sky" :size="10" />
@@ -403,7 +426,7 @@ const metrics = computed(() => {
         <!-- iron yoke, coil, armature -->
         <path d="M284 176 V372 H344 V362 H296 V176 Z" class="yoke" />
         <CircuitInductorCoil :x="330" :y="274" :rotate="90" :core="88" :leads="false" :energy="cur" />
-        <text x="362" y="300" class="lbl">coil</text>
+        <text x="362" y="300" class="lbl">{{ tr('coil', 'bobina') }}</text>
         <template v-if="s.diode">
           <CircuitFlybackDiode :x="260" :y="275" :rotate="90" :active="loopOn" />
           <circle cx="260" cy="230" r="5" class="node" />
@@ -412,7 +435,7 @@ const metrics = computed(() => {
 
         <rect x="388" y="92" width="24" height="7" rx="2" class="anchor" />
         <path :d="springPath" class="spring" />
-        <text x="386" y="124" text-anchor="end" class="lbl">spring</text>
+        <text x="386" y="124" text-anchor="end" class="lbl">{{ tr('spring', 'resorte') }}</text>
 
         <!-- fixed contacts -->
         <rect x="440" y="138" width="12" height="13" rx="2" class="pad" :class="{ live: !pulled }" />
@@ -425,22 +448,24 @@ const metrics = computed(() => {
           <circle cx="446" cy="176" r="6" class="contact" />
         </g>
         <circle cx="290" cy="176" r="6" class="pivot" />
-        <text x="362" y="212" class="lbl">armature</text>
+        <text x="362" y="212" class="lbl">{{ tr('armature', 'armadura') }}</text>
 
         <CircuitPill :x="505" :y="100" text="NC" :tone="s.wiring === 'NC' ? 'green' : 'paper'" :size="11" />
-        <CircuitPill :x="505" :y="262" text="NO" :tone="s.wiring === 'NO' ? 'green' : 'paper'" :size="11" />
+        <CircuitPill :x="505" :y="262" :text="contactName('NO')" :tone="s.wiring === 'NO' ? 'green' : 'paper'" :size="11" />
         <CircuitPill :x="330" :y="52" text="COM" tone="amber" :size="11" />
 
         <!-- load -->
         <CircuitBulb :x="730" :y="160" :rotate="90" :brightness="loadOn ? 1 : 0" />
         <CircuitBattery :x="730" :y="290" :volts="12" />
-        <CircuitPill :x="640" :y="48" text="load · 12 V" tone="amber" :size="10" />
-        <CircuitPill :x="425" :y="412" text="slow motion" :size="10" />
+        <CircuitPill :x="640" :y="48" :text="tr('load · 12 V', 'carga · 12 V')" tone="amber" :size="10" />
+        <CircuitPill :x="425" :y="412" :text="tr('slow motion', 'cámara lenta')" :size="10" />
 
-        <g ref="clickEl" opacity="0"><text x="345" y="148" text-anchor="middle" class="click-t">click!</text></g>
+        <g ref="clickEl" opacity="0"><text x="345" y="148" text-anchor="middle" class="click-t">{{ tr('click!', '¡clic!') }}</text></g>
 
         <Transition v-bind="fx">
-          <g v-if="kickRecent"><CircuitPill :x="100" :y="420" :text="`kick ≈ ${signedV(kickSize)}!`" tone="rose" :size="11" /></g>
+          <g v-if="kickRecent">
+            <CircuitPill :x="100" :y="420" :text="tr(`kick ≈ ${signedV(kickSize)}!`, `¡pico ≈ ${signedV(kickSize)}!`)" tone="rose" :size="11" />
+          </g>
         </Transition>
 
         <!-- sparks -->
@@ -461,26 +486,34 @@ const metrics = computed(() => {
 
     <template v-if="s.controls.length" #controls>
       <button v-if="s.controls.includes('switch')" class="btn" :class="{ primary: s.on }" @click="setOn(!s.on)">
-        {{ s.view === 'relay' && s.driver === 'npn' ? (s.on ? 'Pin → LOW' : 'Pin → HIGH') : s.on ? 'Switch off' : 'Switch on' }}
+        {{
+          s.view === 'relay' && s.driver === 'npn'
+            ? s.on
+              ? tr('Pin → LOW', 'Pin → BAJO')
+              : tr('Pin → HIGH', 'Pin → ALTO')
+            : s.on
+              ? tr('Switch off', 'Apagar')
+              : tr('Switch on', 'Encender')
+        }}
       </button>
       <button v-if="s.controls.includes('diode')" class="btn" :class="{ primary: s.diode }" @click="s.diode = !s.diode">
-        {{ s.diode ? 'Remove flyback diode' : 'Fit flyback diode' }}
+        {{ s.diode ? tr('Remove flyback diode', 'Quitar diodo flyback') : tr('Fit flyback diode', 'Poner diodo flyback') }}
       </button>
       <UiSegment
         v-if="s.controls.includes('wiring')"
         v-model="s.wiring"
-        label="Lamp wired to"
+        :label="tr('Lamp wired to', 'Lámpara conectada a')"
         :options="[
-          { value: 'NO', label: 'NO' },
+          { value: 'NO', label: contactName('NO') },
           { value: 'NC', label: 'NC' },
         ]"
       />
       <UiSegment
         v-if="s.controls.includes('driver')"
         v-model="s.driver"
-        label="Coil driven by"
+        :label="tr('Coil driven by', 'Bobina controlada por')"
         :options="[
-          { value: 'switch', label: 'switch' },
+          { value: 'switch', label: tr('switch', 'interruptor') },
           { value: 'npn', label: 'transistor' },
         ]"
       />

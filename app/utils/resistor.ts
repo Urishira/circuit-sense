@@ -18,6 +18,25 @@ export const COLOR_HEX: Record<string, string> = {
   none: 'transparent',
 }
 
+/** Spanish display names for the band colours (keys stay English everywhere in code/state). */
+export const COLOR_NAMES_ES: Record<string, string> = {
+  black: 'negro',
+  brown: 'marrón',
+  red: 'rojo',
+  orange: 'naranja',
+  yellow: 'amarillo',
+  green: 'verde',
+  blue: 'azul',
+  violet: 'violeta',
+  grey: 'gris',
+  white: 'blanco',
+  gold: 'dorado',
+  silver: 'plateado',
+}
+
+/** Display name of a band colour in the given language ('en' returns the key itself). */
+export const colorName = (name: string, locale: string = 'en') => (locale === 'es' ? (COLOR_NAMES_ES[name] ?? name) : name)
+
 export const TOLERANCE: Record<string, number> = { brown: 1, red: 2, gold: 5, silver: 10 }
 
 export const bandColor = (name: string) => COLOR_HEX[name] ?? name

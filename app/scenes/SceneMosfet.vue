@@ -12,6 +12,7 @@ type Part = 'logic' | 'standard'
 const props = defineProps<{ state?: Record<string, unknown>; step: number }>()
 const fx = useSvgTransition()
 const { paused } = useSim()
+const { tr } = useLocale()
 
 const s = useStepState(
   props,
@@ -80,6 +81,10 @@ const vds = computed(() => op.value.vds)
 const ploss = computed(() => id.value * vds.value)
 const status = computed(() => (id.value < 1e-4 ? 'off' : op.value.full ? 'fully on' : 'partly on'))
 const hot = computed(() => ploss.value > 1)
+const statusText = computed(() =>
+  status.value === 'off' ? tr('off', 'apagado') : status.value === 'fully on' ? tr('fully on', 'encendido') : tr('partly on', 'a medias'),
+)
+const partName = computed(() => (s.part === 'logic' ? tr('logic-level', 'nivel lógico') : tr('standard', 'estándar')))
 
 // rotor
 const rotor = ref<SVGGElement | null>(null)
@@ -157,7 +162,13 @@ const electrons = computed(() =>
   }),
 )
 const plusCount = computed(() => Math.round(Math.max(0, Math.min(1, vg.value / 5)) * 8))
-const channelText = computed(() => (fill.value < 0.15 ? 'no channel' : fill.value < 0.999 ? 'channel forming' : 'channel open'))
+const channelText = computed(() =>
+  fill.value < 0.15
+    ? tr('no channel', 'sin canal')
+    : fill.value < 0.999
+      ? tr('channel forming', 'canal formándose')
+      : tr('channel open', 'canal abierto'),
+)
 
 // ── Id–Vgs graph ──
 const G = { x: 492, y: 258, w: 266, h: 134 }
@@ -178,19 +189,24 @@ const other = computed<Part>(() => (s.part === 'logic' ? 'standard' : 'logic'))
 
 // ── readouts ──
 const igText = computed(() => (Math.abs(ig.value) < 1e-9 ? '≈ 0 A' : fmt(Math.abs(ig.value), 'A', 2)))
-const rdsText = computed(() => (id.value < 1e-4 ? 'open' : fmt(vds.value / id.value, 'Ω', 2)))
+const rdsText = computed(() => (id.value < 1e-4 ? tr('open', 'abierto') : fmt(vds.value / id.value, 'Ω', 2)))
 const metrics = computed(() => [
-  { label: 'Gate V(G–S)', icon: 'G', value: fmt(vg.value, 'V', 2) },
-  { label: 'Drain current', icon: 'D', value: fmt(id.value, 'A', 2) },
-  { label: 'Gate current', icon: '↯', value: igText.value },
+  { label: tr('Gate V(G–S)', 'Voltaje G–S'), icon: 'G', value: fmt(vg.value, 'V', 2) },
+  { label: tr('Drain current', 'Corriente D'), icon: 'D', value: fmt(id.value, 'A', 2) },
+  { label: tr('Gate current', 'Corriente G'), icon: '↯', value: igText.value },
   { label: 'R(D–S)', icon: 'Ω', value: rdsText.value },
-  { label: 'Heat in FET', icon: '♨', value: fmt(ploss.value, 'W', 2), warn: hot.value },
-  { label: 'State', icon: '◉', value: status.value },
+  { label: tr('Heat in FET', 'Calor en FET'), icon: '♨', value: fmt(ploss.value, 'W', 2), warn: hot.value },
+  { label: tr('State', 'Estado'), icon: '◉', value: statusText.value },
 ])
 
 const legend = computed(() => [
-  ...(s.curve ? [{ label: 'operating point', color: 'var(--amber)' }] : []),
-  ...(s.cutaway ? [{ label: 'n-type', color: 'var(--sky)' }, { label: 'p-type', color: 'var(--rose)' }] : []),
+  ...(s.curve ? [{ label: tr('operating point', 'punto de operación'), color: 'var(--amber)' }] : []),
+  ...(s.cutaway
+    ? [
+        { label: tr('n-type', 'tipo n'), color: 'var(--sky)' },
+        { label: tr('p-type', 'tipo p'), color: 'var(--rose)' },
+      ]
+    : []),
 ])
 
 function toggleOn() {
@@ -199,7 +215,7 @@ function toggleOn() {
 </script>
 
 <template>
-  <SceneFrame :metrics="metrics" :legend="legend" aria-label="N-channel MOSFET switching a 12 V motor">
+  <SceneFrame :metrics="metrics" :legend="legend" :aria-label="tr('N-channel MOSFET switching a 12 V motor', 'MOSFET de canal N conmutando un motor de 12 V')">
     <!-- load loop: 12 V → motor → drain … source → ground -->
     <CircuitWire d="M60 168 V50 H346 V89" />
     <CircuitWire d="M346 151 V196" />
@@ -231,7 +247,7 @@ function toggleOn() {
     <g class="driver">
       <rect x="123" y="225" width="76" height="56" rx="10" class="d-shadow" />
       <rect x="120" y="222" width="76" height="56" rx="10" class="d-body" :class="{ hiz: !s.connected }" />
-      <text x="158" y="240" text-anchor="middle" class="d-cap">gate drive</text>
+      <text x="158" y="240" text-anchor="middle" class="d-cap">{{ tr('gate drive', 'driver G') }}</text>
       <text x="158" y="264" text-anchor="middle" class="d-val">{{ s.connected ? `${Number(s.vgs.toFixed(1))} V` : 'Hi-Z' }}</text>
     </g>
 
@@ -286,25 +302,25 @@ function toggleOn() {
 
     <Transition v-bind="fx">
       <g v-if="s.options || s.part === 'standard'">
-        <CircuitPill :x="296" :y="332" :text="PARTS[s.part].name" :tone="s.part === 'logic' ? 'green' : 'paper'" :size="10" />
+        <CircuitPill :x="296" :y="332" :text="partName" :tone="s.part === 'logic' ? 'green' : 'paper'" :size="10" />
         <CircuitPill :x="296" :y="360" :text="PARTS[s.part].spec" :size="10" />
       </g>
     </Transition>
 
-    <CircuitMeter :x="250" :y="175" :value="igText" caption="gate current" />
+    <CircuitMeter :x="250" :y="175" :value="igText" :caption="tr('gate current', 'corriente en G')" />
 
     <Transition v-bind="fx">
-      <g v-if="spikeT > 0"><CircuitPill :x="226" :y="80" text="⚡ drain spike!" tone="rose" :size="11" /></g>
+      <g v-if="spikeT > 0"><CircuitPill :x="226" :y="80" :text="tr('⚡ drain spike!', '⚡ ¡pico en drenador!')" tone="rose" :size="11" /></g>
     </Transition>
     <Transition v-bind="fx">
-      <g v-if="floating"><CircuitPill :x="226" :y="108" text="gate floating" tone="rose" :size="11" /></g>
+      <g v-if="floating"><CircuitPill :x="226" :y="108" :text="tr('gate floating', 'compuerta flotante')" tone="rose" :size="11" /></g>
     </Transition>
 
     <!-- cutaway of the channel -->
     <Transition v-bind="fx">
       <g v-if="s.cutaway && !s.compare" class="cut">
         <rect x="440" y="20" width="340" height="194" rx="12" class="card" />
-        <text x="456" y="42" class="c-title">INSIDE THE MOSFET</text>
+        <text x="456" y="42" class="c-title">{{ tr('INSIDE THE MOSFET', 'DENTRO DEL MOSFET') }}</text>
         <CircuitPill :x="712" :y="40" :text="channelText" :tone="fill >= 0.999 ? 'green' : fill > 0.15 ? 'amber' : 'paper'" :size="10" :shadow="false" />
         <!-- terminal leads -->
         <text x="518" y="68" text-anchor="middle" class="c-term">S</text>
@@ -318,14 +334,14 @@ function toggleOn() {
         <rect x="466" y="104" width="288" height="6" class="p-cover" />
         <text x="518" y="131" text-anchor="middle" class="c-n">n+</text>
         <text x="702" y="131" text-anchor="middle" class="c-n">n+</text>
-        <text x="744" y="188" text-anchor="end" class="tiny">p-type body</text>
+        <text x="744" y="188" text-anchor="end" class="tiny">{{ tr('p-type body', 'cuerpo tipo p') }}</text>
         <!-- channel glow -->
         <rect x="556" y="110" width="108" height="16" class="chan" :style="{ opacity: fill * 0.9 }" />
         <!-- metals + oxide -->
         <rect x="494" y="96" width="48" height="14" rx="2" class="metal" />
         <rect x="678" y="96" width="48" height="14" rx="2" class="metal" />
         <rect x="550" y="98" width="120" height="12" class="oxide" />
-        <text x="610" y="107" text-anchor="middle" class="ox-t">oxide (glass)</text>
+        <text x="610" y="107" text-anchor="middle" class="ox-t">{{ tr('oxide (glass)', 'óxido (vidrio)') }}</text>
         <rect x="556" y="80" width="108" height="18" rx="2" class="metal gate" />
         <text v-for="i in plusCount" :key="i" :x="568 + (i - 1) * 12.5" y="93.5" text-anchor="middle" class="plus">+</text>
         <!-- electrons -->
@@ -340,21 +356,21 @@ function toggleOn() {
         <text x="625" y="44" text-anchor="middle" class="th">MOSFET</text>
         <text x="722" y="44" text-anchor="middle" class="th">BJT (NPN)</text>
         <line x1="452" x2="768" y1="54" y2="54" class="rule" />
-        <text x="454" y="76" class="tl">switched by</text>
-        <text x="625" y="76" text-anchor="middle" class="td">gate voltage</text>
-        <text x="722" y="76" text-anchor="middle" class="td">base current</text>
-        <text x="454" y="104" class="tl">control I</text>
+        <text x="454" y="76" class="tl">{{ tr('switched by', 'se controla con') }}</text>
+        <text x="625" y="76" text-anchor="middle" class="td">{{ tr('gate voltage', 'voltaje en G') }}</text>
+        <text x="722" y="76" text-anchor="middle" class="td">{{ tr('base current', 'corriente en B') }}</text>
+        <text x="454" y="104" class="tl">{{ tr('control I', 'I de control') }}</text>
         <text x="625" y="104" text-anchor="middle" class="td good">≈ 0 (nA)</text>
         <text x="722" y="104" text-anchor="middle" class="td">15–150 mA</text>
-        <text x="454" y="132" class="tl">on-state</text>
+        <text x="454" y="132" class="tl">{{ tr('on-state', 'encendido') }}</text>
         <text x="625" y="132" text-anchor="middle" class="td">R(on) ≈ 0.03 Ω</text>
         <text x="722" y="132" text-anchor="middle" class="td">V(CE) ≈ 0.3 V</text>
-        <text x="454" y="160" class="tl">heat @ 1.5 A</text>
+        <text x="454" y="160" class="tl">{{ tr('heat @ 1.5 A', 'calor a 1.5 A') }}</text>
         <text x="625" y="160" text-anchor="middle" class="td good">≈ 0.07 W</text>
         <text x="722" y="160" text-anchor="middle" class="td">≈ 0.45 W</text>
-        <text x="454" y="188" class="tl">good for</text>
-        <text x="625" y="188" text-anchor="middle" class="td">big loads</text>
-        <text x="722" y="188" text-anchor="middle" class="td">small, cheap</text>
+        <text x="454" y="188" class="tl">{{ tr('good for', 'ideal para') }}</text>
+        <text x="625" y="188" text-anchor="middle" class="td">{{ tr('big loads', 'cargas grandes') }}</text>
+        <text x="722" y="188" text-anchor="middle" class="td">{{ tr('small, cheap', 'chico, barato') }}</text>
       </g>
     </Transition>
 
@@ -365,7 +381,7 @@ function toggleOn() {
         <line :x1="gx(PARTS[s.part].vth)" :x2="gx(PARTS[s.part].vth)" :y1="G.y" :y2="G.y + G.h" class="vth" />
         <text :x="gx(PARTS[s.part].vth) + 4" :y="G.y + 26" class="vth-t">Vth</text>
         <line :x1="G.x" :x2="G.x + G.w" :y1="gy(IMAX)" :y2="gy(IMAX)" class="cap-line" />
-        <text :x="G.x + G.w" :y="gy(IMAX) - 6" text-anchor="end" class="tick">fully on: V/R = 1.5 A</text>
+        <text :x="G.x + G.w" :y="gy(IMAX) - 6" text-anchor="end" class="tick">{{ tr('fully on: V/R = 1.5 A', 'encendido total: V/R = 1.5 A') }}</text>
         <path v-if="s.options" :d="curves[other]" class="ghost" />
         <path :d="curves[s.part]" class="curve" />
         <path :d="`M${G.x} ${G.y} V${G.y + G.h} H${G.x + G.w}`" class="axis" />
@@ -376,23 +392,34 @@ function toggleOn() {
           <line :x1="gx(v)" :x2="gx(v)" :y1="G.y + G.h" :y2="G.y + G.h + 5" class="axis" />
           <text :x="gx(v)" :y="G.y + G.h + 18" text-anchor="middle" class="tick">{{ v }}</text>
         </template>
-        <text :x="G.x + G.w" :y="G.y + G.h + 36" text-anchor="end" class="tick">V(G–S) in volts →</text>
+        <text :x="G.x + G.w" :y="G.y + G.h + 36" text-anchor="end" class="tick">{{ tr('V(G–S) in volts →', 'V(G–S) en voltios →') }}</text>
         <circle :cx="gx(vg)" :cy="gy(id)" r="6.5" class="pt" :class="{ hot }" />
       </g>
     </Transition>
 
     <template v-if="s.controls || s.options" #controls>
       <template v-if="s.controls">
-        <UiSlider v-model="s.vgs" label="Gate drive V(G–S)" :min="0" :max="10" :step="0.1" :format="(v) => `${v.toFixed(1)} V`" />
+        <UiSlider v-model="s.vgs" :label="tr('Gate drive V(G–S)', 'Voltaje de compuerta V(G–S)')" :min="0" :max="10" :step="0.1" :format="(v) => `${v.toFixed(1)} V`" />
         <button class="btn" :class="{ primary: vg <= PARTS[s.part].vth }" @click="toggleOn">
-          {{ vg > PARTS[s.part].vth + 0.5 ? 'Switch off (0 V)' : 'Switch on (5 V)' }}
+          {{ vg > PARTS[s.part].vth + 0.5 ? tr('Switch off (0 V)', 'Apagar (0 V)') : tr('Switch on (5 V)', 'Encender (5 V)') }}
         </button>
       </template>
       <template v-if="s.options">
-        <UiSegment v-model="s.part" label="Part" :options="[{ value: 'logic', label: 'Logic-level' }, { value: 'standard', label: 'Standard' }]" />
-        <button class="btn" :class="{ primary: s.connected }" @click="s.connected = !s.connected">Driver pin: {{ s.connected ? 'output' : 'Hi-Z (floating)' }}</button>
-        <button class="btn" :class="{ primary: s.pulldown }" @click="s.pulldown = !s.pulldown">Pull-down: {{ s.pulldown ? 'on' : 'off' }}</button>
-        <button v-if="s.inductive" class="btn" :class="{ primary: s.diode }" @click="s.diode = !s.diode">Flyback diode: {{ s.diode ? 'on' : 'off' }}</button>
+        <UiSegment
+          v-model="s.part"
+          :label="tr('Part', 'Pieza')"
+          :options="[
+            { value: 'logic', label: tr('Logic-level', 'Nivel lógico') },
+            { value: 'standard', label: tr('Standard', 'Estándar') },
+          ]"
+        />
+        <button class="btn" :class="{ primary: s.connected }" @click="s.connected = !s.connected">
+          {{ tr('Driver pin', 'Pin del driver') }}: {{ s.connected ? tr('output', 'salida') : tr('Hi-Z (floating)', 'Hi-Z (flotante)') }}
+        </button>
+        <button class="btn" :class="{ primary: s.pulldown }" @click="s.pulldown = !s.pulldown">Pull-down: {{ s.pulldown ? tr('on', 'sí') : tr('off', 'no') }}</button>
+        <button v-if="s.inductive" class="btn" :class="{ primary: s.diode }" @click="s.diode = !s.diode">
+          {{ tr('Flyback diode', 'Diodo flyback') }}: {{ s.diode ? tr('on', 'sí') : tr('off', 'no') }}
+        </button>
       </template>
     </template>
   </SceneFrame>

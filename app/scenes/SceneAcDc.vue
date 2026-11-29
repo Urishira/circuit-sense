@@ -60,16 +60,23 @@ watch(vNow, () => {
   if (rotor.value && s.source === 'ac') gsap.set(rotor.value, { rotation: (phase * 180) / Math.PI, svgOrigin: '130 230' })
 })
 
+const { tr } = useLocale()
+
 const metrics = computed(() => [
-  { label: 'Source', icon: '⚡', value: s.source === 'dc' ? 'DC battery' : 'AC generator' },
-  { label: 'Voltage now', icon: '∿', value: fmt(vNow.value, 'V', 2) },
-  { label: 'Current now', icon: '↻', value: fmt(current.value, 'A', 2) },
-  { label: 'Frequency', icon: '⟳', value: s.source === 'dc' ? '0 Hz' : `${s.freq} Hz` },
+  { label: tr('Source', 'Fuente'), icon: '⚡', value: s.source === 'dc' ? tr('DC battery', 'batería CD') : tr('AC generator', 'generador CA') },
+  { label: tr('Voltage now', 'Voltaje ahora'), icon: '∿', value: fmt(vNow.value, 'V', 2) },
+  { label: tr('Current now', 'Corriente ahora'), icon: '↻', value: fmt(current.value, 'A', 2) },
+  { label: tr('Frequency', 'Frecuencia'), icon: '⟳', value: s.source === 'dc' ? '0 Hz' : `${s.freq} Hz` },
+])
+
+const sourceOptions = computed(() => [
+  { value: 'dc' as const, label: tr('DC battery', 'batería CD') },
+  { value: 'ac' as const, label: tr('AC generator', 'generador CA') },
 ])
 </script>
 
 <template>
-  <SceneFrame :metrics="metrics" aria-label="AC versus DC circuit with oscilloscope">
+  <SceneFrame :metrics="metrics" :aria-label="tr('AC versus DC circuit with oscilloscope', 'Circuito de CA frente a CD con osciloscopio')">
     <CircuitWire :d="LOOP" />
     <CircuitFlow :d="LOOP" :speed="speed" />
 
@@ -82,7 +89,7 @@ const metrics = computed(() => [
         <path d="M130 206 V254" class="rotor" />
         <circle cx="130" cy="206" r="5" class="rotor-n" />
       </g>
-      <text x="130" y="296" text-anchor="middle" class="gen-t">AC ~</text>
+      <text x="130" y="296" text-anchor="middle" class="gen-t">{{ tr('AC ~', 'CA ~') }}</text>
       <text x="186" y="212" class="sign">{{ vNow >= 0 ? '+' : '−' }}</text>
       <text x="186" y="266" class="sign">{{ vNow >= 0 ? '−' : '+' }}</text>
     </g>
@@ -102,22 +109,22 @@ const metrics = computed(() => [
         <g v-if="s.rms && s.source === 'ac'">
           <rect :x="S.x" :y="vy(VDC)" :width="S.w" :height="vy(-VDC) - vy(VDC)" class="rms-band" />
           <line :x1="S.x" :x2="S.x + S.w" :y1="vy(VPEAK)" :y2="vy(VPEAK)" class="peak" />
-          <text :x="S.x + 6" :y="vy(VPEAK) - 5" class="scope-t">peak {{ VPEAK.toFixed(1) }} V</text>
+          <text :x="S.x + 6" :y="vy(VPEAK) - 5" class="scope-t">{{ tr('peak', 'pico') }} {{ VPEAK.toFixed(1) }} V</text>
           <text :x="S.x + 6" :y="vy(VDC) + 14" class="scope-t">RMS {{ VDC }} V</text>
         </g>
         <path :d="trace" class="trace" />
         <text :x="S.x + S.w - 6" :y="midY - 6" text-anchor="end" class="scope-t">0 V</text>
-        <text :x="S.x" :y="S.y + S.h + 30" class="scope-label">voltage ↕ · time →</text>
+        <text :x="S.x" :y="S.y + S.h + 30" class="scope-label">{{ tr('voltage ↕ · time →', 'voltaje ↕ · tiempo →') }}</text>
       </g>
     </Transition>
 
     <Transition v-bind="fx">
       <g v-if="s.grid">
-        <CircuitPill :x="125" :y="432" text="power station" :size="10" />
-        <CircuitPill :x="272" :y="432" text="↑ 400 kV lines" tone="amber" :size="10" />
-        <CircuitPill :x="420" :y="432" text="↓ 230 V home" tone="sky" :size="10" />
-        <CircuitPill :x="555" :y="432" text="charger" :size="10" />
-        <CircuitPill :x="680" :y="432" text="5 V DC phone" tone="green" :size="10" />
+        <CircuitPill :x="125" :y="432" :text="tr('power station', 'central eléctrica')" :size="10" />
+        <CircuitPill :x="272" :y="432" :text="tr('↑ 400 kV lines', '↑ líneas 400 kV')" tone="amber" :size="10" />
+        <CircuitPill :x="420" :y="432" :text="tr('↓ 230 V home', '↓ 230 V hogar')" tone="sky" :size="10" />
+        <CircuitPill :x="555" :y="432" :text="tr('charger', 'cargador')" :size="10" />
+        <CircuitPill :x="680" :y="432" :text="tr('5 V DC phone', 'celular 5 V CD')" tone="green" :size="10" />
       </g>
     </Transition>
 
@@ -125,13 +132,10 @@ const metrics = computed(() => [
       <UiSegment
         v-if="s.controls.includes('source')"
         v-model="s.source"
-        label="Source"
-        :options="[
-          { value: 'dc', label: 'DC battery' },
-          { value: 'ac', label: 'AC generator' },
-        ]"
+        :label="tr('Source', 'Fuente')"
+        :options="sourceOptions"
       />
-      <UiSlider v-if="s.controls.includes('freq')" v-model="s.freq" label="Frequency (slow motion)" :min="0.25" :max="2" :step="0.25" :format="(v) => `${v} Hz`" />
+      <UiSlider v-if="s.controls.includes('freq')" v-model="s.freq" :label="tr('Frequency (slow motion)', 'Frecuencia (cámara lenta)')" :min="0.25" :max="2" :step="0.25" :format="(v) => `${v} Hz`" />
     </template>
   </SceneFrame>
 </template>

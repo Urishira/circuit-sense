@@ -13,6 +13,7 @@ type Unit = 'A' | 'V' | 'Ω' | 'F'
 
 const props = defineProps<{ state?: Record<string, unknown>; step: number }>()
 const fx = useSvgTransition()
+const { tr } = useLocale()
 
 const s = useStepState(props, {
   view: 'units' as View,
@@ -32,27 +33,29 @@ watch(
 const pillW = (text: string, size: number) => text.length * size * 0.61 + size * 1.6
 
 /* ═════════════════════════ units ═════════════════════════ */
-const CARDS = [
-  { key: 'V', name: 'Voltage', sym: 'V', unit: 'volt (V)', desc: 'the push', tone: 'amber' as const, fill: 'var(--amber)', x: 45, y: 45 },
-  { key: 'I', name: 'Current', sym: 'I', unit: 'ampere (A)', desc: 'the flow', tone: 'sky' as const, fill: 'var(--sky)', x: 415, y: 45 },
-  { key: 'R', name: 'Resistance', sym: 'R', unit: 'ohm (Ω)', desc: 'opposition', tone: 'rose' as const, fill: 'var(--rose)', x: 45, y: 245 },
-  { key: 'P', name: 'Power', sym: 'P', unit: 'watt (W)', desc: 'energy per second', tone: 'green' as const, fill: 'var(--pcb)', x: 415, y: 245 },
-]
+const CARDS = computed(() => [
+  { key: 'V', name: tr('Voltage', 'Voltaje'), sym: 'V', unit: tr('volt (V)', 'voltio (V)'), desc: tr('the push', 'el empuje'), tone: 'amber' as const, fill: 'var(--amber)', x: 45, y: 45 },
+  { key: 'I', name: tr('Current', 'Corriente'), sym: 'I', unit: tr('ampere (A)', 'amperio (A)'), desc: tr('the flow', 'el flujo'), tone: 'sky' as const, fill: 'var(--sky)', x: 415, y: 45 },
+  { key: 'R', name: tr('Resistance', 'Resistencia'), sym: 'R', unit: tr('ohm (Ω)', 'ohmio (Ω)'), desc: tr('opposition', 'oposición'), tone: 'rose' as const, fill: 'var(--rose)', x: 45, y: 245 },
+  { key: 'P', name: tr('Power', 'Potencia'), sym: 'P', unit: tr('watt (W)', 'vatio (W)'), desc: tr('energy per second', 'energía por segundo'), tone: 'green' as const, fill: 'var(--pcb)', x: 415, y: 245 },
+])
 const BULB_RAYS = [-150, -115, -90, -65, -30].map((deg) => {
   const a = (deg * Math.PI) / 180
   return { x1: 18 * Math.cos(a), y1: -6 + 18 * Math.sin(a), x2: 26 * Math.cos(a), y2: -6 + 26 * Math.sin(a) }
 })
 
 /* ═════════════════════════ prefix ruler ═════════════════════════ */
-const UNIT_NAMES: Record<Unit, string> = { A: 'ampere', V: 'volt', Ω: 'ohm', F: 'farad' }
+const UNIT_NAMES: Record<Unit, [string, string]> = { A: ['ampere', 'amperio'], V: ['volt', 'voltio'], Ω: ['ohm', 'ohmio'], F: ['farad', 'faradio'] }
+const unitName = (u: Unit) => tr(...UNIT_NAMES[u])
 const PREFIXES = [
-  { e: -9, p: 'n', name: 'nano', factor: '0.000000001' },
-  { e: -6, p: 'µ', name: 'micro', factor: '0.000001' },
-  { e: -3, p: 'm', name: 'milli', factor: '0.001' },
-  { e: 0, p: '', name: 'base unit', factor: '1' },
-  { e: 3, p: 'k', name: 'kilo', factor: '1000' },
-  { e: 6, p: 'M', name: 'mega', factor: '1 000 000' },
+  { e: -9, p: 'n', name: 'nano', es: 'nano', factor: '0.000000001' },
+  { e: -6, p: 'µ', name: 'micro', es: 'micro', factor: '0.000001' },
+  { e: -3, p: 'm', name: 'milli', es: 'mili', factor: '0.001' },
+  { e: 0, p: '', name: 'base unit', es: 'unidad base', factor: '1' },
+  { e: 3, p: 'k', name: 'kilo', es: 'kilo', factor: '1000' },
+  { e: 6, p: 'M', name: 'mega', es: 'mega', factor: '1 000 000' },
 ]
+const prefixName = (p: (typeof PREFIXES)[number]) => tr(p.name, p.es)
 const VMIN = 1e-9
 const VMAX = 1e7
 const AX = { x0: 70, x1: 740, y: 185, lmin: -9, lmax: 7 }
@@ -98,8 +101,11 @@ const readout = computed(() => {
 })
 const subline = computed(() =>
   pre.value.e === 0
-    ? `no prefix needed: ${prefixed.value} is already in the base unit`
-    : `${prefixed.value} means ${mant(s.value, pre.value.e)} × ${pre.value.factor} ${s.unit}`,
+    ? tr(`no prefix needed: ${prefixed.value} is already in the base unit`, `sin prefijo: ${prefixed.value} ya está en la unidad base`)
+    : tr(
+        `${prefixed.value} means ${mant(s.value, pre.value.e)} × ${pre.value.factor} ${s.unit}`,
+        `${prefixed.value} significa ${mant(s.value, pre.value.e)} × ${pre.value.factor} ${s.unit}`,
+      ),
 )
 const band = computed(() => {
   const e = prefixOf(10 ** shown.l).e
@@ -118,28 +124,32 @@ function layoutRow(items: Ex[], size: number, gap: number, start: number) {
     return out
   })
 }
-const EX_ITEMS: Ex[] = [
-  { text: '20 mA LED', value: 0.02, unit: 'A' },
-  { text: '4.7 kΩ resistor', value: 4700, unit: 'Ω' },
-  { text: '100 µF capacitor', value: 1e-4, unit: 'F' },
-  { text: '3.3 V logic', value: 3.3, unit: 'V' },
-  { text: '230 V mains', value: 230, unit: 'V' },
-  { text: '1 MΩ', value: 1e6, unit: 'Ω' },
-  { text: '100 nF', value: 1e-7, unit: 'F' },
-]
-const exTotal = EX_ITEMS.reduce((a, it) => a + pillW(it.text, 11), 0) + 12 * (EX_ITEMS.length - 1)
-const EXAMPLES = layoutRow(EX_ITEMS, 11, 12, 400 - exTotal / 2)
+const EXAMPLES = computed(() => {
+  const items: Ex[] = [
+    { text: tr('20 mA LED', 'LED 20 mA'), value: 0.02, unit: 'A' },
+    { text: tr('4.7 kΩ resistor', 'resistor 4.7 kΩ'), value: 4700, unit: 'Ω' },
+    { text: tr('100 µF capacitor', 'capacitor 100 µF'), value: 1e-4, unit: 'F' },
+    { text: tr('3.3 V logic', 'lógica 3.3 V'), value: 3.3, unit: 'V' },
+    { text: tr('230 V mains', 'enchufe 230 V'), value: 230, unit: 'V' },
+    { text: '1 MΩ', value: 1e6, unit: 'Ω' },
+    { text: '100 nF', value: 1e-7, unit: 'F' },
+  ]
+  const total = items.reduce((a, it) => a + pillW(it.text, 11), 0) + 12 * (items.length - 1)
+  return layoutRow(items, 11, 12, 400 - total / 2)
+})
 const SH_ITEMS: Ex[] = [
   { text: '4k7 = 4.7 kΩ', value: 4700, unit: 'Ω' },
   { text: '2R2 = 2.2 Ω', value: 2.2, unit: 'Ω' },
   { text: '1M = 1 MΩ', value: 1e6, unit: 'Ω' },
   { text: '100n = 100 nF', value: 1e-7, unit: 'F' },
 ]
-const SH_LABEL = 'on schematics:'
-const shLabelW = SH_LABEL.length * 11 * 0.6
-const shTotal = shLabelW + 12 + SH_ITEMS.reduce((a, it) => a + pillW(it.text, 11), 0) + 12 * (SH_ITEMS.length - 1)
-const SH_START = 400 - shTotal / 2
-const SHORTHAND = layoutRow(SH_ITEMS, 11, 12, SH_START + shLabelW + 12)
+const SH_LABEL = computed(() => tr('on schematics:', 'en esquemas:'))
+const SH_START = computed(() => {
+  const shLabelW = SH_LABEL.value.length * 11 * 0.6
+  const shTotal = shLabelW + 12 + SH_ITEMS.reduce((a, it) => a + pillW(it.text, 11), 0) + 12 * (SH_ITEMS.length - 1)
+  return 400 - shTotal / 2
+})
+const SHORTHAND = computed(() => layoutRow(SH_ITEMS, 11, 12, SH_START.value + SH_LABEL.value.length * 11 * 0.6 + 12))
 const isActive = (it: Ex) => it.unit === s.unit && Math.abs(s.value / it.value - 1) < 1e-6
 function pick(it: Ex) {
   s.unit = it.unit
@@ -147,13 +157,13 @@ function pick(it: Ex) {
 }
 
 /* ═════════════════════════ symbols ═════════════════════════ */
-const COLS = [
-  { key: 'battery', name: 'battery', cap: 'long line = +', x: 100 },
+const COLS = computed(() => [
+  { key: 'battery', name: tr('battery', 'batería'), cap: tr('long line = +', 'línea larga = +'), x: 100 },
   { key: 'resistor', name: 'resistor', cap: 'zigzag', x: 250 },
-  { key: 'lamp', name: 'lamp', cap: 'circle + cross', x: 400 },
-  { key: 'switch', name: 'switch', cap: 'gap = open', x: 550 },
-  { key: 'led', name: 'LED', cap: 'arrow + bar', x: 700 },
-]
+  { key: 'lamp', name: tr('lamp', 'foco'), cap: tr('circle + cross', 'círculo + cruz'), x: 400 },
+  { key: 'switch', name: tr('switch', 'interruptor'), cap: tr('gap = open', 'hueco = abierto'), x: 550 },
+  { key: 'led', name: 'LED', cap: tr('arrow + bar', 'flecha + barra'), x: 700 },
+])
 /** staggered pop-in for the symbol row */
 function stagger(i: number) {
   return {
@@ -195,17 +205,17 @@ const BOXES: Record<string, { p: number[]; s: number[] }> = {
   resistor: { p: [242, 62, 96, 36], s: [712, 148, 36, 74] },
   led: { p: [318, 163, 64, 64], s: [578, 270, 46, 58] },
 }
-const PART_NAMES: Record<string, string> = {
-  battery: 'battery',
-  switch: 'switch',
+const PART_NAMES = computed<Record<string, string>>(() => ({
+  battery: tr('battery', 'batería'),
+  switch: tr('switch', 'interruptor'),
   resistor: 'resistor',
   led: 'LED',
-  lamp: 'lamp',
-  nA: 'wire + → switch',
-  nB: 'wire switch → R',
-  nC: 'wire R → LED',
-  nD: 'wire LED → −',
-}
+  lamp: tr('lamp', 'foco'),
+  nA: tr('wire + → switch', 'cable + → interruptor'),
+  nB: tr('wire switch → R', 'cable interruptor → R'),
+  nC: tr('wire R → LED', 'cable R → LED'),
+  nD: tr('wire LED → −', 'cable LED → −'),
+}))
 const shift = reactive({ y: s.extras ? 0 : 45 })
 watch(
   () => s.extras,
@@ -221,35 +231,35 @@ const metrics = computed(() => {
   const h = hover.value
   switch (s.view) {
     case 'units': {
-      const c = CARDS.find((k) => k.key === h)
+      const c = CARDS.value.find((k) => k.key === h)
       return [
-        { label: 'Quantities', icon: '#', value: '4' },
-        { label: 'Focused', icon: '◎', value: c ? c.name : '—' },
-        { label: 'Symbol', icon: '∑', value: c ? c.sym : '—' },
-        { label: 'Unit', icon: '⚖', value: c ? c.unit : '—' },
+        { label: tr('Quantities', 'Magnitudes'), icon: '#', value: '4' },
+        { label: tr('Focused', 'En foco'), icon: '◎', value: c ? c.name : '—' },
+        { label: tr('Symbol', 'Símbolo'), icon: '∑', value: c ? c.sym : '—' },
+        { label: tr('Unit', 'Unidad'), icon: '⚖', value: c ? c.unit : '—' },
       ]
     }
     case 'prefix':
       return [
-        { label: 'Value', icon: '≡', value: prefixed.value },
-        { label: 'Plain', icon: '0.', value: `${plain(s.value)} ${s.unit}` },
-        { label: 'Prefix', icon: '×', value: pre.value.p ? `${pre.value.p} · ${pre.value.name}` : 'none' },
-        { label: 'Unit', icon: '⚖', value: `${UNIT_NAMES[s.unit]} (${s.unit})` },
+        { label: tr('Value', 'Valor'), icon: '≡', value: prefixed.value },
+        { label: tr('Plain', 'Decimal'), icon: '0.', value: `${plain(s.value)} ${s.unit}` },
+        { label: tr('Prefix', 'Prefijo'), icon: '×', value: pre.value.p ? `${pre.value.p} · ${prefixName(pre.value)}` : tr('none', 'ninguno') },
+        { label: tr('Unit', 'Unidad'), icon: '⚖', value: `${unitName(s.unit)} (${s.unit})` },
       ]
     case 'symbols': {
-      const c = COLS.find((k) => k.key === h)
+      const c = COLS.value.find((k) => k.key === h)
       return [
-        { label: 'Parts', icon: '#', value: '5' },
-        { label: 'Showing', icon: '◫', value: s.morph ? 'part + symbol' : 'real parts' },
-        { label: 'Hover', icon: '◎', value: c ? c.name : '—' },
+        { label: tr('Parts', 'Piezas'), icon: '#', value: '5' },
+        { label: tr('Showing', 'Mostrando'), icon: '◫', value: s.morph ? tr('part + symbol', 'pieza + símbolo') : tr('real parts', 'piezas reales') },
+        { label: tr('Hover', 'Cursor'), icon: '◎', value: c ? c.name : '—' },
       ]
     }
     default:
       return [
-        { label: 'Parts', icon: '#', value: '4' },
-        { label: 'Wires', icon: '⌇', value: '4' },
-        { label: 'Hover', icon: '◎', value: h ? PART_NAMES[h] ?? h : '—' },
-        ...(s.extras ? [{ label: 'Ground', icon: '⏚', value: '− = 0 V' }] : []),
+        { label: tr('Parts', 'Piezas'), icon: '#', value: '4' },
+        { label: tr('Wires', 'Cables'), icon: '⌇', value: '4' },
+        { label: tr('Hover', 'Cursor'), icon: '◎', value: h ? PART_NAMES.value[h] ?? h : '—' },
+        ...(s.extras ? [{ label: tr('Ground', 'Tierra'), icon: '⏚', value: '− = 0 V' }] : []),
       ]
   }
 })
@@ -262,7 +272,7 @@ const snap2 = (v: number) => Number(v.toPrecision(2))
 </script>
 
 <template>
-  <SceneFrame :metrics="metrics" :flow-legend="false" aria-label="Units, prefixes and schematic symbols">
+  <SceneFrame :metrics="metrics" :flow-legend="false" :aria-label="tr('Units, prefixes and schematic symbols', 'Unidades, prefijos y símbolos esquemáticos')">
     <Transition v-bind="fx" mode="out-in">
       <!-- ════════ UNITS ════════ -->
       <g v-if="s.view === 'units'" key="units">
@@ -280,8 +290,8 @@ const snap2 = (v: number) => Number(v.toPrecision(2))
           <circle cx="62" cy="85" r="36" class="badge" :style="{ fill: c.fill }" />
           <text x="62" y="97" text-anchor="middle" font-size="34" font-weight="800" class="ink">{{ c.sym }}</text>
           <text x="118" y="56" font-size="20" font-weight="800" class="ink">{{ c.name }}</text>
-          <text x="118" y="82" font-size="12" class="muted">symbol: {{ c.sym }}</text>
-          <text x="118" y="102" font-size="12" class="muted">unit: {{ c.unit }}</text>
+          <text x="118" y="82" font-size="12" class="muted">{{ tr('symbol', 'símbolo') }}: {{ c.sym }}</text>
+          <text x="118" y="102" font-size="12" class="muted">{{ tr('unit', 'unidad') }}: {{ c.unit }}</text>
           <CircuitPill :x="118 + pillW(c.desc, 11) / 2" :y="134" :text="c.desc" :tone="c.tone" :size="11" />
 
           <!-- icons -->
@@ -317,7 +327,7 @@ const snap2 = (v: number) => Number(v.toPrecision(2))
         <!-- prefix labels -->
         <g v-for="p in PREFIXES" :key="p.e" :class="{ on: band.e === p.e }" class="prefix">
           <text :x="xOf(p.e)" y="112" text-anchor="middle" font-size="24" font-weight="800" class="p-sym">{{ p.p || s.unit }}</text>
-          <text :x="xOf(p.e)" y="132" text-anchor="middle" font-size="11" font-weight="700" class="muted">{{ p.name }}</text>
+          <text :x="xOf(p.e)" y="132" text-anchor="middle" font-size="11" font-weight="700" class="muted">{{ prefixName(p) }}</text>
           <text :x="xOf(p.e)" y="148" text-anchor="middle" font-size="10.5" class="muted">× {{ p.factor }}</text>
           <line :x1="xOf(p.e)" :x2="xOf(p.e)" y1="171" y2="199" class="tick big" />
         </g>
@@ -346,7 +356,7 @@ const snap2 = (v: number) => Number(v.toPrecision(2))
               class="clickable chip"
               role="button"
               tabindex="0"
-              :aria-label="`Show ${e.text}`"
+              :aria-label="`${tr('Show', 'Mostrar')} ${e.text}`"
               @click="pick(e)"
               @keydown.enter.space.prevent="pick(e)"
             >
@@ -359,7 +369,7 @@ const snap2 = (v: number) => Number(v.toPrecision(2))
               class="clickable chip"
               role="button"
               tabindex="0"
-              :aria-label="`Show ${e.text}`"
+              :aria-label="`${tr('Show', 'Mostrar')} ${e.text}`"
               @click="pick(e)"
               @keydown.enter.space.prevent="pick(e)"
             >
@@ -449,8 +459,8 @@ const snap2 = (v: number) => Number(v.toPrecision(2))
       <!-- ════════ SCHEMATIC ════════ -->
       <g v-else key="schematic">
         <g :transform="`translate(0 ${shift.y})`">
-          <text x="200" y="24" text-anchor="middle" font-size="11" font-weight="800" letter-spacing="1.5" class="muted">REAL CIRCUIT</text>
-          <text x="600" y="24" text-anchor="middle" font-size="11" font-weight="800" letter-spacing="1.5" class="muted">SCHEMATIC</text>
+          <text x="200" y="24" text-anchor="middle" font-size="11" font-weight="800" letter-spacing="1.5" class="muted">{{ tr('REAL CIRCUIT', 'CIRCUITO REAL') }}</text>
+          <text x="600" y="24" text-anchor="middle" font-size="11" font-weight="800" letter-spacing="1.5" class="muted">{{ tr('SCHEMATIC', 'ESQUEMA') }}</text>
           <line x1="400" x2="400" y1="40" y2="320" class="divider" />
 
           <!-- highlights -->
@@ -465,10 +475,10 @@ const snap2 = (v: number) => Number(v.toPrecision(2))
           <CircuitSwitch :x="170" :y="80" :closed="sw" />
           <CircuitResistor :x="290" :y="80" :ohms="330" />
           <CircuitLed :x="350" :y="195" :rotate="90" color="#ec4a36" :brightness="sw ? 0.85 : 0" />
-          <text x="150" y="199" font-size="12" font-weight="700" class="muted">battery</text>
-          <text x="170" y="124" text-anchor="middle" font-size="12" font-weight="700" class="muted">switch</text>
+          <text x="150" y="199" font-size="12" font-weight="700" class="muted">{{ tr('battery', 'batería') }}</text>
+          <text x="170" y="124" text-anchor="middle" font-size="12" font-weight="700" class="muted">{{ tr('switch', 'interruptor') }}</text>
           <text x="290" y="118" text-anchor="middle" font-size="12" font-weight="700" class="muted">330 Ω</text>
-          <text x="312" y="199" text-anchor="end" font-size="12" font-weight="700" class="muted">red LED</text>
+          <text x="312" y="199" text-anchor="end" font-size="12" font-weight="700" class="muted">{{ tr('red LED', 'LED rojo') }}</text>
 
           <!-- schematic -->
           <path v-for="w in S_WIRES" :key="'s' + w.key" :d="w.d" class="sch" :class="{ on: hover === w.key }" />
@@ -494,7 +504,7 @@ const snap2 = (v: number) => Number(v.toPrecision(2))
           <text x="510" y="197" font-size="12" font-weight="700" class="muted">B1 9 V</text>
           <text x="600" y="114" text-anchor="middle" font-size="12" font-weight="700" class="muted">S1</text>
           <text x="704" y="189" text-anchor="end" font-size="12" font-weight="700" class="muted">R1 330 Ω</text>
-          <text x="600" y="262" text-anchor="middle" font-size="12" font-weight="700" class="muted">D1 red LED</text>
+          <text x="600" y="262" text-anchor="middle" font-size="12" font-weight="700" class="muted">{{ tr('D1 red LED', 'D1 LED rojo') }}</text>
 
           <!-- ground on the − rail -->
           <Transition v-bind="fx">
@@ -528,7 +538,7 @@ const snap2 = (v: number) => Number(v.toPrecision(2))
 
         <Transition v-bind="fx">
           <g v-if="!s.extras">
-            <CircuitPill :x="400" :y="418" text="hover a part or wire to find its partner" tone="green" :size="11" />
+            <CircuitPill :x="400" :y="418" :text="tr('hover a part or wire to find its partner', 'pasa el cursor sobre una pieza o cable para ver su pareja')" tone="green" :size="11" />
           </g>
         </Transition>
 
@@ -539,7 +549,7 @@ const snap2 = (v: number) => Number(v.toPrecision(2))
               <rect x="2" y="3" width="220" height="92" rx="12" class="card-shadow" />
               <rect width="220" height="92" rx="12" class="card-body" />
               <text x="110" y="20" text-anchor="middle" font-size="12" font-weight="800" class="ink">
-                {{ ex === 'junction' ? 'junction dot' : ex === 'crossing' ? 'crossing' : 'ground' }}
+                {{ ex === 'junction' ? tr('junction dot', 'punto de unión') : ex === 'crossing' ? tr('crossing', 'cruce') : tr('ground', 'tierra') }}
               </text>
               <g class="sch-part">
                 <template v-if="ex === 'junction'">
@@ -550,7 +560,13 @@ const snap2 = (v: number) => Number(v.toPrecision(2))
                 <path v-else d="M110 30 V44 M92 44 H128 M98 51 H122 M104 58 H116" />
               </g>
               <text x="110" y="82" text-anchor="middle" font-size="11" class="muted">
-                {{ ex === 'junction' ? 'dot = connected' : ex === 'crossing' ? 'no dot = not connected' : 'ground = 0 V reference' }}
+                {{
+                  ex === 'junction'
+                    ? tr('dot = connected', 'punto = conectados')
+                    : ex === 'crossing'
+                      ? tr('no dot = not connected', 'sin punto = sin conexión')
+                      : tr('ground = 0 V reference', 'tierra = referencia 0 V')
+                }}
               </text>
             </g>
           </g>
@@ -559,10 +575,10 @@ const snap2 = (v: number) => Number(v.toPrecision(2))
     </Transition>
 
     <template v-if="s.view === 'prefix'" #controls>
-      <UiSlider v-model="value" label="Value" :min="1e-9" :max="1e7" log :snap="snap2" :format="(v) => fmt(v, s.unit, 3)" />
+      <UiSlider v-model="value" :label="tr('Value', 'Valor')" :min="1e-9" :max="1e7" log :snap="snap2" :format="(v) => fmt(v, s.unit, 3)" />
       <UiSegment
         v-model="s.unit"
-        label="Unit"
+        :label="tr('Unit', 'Unidad')"
         :options="[
           { value: 'A', label: 'A' },
           { value: 'V', label: 'V' },

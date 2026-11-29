@@ -137,17 +137,26 @@ const labelPos = (i: number) => {
   return b.r ? { x: b.x + 70, y: b.y } : { x: b.x, y: b.y + 62 }
 }
 
+const { tr } = useLocale()
+const modeLabel = (m: Mode) =>
+  m === 'single' ? tr('single', 'un foco') : m === 'series' ? tr('series', 'serie') : tr('parallel', 'paralelo')
+
 const metrics = computed(() => [
-  { label: 'Layout', icon: '⎇', value: s.mode },
-  { label: 'Battery current', icon: '↻', value: fmt(sim.value.total, 'A') },
-  { label: 'Total R', icon: 'Ω', value: fmt(sim.value.rTotal, 'Ω') },
-  { label: 'Bulb 1', icon: '☀', value: `${fmt(sim.value.v[0]!, 'V', 2)}` },
-  ...(s.mode !== 'single' ? [{ label: 'Bulb 2', icon: '☀', value: `${fmt(sim.value.v[1]!, 'V', 2)}` }] : []),
+  { label: tr('Layout', 'Conexión'), icon: '⎇', value: modeLabel(s.mode) },
+  { label: tr('Battery current', 'Corriente batería'), icon: '↻', value: fmt(sim.value.total, 'A') },
+  { label: tr('Total R', 'R total'), icon: 'Ω', value: fmt(sim.value.rTotal, 'Ω') },
+  { label: tr('Bulb 1', 'Foco 1'), icon: '☀', value: `${fmt(sim.value.v[0]!, 'V', 2)}` },
+  ...(s.mode !== 'single' ? [{ label: tr('Bulb 2', 'Foco 2'), icon: '☀', value: `${fmt(sim.value.v[1]!, 'V', 2)}` }] : []),
+])
+
+const modeOptions = computed(() => [
+  { value: 'series' as Mode, label: tr('series', 'serie') },
+  { value: 'parallel' as Mode, label: tr('parallel', 'paralelo') },
 ])
 </script>
 
 <template>
-  <SceneFrame :metrics="metrics" aria-label="Series and parallel bulbs" :legend="s.voltDrops ? [{ label: '6 V', color: 'var(--v-high)' }, { label: '0 V', color: 'var(--v-zero)' }] : []">
+  <SceneFrame :metrics="metrics" :aria-label="tr('Series and parallel bulbs', 'Focos en serie y en paralelo')" :legend="s.voltDrops ? [{ label: '6 V', color: 'var(--v-high)' }, { label: '0 V', color: 'var(--v-zero)' }] : []">
     <g :opacity="wiresOpacity">
       <CircuitWire v-for="w in wires" :key="layout + w.d" :d="w.d" :color="vc(w.v)" />
       <CircuitFlow v-for="f in flows" :key="layout + f.d" :d="f.d" :speed="f.speed" />
@@ -183,21 +192,18 @@ const metrics = computed(() => [
 
     <Transition v-bind="fx">
       <g v-if="s.clickToBreak && !s.controls">
-        <CircuitPill :x="430" :y="430" text="click a bulb to break or fix it" tone="green" :size="11" />
+        <CircuitPill :x="430" :y="430" :text="tr('click a bulb to break or fix it', 'haz clic en un foco para romperlo o repararlo')" tone="green" :size="11" />
       </g>
     </Transition>
 
     <template v-if="s.controls" #controls>
       <UiSegment
         v-model="s.mode"
-        label="Wiring"
-        :options="[
-          { value: 'series', label: 'series' },
-          { value: 'parallel', label: 'parallel' },
-        ]"
+        :label="tr('Wiring', 'Conexión')"
+        :options="modeOptions"
       />
-      <button class="btn" @click="broken[0] = broken[1] = false">Fix all bulbs</button>
-      <span class="hint">Tip: click a bulb to break it.</span>
+      <button class="btn" @click="broken[0] = broken[1] = false">{{ tr('Fix all bulbs', 'Reparar todos los focos') }}</button>
+      <span class="hint">{{ tr('Tip: click a bulb to break it.', 'Consejo: haz clic en un foco para romperlo.') }}</span>
     </template>
   </SceneFrame>
 </template>

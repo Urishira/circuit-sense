@@ -10,6 +10,7 @@ const props = defineProps<{ state?: Record<string, unknown>; step: number }>()
 const fx = useSvgTransition()
 const { paused } = useSim()
 const uid = useId()
+const { tr } = useLocale()
 
 const s = useStepState(
   props,
@@ -56,7 +57,11 @@ watch(
 
 const charge = computed(() => PROTONS - s.electrons)
 const ionWord = computed(() =>
-  charge.value === 0 ? 'neutral atom' : `${charge.value > 0 ? 'positive' : 'negative'} ion (${sgn(charge.value)})`,
+  charge.value === 0
+    ? tr('neutral atom', 'átomo neutro')
+    : charge.value > 0
+      ? tr(`positive ion (${sgn(charge.value)})`, `ion positivo (${sgn(charge.value)})`)
+      : tr(`negative ion (${sgn(charge.value)})`, `ion negativo (${sgn(charge.value)})`),
 )
 
 const atomEls: (SVGGElement | null)[] = []
@@ -103,7 +108,11 @@ watch(
 const ballA = computed(() => ({ x: PIV_A + swing.a, y: PIV_Y + Math.sqrt(STR * STR - swing.a * swing.a) }))
 const ballB = computed(() => ({ x: PIV_B + swing.b, y: PIV_Y + Math.sqrt(STR * STR - swing.b * swing.b) }))
 const forceWord = computed(() => (prod.value < 0 ? 'attract' : prod.value > 0 ? 'repel' : 'none'))
-const chargeWord = (q: number) => (q > 0 ? 'positive' : q < 0 ? 'negative' : 'neutral')
+const forceText = computed(() =>
+  forceWord.value === 'attract' ? tr('attract', 'se atraen') : forceWord.value === 'repel' ? tr('repel', 'se repelen') : tr('none', 'ninguna'),
+)
+const chargeWord = (q: number) =>
+  q > 0 ? tr('positive', 'positiva') : q < 0 ? tr('negative', 'negativa') : tr('neutral', 'neutra')
 
 const SIGNS_CHARGED = [
   { x: 0, y: 0 },
@@ -364,61 +373,72 @@ const metrics = computed(() => {
   switch (s.view) {
     case 'forces':
       return [
-        { label: 'Ball A', icon: 'A', value: sgn(s.a) },
-        { label: 'Ball B', icon: 'B', value: sgn(s.b) },
-        { label: 'Force', icon: '⇄', value: forceWord.value },
+        { label: tr('Ball A', 'Bola A'), icon: 'A', value: sgn(s.a) },
+        { label: tr('Ball B', 'Bola B'), icon: 'B', value: sgn(s.b) },
+        { label: tr('Force', 'Fuerza'), icon: '⇄', value: forceText.value },
       ]
     case 'metal': {
       const m = [
-        { label: 'Free electrons', icon: '−', value: `${N_FREE} shown` },
-        { label: 'Random speed', icon: '✳', value: '~1000 km/s' },
-        { label: 'Drift', icon: '→', value: s.push > 0.005 ? fmt(s.push * 1e-4, 'm/s', 2) : '0' },
-        { label: 'Current', icon: '↻', value: s.push > 0.005 ? 'flowing' : 'none' },
+        { label: tr('Free electrons', 'Electrones libres'), icon: '−', value: tr(`${N_FREE} shown`, `${N_FREE} visibles`) },
+        { label: tr('Random speed', 'Velocidad aleatoria'), icon: '✳', value: '~1000 km/s' },
+        { label: tr('Drift', 'Deriva'), icon: '→', value: s.push > 0.005 ? fmt(s.push * 1e-4, 'm/s', 2) : '0' },
+        { label: tr('Current', 'Corriente'), icon: '↻', value: s.push > 0.005 ? tr('flowing', 'circulando') : tr('none', 'ninguna') },
       ]
-      if (s.counter) m.push({ label: 'Through gate', icon: '⊢', value: `${sgn(rate.value)} e⁻/s` })
+      if (s.counter) m.push({ label: tr('Through gate', 'Por la puerta'), icon: '⊢', value: `${sgn(rate.value)} e⁻/s` })
       return m
     }
     case 'static':
       return [
-        { label: 'Wool', icon: '≋', value: sgn(s.rubs) },
-        { label: 'Balloon', icon: '◯', value: sgn(-s.rubs) },
-        { label: 'Electrons moved', icon: '−', value: String(s.rubs) },
-        { label: 'Force', icon: '⇄', value: s.rubs ? 'attract' : 'none' },
+        { label: tr('Wool', 'Lana'), icon: '≋', value: sgn(s.rubs) },
+        { label: tr('Balloon', 'Globo'), icon: '◯', value: sgn(-s.rubs) },
+        { label: tr('Electrons moved', 'Electrones movidos'), icon: '−', value: String(s.rubs) },
+        { label: tr('Force', 'Fuerza'), icon: '⇄', value: s.rubs ? tr('attract', 'se atraen') : tr('none', 'ninguna') },
       ]
     default:
       return [
-        { label: 'Protons', icon: '+', value: String(PROTONS) },
-        { label: 'Neutrons', icon: '0', value: String(NEUTRONS) },
-        { label: 'Electrons', icon: '−', value: String(s.electrons) },
-        { label: 'Charge', icon: '±', value: charge.value === 0 ? '0 (neutral)' : `${sgn(charge.value)} (ion)` },
+        { label: tr('Protons', 'Protones'), icon: '+', value: String(PROTONS) },
+        { label: tr('Neutrons', 'Neutrones'), icon: '0', value: String(NEUTRONS) },
+        { label: tr('Electrons', 'Electrones'), icon: '−', value: String(s.electrons) },
+        {
+          label: tr('Charge', 'Carga'),
+          icon: '±',
+          value: charge.value === 0 ? tr('0 (neutral)', '0 (neutro)') : `${sgn(charge.value)} (ion)`,
+        },
       ]
   }
 })
 
 const legend = computed(() => {
-  const electron = { label: 'electron (−)', color: 'var(--amber)' }
+  const electron = { label: tr('electron (−)', 'electrón (−)'), color: 'var(--amber)' }
   switch (s.view) {
     case 'forces':
       return [
-        { label: 'positive', color: PROTON },
-        { label: 'negative', color: 'var(--amber)' },
+        { label: tr('positive', 'positiva'), color: PROTON },
+        { label: tr('negative', 'negativa'), color: 'var(--amber)' },
       ]
     case 'metal':
-      return [{ label: 'free electron (−)', color: 'var(--amber)' }, { label: 'copper ion (+)', color: 'var(--copper)' }]
+      return [
+        { label: tr('free electron (−)', 'electrón libre (−)'), color: 'var(--amber)' },
+        { label: tr('copper ion (+)', 'ion de cobre (+)'), color: 'var(--copper)' },
+      ]
     case 'static':
-      return [electron, { label: 'positive charge (+)', color: PROTON }]
+      return [electron, { label: tr('positive charge (+)', 'carga positiva (+)'), color: PROTON }]
     default:
-      return [{ label: 'proton (+)', color: PROTON }, { label: 'neutron (0)', color: NEUTRON }, electron]
+      return [
+        { label: tr('proton (+)', 'protón (+)'), color: PROTON },
+        { label: tr('neutron (0)', 'neutrón (0)'), color: NEUTRON },
+        electron,
+      ]
   }
 })
 
 const aria = computed(
   () =>
     ({
-      atom: 'An atom with protons, neutrons and orbiting electrons',
-      forces: 'Two charged balls attracting or repelling',
-      metal: 'Free electrons moving between fixed copper ions',
-      static: 'Rubbing a balloon on wool moves electrons',
+      atom: tr('An atom with protons, neutrons and orbiting electrons', 'Un átomo con protones, neutrones y electrones en órbita'),
+      forces: tr('Two charged balls attracting or repelling', 'Dos bolas con carga que se atraen o se repelen'),
+      metal: tr('Free electrons moving between fixed copper ions', 'Electrones libres moviéndose entre iones de cobre fijos'),
+      static: tr('Rubbing a balloon on wool moves electrons', 'Frotar un globo con lana mueve electrones'),
     })[s.view],
 )
 
@@ -464,14 +484,20 @@ const hasControls = computed(
           </g>
         </g>
 
-        <CircuitPill :x="lay.cx" :y="70" :text="s.labels ? 'electron (−)' : 'electrons'" tone="amber" :size="12" />
+        <CircuitPill
+          :x="lay.cx"
+          :y="70"
+          :text="s.labels ? tr('electron (−)', 'electrón (−)') : tr('electrons', 'electrones')"
+          tone="amber"
+          :size="12"
+        />
         <Transition v-bind="fx">
-          <g v-if="!s.labels"><CircuitPill :x="150" :y="135" text="nucleus" :size="12" /></g>
+          <g v-if="!s.labels"><CircuitPill :x="150" :y="135" :text="tr('nucleus', 'núcleo')" :size="12" /></g>
         </Transition>
         <Transition v-bind="fx">
           <g v-if="s.labels">
-            <CircuitPill :x="105" :y="135" text="proton (+)" tone="rose" :size="12" />
-            <CircuitPill :x="105" :y="335" text="neutron (0)" :size="12" />
+            <CircuitPill :x="105" :y="135" :text="tr('proton (+)', 'protón (+)')" tone="rose" :size="12" />
+            <CircuitPill :x="105" :y="335" :text="tr('neutron (0)', 'neutrón (0)')" :size="12" />
           </g>
         </Transition>
 
@@ -480,18 +506,20 @@ const hasControls = computed(
           <g v-if="s.labels" class="card-g">
             <rect x="548" y="118" width="220" height="240" rx="12" class="card-shadow" />
             <rect x="545" y="115" width="220" height="240" rx="12" class="card" />
-            <text x="565" y="144" class="card-title">THIS ATOM</text>
+            <text x="565" y="144" class="card-title">{{ tr('THIS ATOM', 'ESTE ÁTOMO') }}</text>
             <circle cx="571" cy="174" r="7" class="nucleon" :style="{ fill: PROTON }" />
-            <text x="585" y="179" class="card-row">{{ PROTONS }} protons</text>
+            <text x="585" y="179" class="card-row">{{ PROTONS }} {{ tr('protons', 'protones') }}</text>
             <text x="745" y="179" text-anchor="end" class="card-val">+{{ PROTONS }}</text>
             <circle cx="571" cy="206" r="7" class="nucleon" :style="{ fill: NEUTRON }" />
-            <text x="585" y="211" class="card-row">{{ NEUTRONS }} neutrons</text>
+            <text x="585" y="211" class="card-row">{{ NEUTRONS }} {{ tr('neutrons', 'neutrones') }}</text>
             <text x="745" y="211" text-anchor="end" class="card-val">0</text>
             <circle cx="571" cy="238" r="7" class="electron" />
-            <text x="585" y="243" class="card-row">{{ s.electrons }} electron{{ s.electrons === 1 ? '' : 's' }}</text>
+            <text x="585" y="243" class="card-row">
+              {{ s.electrons }} {{ s.electrons === 1 ? tr('electron', 'electrón') : tr('electrons', 'electrones') }}
+            </text>
             <text x="745" y="243" text-anchor="end" class="card-val">{{ sgn(-s.electrons) }}</text>
             <line x1="563" y1="262" x2="747" y2="262" class="card-rule" />
-            <text x="565" y="292" class="card-row strong">total charge</text>
+            <text x="565" y="292" class="card-row strong">{{ tr('total charge', 'carga total') }}</text>
             <text x="745" y="293" text-anchor="end" class="card-total">{{ sgn(charge) }}</text>
             <CircuitPill :x="655" :y="328" :text="ionWord" :tone="charge === 0 ? 'green' : charge > 0 ? 'rose' : 'amber'" :size="12" />
           </g>
@@ -524,15 +552,23 @@ const hasControls = computed(
             <path :d="arrow(ball.p.x, ball.p.y + 58, ball.dir).head" class="f-head" />
           </g>
           <text :x="ball.p.x" :y="ball.p.y + 90" text-anchor="middle" class="ball-name">
-            ball {{ ball.name }} · {{ chargeWord(ball.q) }}
+            {{ tr('ball', 'bola') }} {{ ball.name }} · {{ chargeWord(ball.q) }}
           </text>
-          <title>{{ bi === 0 ? 'Ball A' : 'Ball B' }}</title>
+          <title>{{ bi === 0 ? tr('Ball A', 'Bola A') : tr('Ball B', 'Bola B') }}</title>
         </g>
 
         <CircuitPill
           :x="400"
           :y="400"
-          :text="forceWord === 'attract' ? 'opposite charges attract' : forceWord === 'repel' ? 'like charges repel' : s.a === 0 && s.b === 0 ? 'both neutral: no force' : 'a neutral ball: no force'"
+          :text="
+            forceWord === 'attract'
+              ? tr('opposite charges attract', 'cargas opuestas se atraen')
+              : forceWord === 'repel'
+                ? tr('like charges repel', 'cargas iguales se repelen')
+                : s.a === 0 && s.b === 0
+                  ? tr('both neutral: no force', 'ambas neutras: sin fuerza')
+                  : tr('a neutral ball: no force', 'una bola neutra: sin fuerza')
+          "
           :tone="forceWord === 'attract' ? 'green' : forceWord === 'repel' ? 'rose' : 'paper'"
           :size="13"
         />
@@ -546,8 +582,8 @@ const hasControls = computed(
             <text x="56" y="238" text-anchor="middle" class="term-t">−</text>
             <rect x="732" y="140" width="24" height="180" rx="6" class="term pos" />
             <text x="744" y="238" text-anchor="middle" class="term-t">+</text>
-            <CircuitPill :x="90" :y="100" text="battery −" tone="sky" :size="12" />
-            <CircuitPill :x="710" :y="100" text="battery +" tone="rose" :size="12" />
+            <CircuitPill :x="90" :y="100" :text="tr('battery −', 'batería −')" tone="sky" :size="12" />
+            <CircuitPill :x="710" :y="100" :text="tr('battery +', 'batería +')" tone="rose" :size="12" />
           </g>
         </Transition>
 
@@ -568,17 +604,27 @@ const hasControls = computed(
         <Transition v-bind="fx">
           <g v-if="s.counter">
             <line ref="gateEl" :x1="GATE_X" :y1="SL.y0 - 8" :x2="GATE_X" :y2="SL.y1 + 8" class="gate" />
-            <CircuitPill :x="400" :y="100" :text="`gate: ${sgn(total)} so far · ${sgn(rate)}/s`" tone="green" :size="12" />
+            <CircuitPill
+              :x="400"
+              :y="100"
+              :text="tr(`gate: ${sgn(total)} so far · ${sgn(rate)}/s`, `puerta: ${sgn(total)} en total · ${sgn(rate)}/s`)"
+              tone="green"
+              :size="12"
+            />
           </g>
         </Transition>
 
-        <CircuitPill :x="200" :y="368" text="fixed Cu⁺ ion" :size="12" />
-        <CircuitPill :x="600" :y="368" text="free electron" tone="amber" :size="12" />
+        <CircuitPill :x="200" :y="368" :text="tr('fixed Cu⁺ ion', 'ion Cu⁺ fijo')" :size="12" />
+        <CircuitPill :x="600" :y="368" :text="tr('free electron', 'electrón libre')" tone="amber" :size="12" />
         <Transition v-bind="fx">
-          <g v-if="s.push > 0.01"><CircuitPill :x="400" :y="368" text="drift → toward +" tone="green" :size="12" /></g>
+          <g v-if="s.push > 0.01"><CircuitPill :x="400" :y="368" :text="tr('drift → toward +', 'deriva → hacia +')" tone="green" :size="12" /></g>
         </Transition>
         <text x="400" y="414" text-anchor="middle" class="caption">
-          {{ s.push > 0.01 ? 'random jiggling + a slow steady drift = current' : 'random jiggling in every direction: no net flow' }}
+          {{
+            s.push > 0.01
+              ? tr('random jiggling + a slow steady drift = current', 'vaivén aleatorio + una deriva lenta y constante = corriente')
+              : tr('random jiggling in every direction: no net flow', 'vaivén aleatorio en todas direcciones: sin flujo neto')
+          }}
         </text>
       </g>
 
@@ -624,12 +670,24 @@ const hasControls = computed(
           <path d="M-3.5 0H3.5" class="e-minus" />
         </g>
 
-        <CircuitPill :x="220" :y="372" :text="s.rubs ? `wool: ${sgn(s.rubs)}` : 'wool: neutral'" :tone="s.rubs ? 'rose' : 'paper'" :size="12" />
-        <CircuitPill :x="700" :y="300" :text="s.rubs ? `balloon: ${sgn(-s.rubs)}` : 'balloon: neutral'" :tone="s.rubs ? 'amber' : 'paper'" :size="12" />
+        <CircuitPill
+          :x="220"
+          :y="372"
+          :text="s.rubs ? tr(`wool: ${sgn(s.rubs)}`, `lana: ${sgn(s.rubs)}`) : tr('wool: neutral', 'lana: neutra')"
+          :tone="s.rubs ? 'rose' : 'paper'"
+          :size="12"
+        />
+        <CircuitPill
+          :x="700"
+          :y="300"
+          :text="s.rubs ? tr(`balloon: ${sgn(-s.rubs)}`, `globo: ${sgn(-s.rubs)}`) : tr('balloon: neutral', 'globo: neutro')"
+          :tone="s.rubs ? 'amber' : 'paper'"
+          :size="12"
+        />
         <CircuitPill
           :x="400"
           :y="80"
-          :text="s.rubs ? 'opposite charges attract' : 'press Rub to move electrons'"
+          :text="s.rubs ? tr('opposite charges attract', 'cargas opuestas se atraen') : tr('press Rub to move electrons', 'presiona Frotar para mover electrones')"
           :tone="s.rubs ? 'green' : 'paper'"
           :size="12"
         />
@@ -638,20 +696,29 @@ const hasControls = computed(
 
     <template v-if="hasControls" #controls>
       <template v-if="s.view === 'atom'">
-        <button class="btn" :disabled="s.electrons <= 0" @click="s.electrons--">− Remove electron</button>
-        <button class="btn" :disabled="s.electrons >= 5" @click="s.electrons++">+ Add electron</button>
-        <button class="btn" :disabled="s.electrons === PROTONS" @click="s.electrons = PROTONS">Make neutral</button>
+        <button class="btn" :disabled="s.electrons <= 0" @click="s.electrons--">{{ tr('− Remove electron', '− Quitar electrón') }}</button>
+        <button class="btn" :disabled="s.electrons >= 5" @click="s.electrons++">{{ tr('+ Add electron', '+ Agregar electrón') }}</button>
+        <button class="btn" :disabled="s.electrons === PROTONS" @click="s.electrons = PROTONS">{{ tr('Make neutral', 'Neutralizar') }}</button>
       </template>
       <template v-else-if="s.view === 'forces'">
-        <UiSegment v-model="s.a" label="Ball A" :options="chargeOpts" />
-        <UiSegment v-model="s.b" label="Ball B" :options="chargeOpts" />
+        <UiSegment v-model="s.a" :label="tr('Ball A', 'Bola A')" :options="chargeOpts" />
+        <UiSegment v-model="s.b" :label="tr('Ball B', 'Bola B')" :options="chargeOpts" />
       </template>
       <template v-else-if="s.view === 'metal'">
-        <UiSlider v-model="s.push" label="Battery push" :min="0" :max="1" :step="0.05" :format="(v) => `${Math.round(v * 100)} %`" />
+        <UiSlider
+          v-model="s.push"
+          :label="tr('Battery push', 'Empuje de la batería')"
+          :min="0"
+          :max="1"
+          :step="0.05"
+          :format="(v) => `${Math.round(v * 100)} %`"
+        />
       </template>
       <template v-else>
-        <button class="btn primary" :disabled="s.rubs >= MAX_RUBS || flyingIdx >= 0" @click="rub">Rub ({{ s.rubs }}/{{ MAX_RUBS }})</button>
-        <button class="btn" :disabled="s.rubs === 0 && flyingIdx < 0" @click="resetStatic">Reset</button>
+        <button class="btn primary" :disabled="s.rubs >= MAX_RUBS || flyingIdx >= 0" @click="rub">
+          {{ tr('Rub', 'Frotar') }} ({{ s.rubs }}/{{ MAX_RUBS }})
+        </button>
+        <button class="btn" :disabled="s.rubs === 0 && flyingIdx < 0" @click="resetStatic">{{ tr('Reset', 'Reiniciar') }}</button>
       </template>
     </template>
   </SceneFrame>

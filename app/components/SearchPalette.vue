@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import gsap from 'gsap'
-import { allLessons, findLesson } from '~/data/lessons'
-
 const open = useState('search-open', () => false)
+const { t } = useLocale()
+const { allLessons, findLesson } = useCourse()
 const q = ref('')
 const active = ref(0)
 const input = ref<HTMLInputElement | null>(null)
@@ -12,33 +12,43 @@ interface Hit {
   title: string
   sub: string
   text: string
+  isLesson: boolean
 }
 
 const strip = (html: string) => html.replace(/<[^>]+>/g, ' ')
+/** lower-case and drop accents, so "energia" finds "energía" */
+const fold = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
 
 const index = computed<Hit[]>(() =>
-  allLessons.flatMap((l) => {
+  allLessons.value.flatMap((l) => {
     const ch = findLesson(l.slug)?.chapter
     return [
-      { to: `/learn/${l.slug}/1`, title: l.title, sub: `${ch?.id}. ${ch?.title} · lesson`, text: `${l.title} ${l.summary}` },
+      {
+        to: `/learn/${l.slug}/1`,
+        title: l.title,
+        sub: `${ch?.id}. ${ch?.title} · ${t('search.lesson')}`,
+        text: fold(`${l.title} ${l.summary}`),
+        isLesson: true,
+      },
       ...l.steps.map((s, i) => ({
         to: `/learn/${l.slug}/${i + 1}`,
         title: s.title,
-        sub: `${l.title} · step ${i + 1}`,
-        text: `${s.title} ${strip(s.body)}`,
+        sub: `${l.title} · ${t('search.step', { n: i + 1 })}`,
+        text: fold(`${s.title} ${strip(s.body)}`),
+        isLesson: false,
       })),
     ]
   }),
 )
 
 const results = computed(() => {
-  const term = q.value.trim().toLowerCase()
-  if (!term) return index.value.filter((h) => h.sub.endsWith('lesson'))
+  const term = fold(q.value.trim())
+  if (!term) return index.value.filter((h) => h.isLesson)
   const words = term.split(/\s+/)
   return index.value
     .map((h) => {
-      const hay = h.text.toLowerCase()
-      const titleHit = h.title.toLowerCase().includes(term) ? 10 : 0
+      const hay = h.text
+      const titleHit = fold(h.title).includes(term) ? 10 : 0
       const score = words.every((w) => hay.includes(w)) ? 1 + titleHit : 0
       return { h, score }
     })
@@ -88,10 +98,10 @@ function onLeave(el: Element, done: () => void) {
   <Teleport to="body">
     <Transition :css="false" @enter="onEnter" @leave="onLeave">
       <div v-if="open" class="scrim" @click.self="open = false">
-        <div class="box" role="dialog" aria-label="Search lessons">
+        <div class="box" role="dialog" :aria-label="t('search.aria')">
           <div class="field">
             <svg viewBox="0 0 24 24" width="18" height="18"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2" /><path d="M16 16l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
-            <input ref="input" v-model="q" placeholder="Search: ohm, LED resistor, capacitor…" aria-label="Search" @keydown="onKey" />
+            <input ref="input" v-model="q" :placeholder="t('search.placeholder')" :aria-label="t('search.input')" @keydown="onKey" />
             <span class="kbd">Esc</span>
           </div>
           <ul>
@@ -101,7 +111,7 @@ function onLeave(el: Element, done: () => void) {
                 <span class="s">{{ r.sub }}</span>
               </button>
             </li>
-            <li v-if="!results.length" class="empty">No lessons match "{{ q }}"</li>
+            <li v-if="!results.length" class="empty">{{ t('search.empty', { q }) }}</li>
           </ul>
         </div>
       </div>

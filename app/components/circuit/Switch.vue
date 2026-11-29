@@ -27,6 +27,7 @@ watch(
   () => props.closed,
   (c) => swing(c),
 )
+const { tr } = useLocale()
 </script>
 
 <template>
@@ -36,7 +37,7 @@ watch(
     :transform="`translate(${x} ${y})`"
     :role="clickable ? 'button' : undefined"
     :tabindex="clickable ? 0 : undefined"
-    :aria-label="clickable ? (closed ? 'Open the switch' : 'Close the switch') : undefined"
+    :aria-label="clickable ? (closed ? tr('Open the switch', 'Abrir el interruptor') : tr('Close the switch', 'Cerrar el interruptor')) : undefined"
     @click="clickable && emit('toggle')"
     @keydown.enter.space.prevent="clickable && emit('toggle')"
   >

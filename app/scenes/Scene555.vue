@@ -11,6 +11,7 @@ type Mode = 'astable' | 'mono'
 const props = defineProps<{ state?: Record<string, unknown>; step: number }>()
 const fx = useSvgTransition()
 const { paused } = useSim()
+const { tr } = useLocale()
 
 const s = useStepState(
   props,
@@ -176,28 +177,31 @@ const ledSpeed = computed(() => (out.value ? 110 : 0))
 
 // ── readouts ──
 const fmtT = (t: number) => fmt(t, 's', 2)
+const outText = computed(() => (out.value ? tr('HIGH', 'ALTO') : tr('LOW', 'BAJO')))
 const metrics = computed(() =>
   s.mode === 'astable'
     ? [
-        { label: 'Frequency', icon: '∿', value: fmt(freq.value, 'Hz', 3) },
-        { label: 'Period', icon: '⏱', value: fmtT(period.value) },
-        { label: 'Duty cycle', icon: '%', value: `${Math.round(duty.value * 100)}%` },
-        { label: 'Capacitor V', icon: '⊣⊢', value: fmt(vc.value, 'V', 2) },
-        { label: 'Output', icon: 'Q', value: out.value ? 'HIGH' : 'LOW' },
+        { label: tr('Frequency', 'Frecuencia'), icon: '∿', value: fmt(freq.value, 'Hz', 3) },
+        { label: tr('Period', 'Periodo'), icon: '⏱', value: fmtT(period.value) },
+        { label: tr('Duty cycle', 'Ciclo de trabajo'), icon: '%', value: `${Math.round(duty.value * 100)}%` },
+        { label: tr('Capacitor V', 'V capacitor'), icon: '⊣⊢', value: fmt(vc.value, 'V', 2) },
+        { label: tr('Output', 'Salida'), icon: 'Q', value: outText.value },
       ]
     : [
-        { label: 'Pulse 1.1·R·C', icon: '⏱', value: fmtT(pulse.value) },
-        { label: 'Capacitor V', icon: '⊣⊢', value: fmt(vc.value, 'V', 2) },
-        { label: 'Output', icon: 'Q', value: out.value ? 'HIGH' : 'LOW' },
-        { label: 'State', icon: '◉', value: timing.value ? 'timing…' : 'waiting' },
+        { label: tr('Pulse 1.1·R·C', 'Pulso 1.1·R·C'), icon: '⏱', value: fmtT(pulse.value) },
+        { label: tr('Capacitor V', 'V capacitor'), icon: '⊣⊢', value: fmt(vc.value, 'V', 2) },
+        { label: tr('Output', 'Salida'), icon: 'Q', value: outText.value },
+        { label: tr('State', 'Estado'), icon: '◉', value: timing.value ? tr('timing…', 'temporizando…') : tr('waiting', 'esperando') },
       ],
 )
-const slowText = computed(() => (slow.value > 1.05 ? `slow-mo ×${Number(slow.value.toPrecision(2))}` : 'real time'))
+const slowText = computed(() =>
+  slow.value > 1.05 ? `${tr('slow-mo', 'lento')} ×${Number(slow.value.toPrecision(2))}` : tr('real time', 'tiempo real'),
+)
 const fastBlink = computed(() => s.mode === 'astable' && freq.value > 25)
 const snap = (v: number) => Number(v.toPrecision(2))
 const legend = computed(() => [
-  ...(s.graph ? [{ label: 'capacitor voltage', color: 'var(--copper)' }] : []),
-  ...(s.output ? [{ label: 'output (pin 3)', color: 'var(--v-high)' }] : []),
+  ...(s.graph ? [{ label: tr('capacitor voltage', 'voltaje del capacitor'), color: 'var(--copper)' }] : []),
+  ...(s.output ? [{ label: tr('output (pin 3)', 'salida (pin 3)'), color: 'var(--v-high)' }] : []),
 ])
 
 const leftPins = [
@@ -209,12 +213,12 @@ const rightPins = [
   { n: 3, name: 'OUT', y: 190 },
   { n: 5, name: 'CTRL', y: 290 },
 ]
-const dipLeft = ['GND', 'TRIGGER', 'OUTPUT', 'RESET']
-const dipRight = ['VCC', 'DISCHARGE', 'THRESHOLD', 'CONTROL']
+const dipLeft = computed(() => ['GND', tr('TRIGGER', 'DISPARO'), tr('OUTPUT', 'SALIDA'), 'RESET'])
+const dipRight = computed(() => ['VCC', tr('DISCHARGE', 'DESCARGA'), tr('THRESHOLD', 'UMBRAL'), 'CONTROL'])
 </script>
 
 <template>
-  <SceneFrame :metrics="metrics" :legend="legend" aria-label="555 timer circuit">
+  <SceneFrame :metrics="metrics" :legend="legend" :aria-label="tr('555 timer circuit', 'Circuito con temporizador 555')">
     <!-- rails -->
     <CircuitWire d="M50 173 V50 H295 V107" />
     <CircuitWire d="M250 50 V107" />
@@ -261,12 +265,12 @@ const dipRight = ['VCC', 'DISCHARGE', 'THRESHOLD', 'CONTROL']
         <circle cx="145" cy="420" r="5" class="node" />
         <circle cx="207" cy="420" r="5" class="node" />
         <!-- trigger button (with its 10 kΩ pull-up) -->
-        <g class="trig clickable" role="button" tabindex="0" aria-label="Press the trigger button" @click="trigger" @keydown.enter.space.prevent="trigger">
+        <g class="trig clickable" role="button" tabindex="0" :aria-label="tr('Press the trigger button', 'Pulsa el botón de disparo')" @click="trigger" @keydown.enter.space.prevent="trigger">
           <rect x="168" y="375" width="84" height="40" rx="9" class="t-shadow" />
           <rect x="165" y="372" width="84" height="40" rx="9" class="t-body" :class="{ on: timing }" />
           <rect x="161" y="368" width="92" height="48" rx="11" class="hover-ring" />
-          <text x="207" y="389" text-anchor="middle" class="t-big">TRIGGER</text>
-          <text x="207" y="404" text-anchor="middle" class="t-small">push → 0 V</text>
+          <text x="207" y="389" text-anchor="middle" class="t-big">{{ tr('TRIGGER', 'DISPARO') }}</text>
+          <text x="207" y="404" text-anchor="middle" class="t-small">{{ tr('push → 0 V', 'pulsa → 0 V') }}</text>
         </g>
       </g>
     </Transition>
@@ -334,7 +338,7 @@ const dipRight = ['VCC', 'DISCHARGE', 'THRESHOLD', 'CONTROL']
     <Transition v-bind="fx">
       <g v-if="s.pinout" class="dip">
         <rect x="455" y="22" width="325" height="416" rx="12" class="card" />
-        <text x="471" y="48" class="h">PINOUT · top view</text>
+        <text x="471" y="48" class="h">{{ tr('PINOUT · top view', 'PINES · vista superior') }}</text>
         <template v-for="(name, i) in dipLeft" :key="name">
           <rect x="548" :y="144 + i * 50" width="24" height="12" rx="2" class="d-pin" />
           <text x="542" :y="154 + i * 50" text-anchor="end" class="d-t">{{ i + 1 }} {{ name }}</text>
@@ -348,8 +352,8 @@ const dipRight = ['VCC', 'DISCHARGE', 'THRESHOLD', 'CONTROL']
         <path d="M610 120 A10 10 0 0 0 630 120" class="notch" />
         <circle cx="586" cy="140" r="5" class="dot1" />
         <text x="620" y="232" text-anchor="middle" class="c-name">555</text>
-        <text x="471" y="376" class="d-note">Notch / dot marks pin 1.</text>
-        <text x="471" y="396" class="d-note">Pins count anticlockwise from it.</text>
+        <text x="471" y="376" class="d-note">{{ tr('Notch / dot marks pin 1.', 'La muesca / el punto marca el pin 1.') }}</text>
+        <text x="471" y="396" class="d-note">{{ tr('Pins count anticlockwise from it.', 'Se cuentan en sentido antihorario.') }}</text>
         <text x="471" y="416" class="d-note">NE555: 4.5–16 V · TLC555: 2–15 V</text>
       </g>
     </Transition>
@@ -358,13 +362,13 @@ const dipRight = ['VCC', 'DISCHARGE', 'THRESHOLD', 'CONTROL']
     <Transition v-bind="fx">
       <g v-if="s.graph && !s.pinout" class="graph">
         <rect x="455" y="22" width="325" height="228" rx="12" class="card" />
-        <text x="471" y="42" class="h">CAPACITOR V (pins 2 &amp; 6)</text>
+        <text x="471" y="42" class="h">{{ tr('CAPACITOR V (pins 2 & 6)', 'V CAPACITOR (pines 2 y 6)') }}</text>
         <CircuitPill :x="728" :y="38" :text="slowText" :tone="slow > 1.05 ? 'amber' : 'paper'" :size="9" :shadow="false" />
         <g v-if="s.thresholds">
           <line :x1="P1.x" :x2="P1.x + P1.w" :y1="vy(HI)" :y2="vy(HI)" class="thr" />
           <line v-if="s.mode === 'astable'" :x1="P1.x" :x2="P1.x + P1.w" :y1="vy(LO)" :y2="vy(LO)" class="thr" />
-          <text :x="P1.x + P1.w" :y="vy(HI) - 5" text-anchor="end" class="thr-t">⅔ Vcc → output LOW</text>
-          <text v-if="s.mode === 'astable'" :x="P1.x + P1.w" :y="vy(LO) + 14" text-anchor="end" class="thr-t">⅓ Vcc → output HIGH</text>
+          <text :x="P1.x + P1.w" :y="vy(HI) - 5" text-anchor="end" class="thr-t">{{ tr('⅔ Vcc → output LOW', '⅔ Vcc → salida BAJA') }}</text>
+          <text v-if="s.mode === 'astable'" :x="P1.x + P1.w" :y="vy(LO) + 14" text-anchor="end" class="thr-t">{{ tr('⅓ Vcc → output HIGH', '⅓ Vcc → salida ALTA') }}</text>
           <text :x="P1.x - 6" :y="vy(HI) + 4" text-anchor="end" class="tick">6V</text>
           <text v-if="s.mode === 'astable'" :x="P1.x - 6" :y="vy(LO) + 4" text-anchor="end" class="tick">3V</text>
         </g>
@@ -374,7 +378,7 @@ const dipRight = ['VCC', 'DISCHARGE', 'THRESHOLD', 'CONTROL']
         <path :d="`M${P1.x} ${P1.y} V${P1.y + P1.h} H${P1.x + P1.w}`" class="axis" />
         <path :d="vPath" class="curve" />
         <circle :cx="P1.x + P1.w" :cy="vy(vc)" r="5.5" class="dot" />
-        <text :x="P1.x + P1.w" :y="P1.y + P1.h + 20" text-anchor="end" class="tick">time → (last {{ fmtT(windowS / slow) }})</text>
+        <text :x="P1.x + P1.w" :y="P1.y + P1.h + 20" text-anchor="end" class="tick">{{ tr('time → (last', 'tiempo → (últimos') }} {{ fmtT(windowS / slow) }})</text>
       </g>
     </Transition>
 
@@ -382,27 +386,39 @@ const dipRight = ['VCC', 'DISCHARGE', 'THRESHOLD', 'CONTROL']
     <Transition v-bind="fx">
       <g v-if="s.output && !s.pinout" class="graph">
         <rect x="455" y="262" width="325" height="176" rx="12" class="card" />
-        <text x="471" y="284" class="h">OUTPUT (pin 3)</text>
-        <text v-if="fastBlink" x="765" y="284" text-anchor="end" class="warn-t">real LED: too fast to see</text>
+        <text x="471" y="284" class="h">{{ tr('OUTPUT (pin 3)', 'SALIDA (pin 3)') }}</text>
+        <text v-if="fastBlink" x="765" y="284" text-anchor="end" class="warn-t">{{ tr('real LED: too fast to see', 'LED real: parece fijo') }}</text>
         <line v-for="(x, i) in trigX" :key="i" :x1="x" :x2="x" :y1="P2.y" :y2="P2.y + P2.h" class="trig-line" />
-        <text :x="P2.x - 6" :y="oy(1) + 4" text-anchor="end" class="tick">high</text>
-        <text :x="P2.x - 6" :y="oy(0) + 4" text-anchor="end" class="tick">low</text>
+        <text :x="P2.x - 6" :y="oy(1) + 4" text-anchor="end" class="tick">{{ tr('high', 'alto') }}</text>
+        <text :x="P2.x - 6" :y="oy(0) + 4" text-anchor="end" class="tick">{{ tr('low', 'bajo') }}</text>
         <path :d="`M${P2.x} ${P2.y} V${P2.y + P2.h} H${P2.x + P2.w}`" class="axis" />
         <path :d="oPath" class="square" />
         <text :x="P2.x + P2.w" :y="P2.y + P2.h + 22" text-anchor="end" class="tick">
-          {{ s.mode === 'astable' ? `high ${fmtT(tHigh)} · low ${fmtT(tLow)}` : `pulse = 1.1·R·C = ${fmtT(pulse)}` }}
+          {{
+            s.mode === 'astable'
+              ? `${tr('high', 'alto')} ${fmtT(tHigh)} · ${tr('low', 'bajo')} ${fmtT(tLow)}`
+              : `${tr('pulse', 'pulso')} = 1.1·R·C = ${fmtT(pulse)}`
+          }}
         </text>
       </g>
     </Transition>
 
     <template v-if="s.controls || s.picker" #controls>
-      <UiSegment v-if="s.picker" v-model="s.mode" label="Mode" :options="[{ value: 'astable', label: 'Astable' }, { value: 'mono', label: 'Monostable' }]" />
+      <UiSegment
+        v-if="s.picker"
+        v-model="s.mode"
+        :label="tr('Mode', 'Modo')"
+        :options="[
+          { value: 'astable', label: 'Astable' },
+          { value: 'mono', label: tr('Monostable', 'Monoestable') },
+        ]"
+      />
       <template v-if="s.controls">
         <UiSlider v-model="s.R1" :label="s.mode === 'astable' ? 'R1' : 'R'" :min="1000" :max="100000" log :snap="snap" :format="(v) => fmt(v, 'Ω', 2)" />
         <UiSlider v-if="s.mode === 'astable'" v-model="s.R2" label="R2" :min="1000" :max="100000" log :snap="snap" :format="(v) => fmt(v, 'Ω', 2)" />
         <UiSlider v-model="s.C" label="C" :min="0.0000001" :max="0.0001" log :snap="snap" :format="(v) => fmt(v, 'F', 2)" />
       </template>
-      <button v-if="s.mode === 'mono'" class="btn primary" @click="trigger">Trigger</button>
+      <button v-if="s.mode === 'mono'" class="btn primary" @click="trigger">{{ tr('Trigger', 'Disparar') }}</button>
     </template>
   </SceneFrame>
 </template>

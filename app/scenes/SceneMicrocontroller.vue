@@ -19,6 +19,7 @@ interface Ev {
 
 const props = defineProps<{ state?: Record<string, unknown>; step: number }>()
 const fx = useSvgTransition()
+const { tr } = useLocale()
 const { paused } = useSim()
 
 const s = useStepState(
@@ -271,32 +272,37 @@ function nudgePot(dir: number) {
 // ── readouts ──
 const iLed = computed(() => (d9Level.value > 0 ? (d9Level.value * (V.value - VF)) / R : 0))
 const d9Text = computed(() => {
-  if (d9.mode === 'input') return 'not set up'
+  if (d9.mode === 'input') return tr('not set up', 'sin definir')
   if (d9.mode === 'pwm') return `PWM ${Math.round(d9.v * 100)}%`
   return d9.v ? `HIGH · ${vTxt.value}` : 'LOW · 0 V'
 })
 const d2Text = computed(() =>
-  d2Floating.value ? `floats: ${floatVal.value ? 'HIGH' : 'LOW'}?` : `reads ${d2Level.value ? 'HIGH' : 'LOW'}`,
+  d2Floating.value ? `${tr('floats', 'flota')}: ${floatVal.value ? 'HIGH' : 'LOW'}?` : `${tr('reads', 'lee')} ${d2Level.value ? 'HIGH' : 'LOW'}`,
 )
 const a0Text = computed(() =>
-  prints.value ? `A0 = ${adc.value} · ${(s.pot * V.value).toFixed(2)} V` : `wiper ${(s.pot * V.value).toFixed(2)} V`,
+  prints.value ? `A0 = ${adc.value} · ${(s.pot * V.value).toFixed(2)} V` : `${tr('wiper', 'cursor')} ${(s.pot * V.value).toFixed(2)} V`,
 )
 const ledAnode = computed(() => voltColor(d9Level.value > 0 ? VF : 0, 5))
 
-const NAMES: Record<Prog, string> = { blink: 'Blink', button: 'Button', read: 'Read pot', dimmer: 'Dimmer' }
-const programOptions = (Object.keys(NAMES) as Prog[]).map((p) => ({ value: p, label: NAMES[p] }))
-const speedOptions: { value: Speed; label: string }[] = [
-  { value: 'slow', label: 'Slow-mo' },
-  { value: 'fast', label: 'Fast' },
-]
+const NAMES = computed<Record<Prog, string>>(() => ({
+  blink: 'Blink',
+  button: tr('Button', 'Pulsador'),
+  read: tr('Read pot', 'Leer pot.'),
+  dimmer: tr('Dimmer', 'Atenuador'),
+}))
+const programOptions = computed(() => (Object.keys(NAMES.value) as Prog[]).map((p) => ({ value: p, label: NAMES.value[p] })))
+const speedOptions = computed<{ value: Speed; label: string }[]>(() => [
+  { value: 'slow', label: tr('Slow-mo', 'Lento') },
+  { value: 'fast', label: tr('Fast', 'Rápido') },
+])
 const modeOptions: { value: Mode; label: string }[] = [
   { value: 'floating', label: 'INPUT' },
   { value: 'pullup', label: 'INPUT_PULLUP' },
 ]
-const logicOptions: { value: Logic; label: string }[] = [
-  { value: '5V', label: '5 V board' },
-  { value: '3V3', label: '3.3 V board' },
-]
+const logicOptions = computed<{ value: Logic; label: string }[]>(() => [
+  { value: '5V', label: tr('5 V board', 'Placa 5 V') },
+  { value: '3V3', label: tr('3.3 V board', 'Placa 3.3 V') },
+])
 
 const PINS = computed(() => [
   { y: 150, label: 'D9 ~' },
@@ -308,13 +314,13 @@ const PINS = computed(() => [
 
 const metrics = computed(() => {
   const m: { label: string; icon: string; value: string; warn?: boolean }[] = [
-    { label: 'Program', icon: '▶', value: s.running ? NAMES[s.program] : 'stopped' },
-    { label: 'Pin 9 (LED)', icon: '9', value: d9.mode === 'input' ? 'off' : d9.mode === 'pwm' ? `PWM ${Math.round(d9.v * 100)}%` : d9.v ? 'HIGH' : 'LOW' },
+    { label: tr('Program', 'Programa'), icon: '▶', value: s.running ? NAMES.value[s.program] : tr('stopped', 'detenido') },
+    { label: 'Pin 9 (LED)', icon: '9', value: d9.mode === 'input' ? tr('off', 'apagado') : d9.mode === 'pwm' ? `PWM ${Math.round(d9.v * 100)}%` : d9.v ? 'HIGH' : 'LOW' },
   ]
-  if (s.program === 'button') m.push({ label: 'Pin 2 (button)', icon: '2', value: d2Floating.value ? 'floating!' : d2Level.value ? 'HIGH' : 'LOW', warn: d2Floating.value })
+  if (s.program === 'button') m.push({ label: tr('Pin 2 (button)', 'Pin 2 (pulsador)'), icon: '2', value: d2Floating.value ? tr('floating!', '¡flotando!') : d2Level.value ? 'HIGH' : 'LOW', warn: d2Floating.value })
   if (prints.value) m.push({ label: 'analogRead(A0)', icon: '∿', value: String(adc.value) })
-  if (s.limits) m.push({ label: 'LED current', icon: '↻', value: fmt(iLed.value, 'A', 2) })
-  m.push({ label: 'Logic level', icon: '⚡', value: vTxt.value })
+  if (s.limits) m.push({ label: tr('LED current', 'Corriente del LED'), icon: '↻', value: fmt(iLed.value, 'A', 2) })
+  m.push({ label: tr('Logic level', 'Nivel lógico'), icon: '⚡', value: vTxt.value })
   return m
 })
 </script>
@@ -323,10 +329,10 @@ const metrics = computed(() => {
   <SceneFrame
     :metrics="metrics"
     :flow-legend="false"
-    aria-label="Microcontroller board running a sketch with an LED, a button and a potentiometer"
+    :aria-label="tr('Microcontroller board running a sketch with an LED, a button and a potentiometer', 'Placa con microcontrolador ejecutando un sketch con un LED, un pulsador y un potenciómetro')"
     :legend="[
-      { label: `high (${vTxt})`, color: 'var(--v-high)' },
-      { label: 'low (0 V)', color: 'var(--v-zero)' },
+      { label: `${tr('high', 'alto')} (${vTxt})`, color: 'var(--v-high)' },
+      { label: tr('low (0 V)', 'bajo (0 V)'), color: 'var(--v-zero)' },
     ]"
   >
     <!-- ── breadboard wiring ── -->
@@ -351,7 +357,7 @@ const metrics = computed(() => {
       role="switch"
       tabindex="0"
       :aria-checked="s.pressed"
-      aria-label="Push button on pin 2"
+      :aria-label="tr('Push button on pin 2', 'Pulsador en el pin 2')"
       @click="s.pressed = !s.pressed"
       @keydown.enter.space.prevent="s.pressed = !s.pressed"
     >
@@ -371,7 +377,7 @@ const metrics = computed(() => {
       :class="{ clickable: has('pot') }"
       role="slider"
       :tabindex="has('pot') ? 0 : -1"
-      aria-label="Potentiometer"
+      :aria-label="tr('Potentiometer', 'Potenciómetro')"
       :aria-valuenow="adc"
       @pointerdown="has('pot') && onDown($event)"
       @pointermove="onMove"
@@ -387,7 +393,7 @@ const metrics = computed(() => {
       <path :d="`M${wx - 6} 330 L${wx + 6} 330 L${wx} 341 Z`" class="pot-arrow" />
       <circle :cx="wx" cy="310" r="8" class="pot-knob" />
     </g>
-    <text x="420" y="378" text-anchor="middle" class="small">10 kΩ pot</text>
+    <text x="420" y="378" text-anchor="middle" class="small">{{ tr('10 kΩ pot', 'potenciómetro 10 kΩ') }}</text>
 
     <!-- ── the dev board ── -->
     <g class="board">
@@ -396,8 +402,8 @@ const metrics = computed(() => {
       <circle cx="60" cy="120" r="6" class="hole" />
       <circle cx="60" cy="400" r="6" class="hole" />
       <circle cx="250" cy="120" r="6" class="hole" />
-      <text x="76" y="126" class="b-title">MCU BOARD</text>
-      <text x="76" y="140" class="b-sub">{{ s.logic === '5V' ? '5 V logic' : '3.3 V logic' }}</text>
+      <text x="76" y="126" class="b-title">{{ tr('MCU BOARD', 'PLACA MCU') }}</text>
+      <text x="76" y="140" class="b-sub">{{ s.logic === '5V' ? tr('5 V logic', 'lógica 5 V') : tr('3.3 V logic', 'lógica 3.3 V') }}</text>
       <rect x="176" y="118" width="10" height="7" rx="2" class="pwr" />
       <text x="190" y="125" class="b-sub">PWR</text>
 
@@ -449,29 +455,29 @@ const metrics = computed(() => {
       </g>
     </Transition>
     <Transition v-bind="fx">
-      <g v-if="s.program === 'button' && !s.pressed"><CircuitPill :x="472" :y="212" text="press me" tone="green" :size="10" /></g>
+      <g v-if="s.program === 'button' && !s.pressed"><CircuitPill :x="472" :y="212" :text="tr('press me', 'presióname')" tone="green" :size="10" /></g>
     </Transition>
     <CircuitPill :x="420" :y="288" :text="a0Text" :size="10" />
 
     <!-- what's inside -->
     <Transition v-bind="fx">
       <g v-if="s.parts">
-        <CircuitPill :x="150" :y="330" text="CPU + memory" tone="amber" :size="10" />
-        <CircuitPill :x="120" :y="170" text="USB: power + upload" tone="sky" :size="10" />
-        <CircuitPill :x="240" :y="196" text="I/O pins →" tone="green" :size="10" />
+        <CircuitPill :x="150" :y="330" :text="tr('CPU + memory', 'CPU + memoria')" tone="amber" :size="10" />
+        <CircuitPill :x="120" :y="170" :text="tr('USB: power + upload', 'USB: energía + subida')" tone="sky" :size="10" />
+        <CircuitPill :x="240" :y="196" :text="tr('I/O pins →', 'pines E/S →')" tone="green" :size="10" />
       </g>
     </Transition>
 
     <!-- limits -->
     <Transition v-bind="fx">
       <g v-if="s.limits">
-        <CircuitPill :x="420" :y="96" :text="`LED ≈ ${fmt(iLed, 'A', 2)} · pin limit 20 mA`" tone="amber" :size="10" />
-        <CircuitPill :x="420" :y="62" text="bigger load? use a MOSFET" tone="rose" :size="10" />
+        <CircuitPill :x="420" :y="96" :text="`LED ≈ ${fmt(iLed, 'A', 2)} · ${tr('pin limit', 'límite pin')} 20 mA`" tone="amber" :size="10" />
+        <CircuitPill :x="420" :y="62" :text="tr('bigger load? use a MOSFET', '¿carga grande? usa un MOSFET')" tone="rose" :size="10" />
       </g>
     </Transition>
     <Transition v-bind="fx">
       <g v-if="s.limits && s.logic === '3V3'">
-        <CircuitPill :x="170" :y="380" text="3.3 V pins: never feed them 5 V" tone="rose" :size="10" />
+        <CircuitPill :x="170" :y="380" :text="tr('3.3 V pins: never feed them 5 V', 'pines 3.3 V: nunca les des 5 V')" tone="rose" :size="10" />
       </g>
     </Transition>
 
@@ -482,7 +488,7 @@ const metrics = computed(() => {
       <path :d="`M${C.x} ${C.y + 24} H${C.x + C.w}`" class="p-sep" />
       <text :x="C.x + 12" :y="C.y + 16" class="p-title">sketch.ino</text>
       <text :x="C.x + C.w - 12" :y="C.y + 16" text-anchor="end" class="p-status" :class="{ on: s.running }">
-        {{ s.running ? (s.speed === 'slow' ? '● running (slow-mo)' : '● running') : '○ not running' }}
+        {{ s.running ? (s.speed === 'slow' ? tr('● running (slow-mo)', '● ejecutando (lento)') : tr('● running', '● ejecutando')) : tr('○ not running', '○ detenido') }}
       </text>
       <rect ref="hl" :x="C.x + 4" :y="rowTop(0)" :width="C.w - 8" :height="C.lh" rx="4" class="hl" :opacity="cur >= 0 ? 1 : 0" />
       <g v-for="(line, i) in lines" :key="s.program + i">
@@ -505,22 +511,22 @@ const metrics = computed(() => {
       <g v-if="prints" class="serial">
         <rect :x="S.x + 3" :y="S.y + 3" :width="S.w" height="118" rx="10" class="p-shadow" />
         <rect :x="S.x" :y="S.y" :width="S.w" height="118" rx="10" class="s-body" />
-        <text :x="S.x + 12" :y="S.y + 16" class="s-title">Serial monitor · 9600 baud</text>
+        <text :x="S.x + 12" :y="S.y + 16" class="s-title">{{ tr('Serial monitor · 9600 baud', 'Monitor serie · 9600 baudios') }}</text>
         <path :d="`M${S.x} ${S.y + 24} H${S.x + S.w}`" class="s-sep" />
         <text v-for="(l, i) in serial" :key="i" :x="S.x + 12" :y="S.y + 42 + i * 17" class="s-line">{{ l }}</text>
-        <text v-if="!serial.length" :x="S.x + 12" :y="S.y + 42" class="s-line dim">(waiting…)</text>
+        <text v-if="!serial.length" :x="S.x + 12" :y="S.y + 42" class="s-line dim">{{ tr('(waiting…)', '(esperando…)') }}</text>
       </g>
     </Transition>
 
     <template v-if="s.controls.length" #controls>
-      <UiSegment v-if="has('program')" v-model="s.program" label="Program" :options="programOptions" />
+      <UiSegment v-if="has('program')" v-model="s.program" :label="tr('Program', 'Programa')" :options="programOptions" />
       <button v-if="has('button')" class="btn" :class="{ primary: s.pressed }" @click="s.pressed = !s.pressed">
-        {{ s.pressed ? 'Release button' : 'Press button' }}
+        {{ s.pressed ? tr('Release button', 'Soltar pulsador') : tr('Press button', 'Presionar pulsador') }}
       </button>
-      <UiSlider v-if="has('pot')" v-model="s.pot" label="Potentiometer" :min="0" :max="1" :step="0.01" :format="(v) => `${Math.round(v * 1023)} / 1023`" />
+      <UiSlider v-if="has('pot')" v-model="s.pot" :label="tr('Potentiometer', 'Potenciómetro')" :min="0" :max="1" :step="0.01" :format="(v) => `${Math.round(v * 1023)} / 1023`" />
       <UiSegment v-if="has('mode')" v-model="s.inputMode" label="pinMode(2, …)" :options="modeOptions" />
-      <UiSegment v-if="has('speed')" v-model="s.speed" label="Run speed" :options="speedOptions" />
-      <UiSegment v-if="has('logic')" v-model="s.logic" label="Board" :options="logicOptions" />
+      <UiSegment v-if="has('speed')" v-model="s.speed" :label="tr('Run speed', 'Velocidad')" :options="speedOptions" />
+      <UiSegment v-if="has('logic')" v-model="s.logic" :label="tr('Board', 'Placa')" :options="logicOptions" />
     </template>
   </SceneFrame>
 </template>

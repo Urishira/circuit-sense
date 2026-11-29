@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import gsap from 'gsap'
-import { chapters, isLesson } from '~/data/lessons'
+import { isLesson } from '~/data/lessons'
 
 const open = useState('drawer-open', () => false)
+const { t } = useLocale()
+const { chapters } = useCourse()
 const route = useRoute()
 const { progress } = useProgress()
 const panel = ref<HTMLElement | null>(null)
@@ -29,10 +31,10 @@ const done = (slug: string, steps: number) => (progress.value[slug] ?? -1) >= st
   <Teleport to="body">
     <Transition :css="false" @enter="onEnter" @leave="onLeave">
       <div v-if="open" class="scrim" @click.self="open = false">
-        <nav ref="panel" class="panel" aria-label="All lessons">
+        <nav ref="panel" class="panel" :aria-label="t('drawer.aria')">
           <div class="head">
-            <span class="eyebrow">Course map</span>
-            <button class="icon-btn" aria-label="Close menu" @click="open = false">
+            <span class="eyebrow">{{ t('drawer.title') }}</span>
+            <button class="icon-btn" :aria-label="t('drawer.close')" @click="open = false">
               <svg viewBox="0 0 24 24" width="16" height="16"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /></svg>
             </button>
           </div>
@@ -48,7 +50,7 @@ const done = (slug: string, steps: number) => (progress.value[slug] ?? -1) >= st
                   <span class="status" :class="{ done: done(l.slug, l.steps.length), started: progress[l.slug] !== undefined }" />
                   {{ l.title }}
                 </NuxtLink>
-                <span v-else class="soon"><span class="status" />{{ l.title }} <em>soon</em></span>
+                <span v-else class="soon"><span class="status" />{{ l.title }} <em>{{ t('drawer.soon') }}</em></span>
               </li>
             </ul>
           </section>

@@ -33,11 +33,18 @@ function spin(_t: number, dt: number) {
 onMounted(() => gsap.ticker.add(spin))
 onBeforeUnmount(() => gsap.ticker.remove(spin))
 
+const { tr } = useLocale()
+
 const metrics = computed(() => [
-  { label: 'Voltage', icon: '⚡', value: fmt(s.volts, 'V', 2) },
-  { label: 'Current', icon: '↻', value: fmt(current.value, 'A') },
-  { label: 'Bulb power', icon: '☀', value: fmt(power.value, 'W', 2) },
-  { label: 'Switch', icon: '⏻', value: s.closed ? 'closed' : 'open' },
+  { label: tr('Voltage', 'Voltaje'), icon: '⚡', value: fmt(s.volts, 'V', 2) },
+  { label: tr('Current', 'Corriente'), icon: '↻', value: fmt(current.value, 'A') },
+  { label: tr('Bulb power', 'Potencia del foco'), icon: '☀', value: fmt(power.value, 'W', 2) },
+  { label: tr('Switch', 'Interruptor'), icon: '⏻', value: s.closed ? tr('closed', 'cerrado') : tr('open', 'abierto') },
+])
+
+const flowOptions = computed(() => [
+  { value: 'electron' as const, label: tr('electrons', 'electrones'), color: 'var(--amber)' },
+  { value: 'conventional' as const, label: tr('conventional', 'convencional'), color: '#f08a5d' },
 ])
 
 const volts = computed({
@@ -47,16 +54,13 @@ const volts = computed({
 </script>
 
 <template>
-  <SceneFrame :metrics="metrics" aria-label="Battery, switch and bulb circuit">
+  <SceneFrame :metrics="metrics" :aria-label="tr('Battery, switch and bulb circuit', 'Circuito con batería, interruptor y foco')">
     <template #overlay>
       <UiSegment
         v-if="s.flowToggle"
         v-model="flow"
-        label="Show"
-        :options="[
-          { value: 'electron', label: 'electrons', color: 'var(--amber)' },
-          { value: 'conventional', label: 'conventional', color: '#f08a5d' },
-        ]"
+        :label="tr('Show', 'Ver')"
+        :options="flowOptions"
       />
     </template>
 
@@ -77,10 +81,10 @@ const volts = computed({
         <g ref="wheel">
           <path d="M550 212 V268 M522 240 H578 M530 220 L570 260 M570 220 L530 260" class="spokes" />
         </g>
-        <CircuitPill :x="300" :y="146" text="pump = battery" tone="sky" :size="11" />
-        <CircuitPill :x="500" :y="146" text="wheel = bulb" tone="sky" :size="11" />
-        <CircuitPill :x="400" :y="214" text="pressure ≈ voltage" :size="11" />
-        <CircuitPill :x="400" :y="266" text="flow rate ≈ current" :size="11" />
+        <CircuitPill :x="300" :y="146" :text="tr('pump = battery', 'bomba = batería')" tone="sky" :size="11" />
+        <CircuitPill :x="500" :y="146" :text="tr('wheel = bulb', 'rueda = foco')" tone="sky" :size="11" />
+        <CircuitPill :x="400" :y="214" :text="tr('pressure ≈ voltage', 'presión ≈ voltaje')" :size="11" />
+        <CircuitPill :x="400" :y="266" :text="tr('flow rate ≈ current', 'caudal ≈ corriente')" :size="11" />
       </g>
     </Transition>
 
@@ -97,18 +101,18 @@ const volts = computed({
 
     <Transition v-bind="fx">
       <g v-if="s.meters">
-        <CircuitMeter :x="590" :y="150" :value="fmt(current, 'A')" caption="into bulb" />
-        <CircuitMeter :x="590" :y="312" :value="fmt(current, 'A')" caption="out of bulb" />
+        <CircuitMeter :x="590" :y="150" :value="fmt(current, 'A')" :caption="tr('into bulb', 'entra al foco')" />
+        <CircuitMeter :x="590" :y="312" :value="fmt(current, 'A')" :caption="tr('out of bulb', 'sale del foco')" />
       </g>
     </Transition>
 
     <Transition v-bind="fx">
-      <g v-if="!s.closed && step !== 0"><CircuitPill :x="330" :y="40" text="click to close" tone="green" :size="11" /></g>
+      <g v-if="!s.closed && step !== 0"><CircuitPill :x="330" :y="40" :text="tr('click to close', 'clic para cerrar')" tone="green" :size="11" /></g>
     </Transition>
 
     <template v-if="s.controls" #controls>
-      <UiSlider v-model="volts" label="Battery" :min="1.5" :max="12" :step="1.5" :format="(v) => `${v} V`" />
-      <button class="btn" @click="s.closed = !s.closed">{{ s.closed ? 'Open switch' : 'Close switch' }}</button>
+      <UiSlider v-model="volts" :label="tr('Battery', 'Batería')" :min="1.5" :max="12" :step="1.5" :format="(v) => `${v} V`" />
+      <button class="btn" @click="s.closed = !s.closed">{{ s.closed ? tr('Open switch', 'Abrir interruptor') : tr('Close switch', 'Cerrar interruptor') }}</button>
     </template>
   </SceneFrame>
 </template>

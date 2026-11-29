@@ -42,26 +42,28 @@ const twoSig = (v: number) => {
   return Math.round(v / p) * p
 }
 
+const { tr } = useLocale()
+
 const metrics = computed(() => [
-  { label: 'Voltage', icon: '⚡', value: fmt(s.V, 'V', 2) },
-  { label: 'Resistance', icon: 'Ω', value: fmt(s.R, 'Ω', 2) },
-  { label: 'Current', icon: '↻', value: fmt(I.value, 'A') },
-  { label: 'Power', icon: '♨', value: fmt(P.value, 'W', 2), warn: overheating.value },
+  { label: tr('Voltage', 'Voltaje'), icon: '⚡', value: fmt(s.V, 'V', 2) },
+  { label: tr('Resistance', 'Resistencia'), icon: 'Ω', value: fmt(s.R, 'Ω', 2) },
+  { label: tr('Current', 'Corriente'), icon: '↻', value: fmt(I.value, 'A') },
+  { label: tr('Power', 'Potencia'), icon: '♨', value: fmt(P.value, 'W', 2), warn: overheating.value },
 ])
 </script>
 
 <template>
-  <SceneFrame :metrics="metrics" aria-label="Ohm's law circuit with graph">
+  <SceneFrame :metrics="metrics" :aria-label="tr('Ohm\'s law circuit with graph', 'Circuito de la ley de Ohm con gráfica')">
     <CircuitWire :d="LOOP" />
     <CircuitFlow :d="LOOP" :speed="speed" />
     <CircuitBattery :x="110" :y="240" :volts="s.V" />
     <CircuitResistor :x="255" :y="90" :ohms="s.R" :heat="heat" :scale="1.15" />
-    <CircuitMeter :x="400" :y="240" :value="fmt(I, 'A')" caption="ammeter (in series)" />
+    <CircuitMeter :x="400" :y="240" :value="fmt(I, 'A')" :caption="tr('ammeter', 'amperímetro')" />
     <CircuitPill :x="255" :y="138" :text="fmt(s.R, 'Ω', 2)" :size="12" />
 
     <Transition v-bind="fx">
       <g v-if="overheating">
-        <CircuitPill :x="255" :y="40" :text="`⚠ ${fmt(P, 'W', 2)} > ¼ W rating`" tone="rose" :size="12" />
+        <CircuitPill :x="255" :y="40" :text="`⚠ ${fmt(P, 'W', 2)} > ¼ W ${tr('rating', 'nominal')}`" tone="rose" :size="12" />
       </g>
     </Transition>
 
@@ -74,7 +76,7 @@ const metrics = computed(() => [
           <line v-for="i in [0.05, 0.1, 0.15]" :key="'i' + i" :x1="G.x" :x2="G.x + G.w" :y1="gy(i)" :y2="gy(i)" />
         </g>
         <path :d="`M${G.x} ${G.y} V${G.y + G.h} H${G.x + G.w}`" class="axis" />
-        <text :x="G.x + G.w" :y="G.y + G.h + 18" text-anchor="end" class="ax-t">V (volts) →</text>
+        <text :x="G.x + G.w - 16" :y="G.y + G.h + 18" text-anchor="end" class="ax-t">{{ tr('V (volts) →', 'V (voltios) →') }}</text>
         <text :x="G.x - 8" :y="G.y - 8" class="ax-t">I</text>
         <text v-for="v in [0, 6, 12]" :key="'vl' + v" :x="gx(v)" :y="G.y + G.h + 18" text-anchor="middle" class="tick">{{ v }}</text>
         <text v-for="i in [50, 100, 150]" :key="'il' + i" :x="G.x - 6" :y="gy(i / 1000) + 4" text-anchor="end" class="tick">{{ i }}m</text>
@@ -82,7 +84,7 @@ const metrics = computed(() => [
         <line :x1="gx(Math.min(s.V, 12))" :x2="gx(Math.min(s.V, 12))" :y1="G.y + G.h" :y2="gy(I)" class="guide" />
         <line :x1="G.x" :x2="gx(Math.min(s.V, 12))" :y1="gy(I)" :y2="gy(I)" class="guide" />
         <circle :cx="gx(Math.min(s.V, 12))" :cy="gy(I)" r="7" class="point" :class="{ off: offChart }" />
-        <text :x="lineEnd.x - 4" :y="lineEnd.y - 10" text-anchor="end" class="slope">slope = 1/{{ fmt(s.R, 'Ω', 2) }}</text>
+        <text :x="lineEnd.x - 4" :y="lineEnd.y - 10" text-anchor="end" class="slope">{{ tr('slope', 'pendiente') }} = 1/{{ fmt(s.R, 'Ω', 2) }}</text>
       </g>
     </Transition>
 
@@ -106,18 +108,18 @@ const metrics = computed(() => [
           </text>
         </g>
        </g>
-        <text x="255" y="256" text-anchor="middle" class="tri-hint">click a letter ↓</text>
+        <text x="255" y="256" text-anchor="middle" class="tri-hint">{{ tr('click a letter ↓', 'clic en una letra ↓') }}</text>
         <text x="460" y="372" class="tri-formula">{{ formula[0] }}</text>
         <text x="460" y="398" class="tri-formula big">{{ formula[1] }}</text>
       </g>
     </Transition>
 
     <template v-if="s.controls.length" #controls>
-      <UiSlider v-if="s.controls.includes('V')" v-model="s.V" label="Voltage" :min="0" :max="12" :step="0.5" :format="(v) => fmt(v, 'V', 2)" />
+      <UiSlider v-if="s.controls.includes('V')" v-model="s.V" :label="tr('Voltage', 'Voltaje')" :min="0" :max="12" :step="0.5" :format="(v) => fmt(v, 'V', 2)" />
       <UiSlider
         v-if="s.controls.includes('R')"
         v-model="s.R"
-        label="Resistance"
+        :label="tr('Resistance', 'Resistencia')"
         :min="10"
         :max="10000"
         log

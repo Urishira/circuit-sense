@@ -68,13 +68,24 @@ const ivPath = computed(() => {
   return d
 })
 
+const { tr } = useLocale()
 const ideal = computed(() => (s.Vs - led.value.vf) / 0.015)
 const metrics = computed(() => [
-  { label: 'Supply', icon: '⚡', value: fmt(s.Vs, 'V', 2) },
+  { label: tr('Supply', 'Fuente'), icon: '⚡', value: fmt(s.Vs, 'V', 2) },
   { label: 'LED Vf', icon: '▶|', value: `${led.value.vf.toFixed(1)} V` },
-  { label: 'Resistor', icon: 'Ω', value: s.R === 0 ? 'none' : fmt(s.R, 'Ω', 2) },
-  { label: 'Current', icon: '↻', value: burnt.value ? 'LED dead' : fmt(current.value, 'A', 2), warn: burnt.value },
+  { label: tr('Resistor', 'Resistor'), icon: 'Ω', value: s.R === 0 ? tr('none', 'ninguno') : fmt(s.R, 'Ω', 2) },
+  { label: tr('Current', 'Corriente'), icon: '↻', value: burnt.value ? tr('LED dead', 'LED muerto') : fmt(current.value, 'A', 2), warn: burnt.value },
 ])
+const colorOptions = computed(() => {
+  const names: Record<LedColor, string> = {
+    red: tr('red', 'rojo'),
+    yellow: tr('yellow', 'amarillo'),
+    green: tr('green', 'verde'),
+    blue: tr('blue', 'azul'),
+    white: tr('white', 'blanco'),
+  }
+  return (Object.keys(LEDS) as LedColor[]).map((c) => ({ value: c, label: names[c], color: LEDS[c].hex }))
+})
 
 const resistorOn = computed({
   get: () => s.R > 0,
@@ -87,14 +98,14 @@ const twoSig = (v: number) => {
 </script>
 
 <template>
-  <SceneFrame :metrics="metrics" aria-label="LED with current limiting resistor">
+  <SceneFrame :metrics="metrics" :aria-label="tr('LED with current limiting resistor', 'LED con resistencia limitadora')">
     <!-- I–V curve -->
     <Transition v-bind="fx">
       <g v-if="s.curve" class="iv">
         <rect :x="C.x - 34" :y="C.y - 26" :width="C.w + 60" :height="C.h + 56" rx="12" class="card" />
         <line v-for="v in [1, 2, 3, 4]" :key="v" :x1="cx(v)" :x2="cx(v)" :y1="C.y" :y2="C.y + C.h" class="grid" />
         <line :x1="C.x" :x2="C.x + C.w" :y1="cy(0.02)" :y2="cy(0.02)" class="limit" />
-        <text :x="C.x + C.w" :y="cy(0.02) - 5" text-anchor="end" class="lim-t">20 mA max</text>
+        <text :x="C.x + C.w" :y="cy(0.02) - 5" text-anchor="end" class="lim-t">{{ tr('20 mA max', '20 mA máx') }}</text>
         <path :d="`M${C.x} ${C.y} V${C.y + C.h} H${C.x + C.w}`" class="axis" />
         <path :d="ivPath" class="curve" :style="{ stroke: led.hex === '#e9ecff' ? '#9aa3d8' : led.hex }" />
         <line :x1="cx(led.vf)" :x2="cx(led.vf)" :y1="C.y + C.h" :y2="C.y + C.h + 6" class="axis" />
@@ -112,16 +123,22 @@ const twoSig = (v: number) => {
     <Transition v-bind="fx">
       <g v-if="s.R > 0"><CircuitResistor :x="330" :y="90" :ohms="s.R" /></g>
     </Transition>
-    <CircuitPill :x="330" :y="44" :text="s.R > 0 ? `${fmt(s.R, 'Ω', 2)} · drops ${fmt(vRes, 'V', 2)}` : 'no resistor!'" :tone="s.R > 0 ? 'paper' : 'rose'" :size="11" />
+    <CircuitPill
+      :x="330"
+      :y="44"
+      :text="s.R > 0 ? `${fmt(s.R, 'Ω', 2)} · ${tr('drops', 'caen')} ${fmt(vRes, 'V', 2)}` : tr('no resistor!', '¡sin resistor!')"
+      :tone="s.R > 0 ? 'paper' : 'rose'"
+      :size="11"
+    />
 
     <CircuitLed :x="600" :y="230" :rotate="90" :color="led.hex" :brightness="brightness" :flipped="s.flipped" :burnt="burnt" />
-    <CircuitPill :x="690" :y="196" :text="s.flipped ? 'cathode (−)' : 'anode (+)'" :size="10" />
-    <CircuitPill :x="690" :y="264" :text="s.flipped ? 'anode (+)' : 'cathode (−)'" :size="10" />
+    <CircuitPill :x="690" :y="196" :text="s.flipped ? tr('cathode (−)', 'cátodo (−)') : tr('anode (+)', 'ánodo (+)')" :size="10" />
+    <CircuitPill :x="690" :y="264" :text="s.flipped ? tr('anode (+)', 'ánodo (+)') : tr('cathode (−)', 'cátodo (−)')" :size="10" />
     <Transition v-bind="fx">
-      <g v-if="burnt"><CircuitPill :x="600" :y="318" text="💥 burnt out" tone="rose" :size="11" /></g>
+      <g v-if="burnt"><CircuitPill :x="600" :y="318" :text="tr('💥 burnt out', '💥 quemado')" tone="rose" :size="11" /></g>
     </Transition>
     <Transition v-bind="fx">
-      <g v-if="s.flipped && !burnt"><CircuitPill :x="600" :y="318" text="reverse: blocked" tone="sky" :size="11" /></g>
+      <g v-if="s.flipped && !burnt"><CircuitPill :x="600" :y="318" :text="tr('reverse: blocked', 'inverso: bloqueado')" tone="sky" :size="11" /></g>
     </Transition>
 
     <Transition v-bind="fx">
@@ -129,7 +146,7 @@ const twoSig = (v: number) => {
         <CircuitPill
           :x="355"
           :y="420"
-          :text="`R = (${s.Vs} − ${led.vf}) ÷ 15 mA = ${Math.max(0, ideal).toFixed(0)} Ω → use ${fmt(nextE12(Math.max(1, ideal)), 'Ω', 2)}`"
+          :text="`R = (${s.Vs} − ${led.vf}) ÷ 15 mA = ${Math.max(0, ideal).toFixed(0)} Ω → ${tr('use', 'usa')} ${fmt(nextE12(Math.max(1, ideal)), 'Ω', 2)}`"
           tone="amber"
           :size="12"
         />
@@ -137,16 +154,14 @@ const twoSig = (v: number) => {
     </Transition>
 
     <template v-if="s.controls" #controls>
-      <UiSlider v-model="s.Vs" label="Supply" :min="0" :max="12" :step="0.5" :format="(v) => fmt(v, 'V', 2)" />
-      <UiSlider v-if="s.R > 0" v-model="s.R" label="Resistor" :min="10" :max="10000" log :snap="twoSig" :format="(v) => fmt(v, 'Ω', 2)" />
-      <UiSegment
-        v-model="s.color"
-        label="LED colour"
-        :options="(Object.keys(LEDS) as LedColor[]).map((c) => ({ value: c, label: c, color: LEDS[c].hex }))"
-      />
-      <button class="btn" @click="s.flipped = !s.flipped">⇅ Flip LED</button>
-      <button class="btn" @click="resistorOn = !resistorOn">{{ s.R > 0 ? 'Remove resistor' : 'Add resistor' }}</button>
-      <button v-if="burnt" class="btn primary" @click="burnt = false">New LED</button>
+      <UiSlider v-model="s.Vs" :label="tr('Supply', 'Fuente')" :min="0" :max="12" :step="0.5" :format="(v) => fmt(v, 'V', 2)" />
+      <UiSlider v-if="s.R > 0" v-model="s.R" :label="tr('Resistor', 'Resistor')" :min="10" :max="10000" log :snap="twoSig" :format="(v) => fmt(v, 'Ω', 2)" />
+      <UiSegment v-model="s.color" :label="tr('LED colour', 'Color del LED')" :options="colorOptions" />
+      <button class="btn" @click="s.flipped = !s.flipped">{{ tr('⇅ Flip LED', '⇅ Invertir LED') }}</button>
+      <button class="btn" @click="resistorOn = !resistorOn">
+        {{ s.R > 0 ? tr('Remove resistor', 'Quitar resistor') : tr('Add resistor', 'Agregar resistor') }}
+      </button>
+      <button v-if="burnt" class="btn primary" @click="burnt = false">{{ tr('New LED', 'LED nuevo') }}</button>
     </template>
   </SceneFrame>
 </template>

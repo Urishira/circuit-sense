@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { findLesson, nextLesson } from '~/data/lessons'
 import { scenes } from '~/scenes'
 
 // Keep the page (and its scene) mounted while moving between steps of one lesson,
@@ -9,9 +8,11 @@ definePageMeta({ key: (route) => String(route.params.lesson) })
 const route = useRoute()
 const { resetKey } = useSim()
 const { mark } = useProgress()
+const { t } = useLocale()
+const { findLesson, nextLesson } = useCourse()
 
 const found = computed(() => findLesson(String(route.params.lesson)))
-if (!found.value) throw createError({ statusCode: 404, statusMessage: 'Lesson not found', fatal: true })
+if (!found.value) throw createError({ statusCode: 404, statusMessage: t('lesson.notFound'), fatal: true })
 
 const lesson = computed(() => found.value!.lesson)
 const index = computed(() => {
@@ -61,15 +62,15 @@ watch(index, (i) => mark(lesson.value.slug, i))
       <div>
         <p class="crumbs">
           <NuxtLink to="/">{{ found!.chapter.id }}. {{ found!.chapter.title }}</NuxtLink>
-          <span>/</span> Lesson {{ found!.index + 1 }} of {{ found!.count }}
+          <span>/</span> {{ t('lesson.crumb', { n: found!.index + 1, count: found!.count }) }}
         </p>
         <h1>{{ lesson.title }}</h1>
         <p class="summary">{{ lesson.summary }}</p>
       </div>
       <div class="chips">
-        <span class="chip amber">⏱ {{ lesson.minutes }} min</span>
-        <span class="chip green">▮▮▯ {{ lesson.level }}</span>
-        <span class="chip lilac">☰ {{ total }} steps</span>
+        <span class="chip amber">⏱ {{ t('lesson.minutes', { n: lesson.minutes }) }}</span>
+        <span class="chip green">▮▮▯ {{ t(`level.${lesson.level}`) }}</span>
+        <span class="chip lilac">☰ {{ t('lesson.steps', { n: total }) }}</span>
       </div>
     </header>
 
@@ -78,7 +79,7 @@ watch(index, (i) => mark(lesson.value.slug, i))
         <ClientOnly>
           <component :is="sceneComp" v-if="sceneComp" :key="lesson.slug + resetKey" :state="step.state" :step="index" />
           <template #fallback>
-            <div class="scene-skeleton panel">Loading circuit…</div>
+            <div class="scene-skeleton panel">{{ t('lesson.loading') }}</div>
           </template>
         </ClientOnly>
       </div>
@@ -90,12 +91,12 @@ watch(index, (i) => mark(lesson.value.slug, i))
       </div>
     </div>
 
-    <nav class="pager" aria-label="Step navigation">
-      <button class="btn" :disabled="index === 0" @click="back">← Back</button>
+    <nav class="pager" :aria-label="t('lesson.nav')">
+      <button class="btn" :disabled="index === 0" @click="back">{{ t('lesson.back') }}</button>
       <button class="btn primary next" @click="next">
-        <span v-if="!isLast">Next: {{ lesson.steps[index + 1]!.short }}</span>
-        <span v-else-if="upNext">Next lesson: {{ upNext.title }}</span>
-        <span v-else>Finish course 🎉</span>
+        <span v-if="!isLast">{{ t('lesson.next', { short: lesson.steps[index + 1]!.short }) }}</span>
+        <span v-else-if="upNext">{{ t('lesson.nextLesson', { title: upNext.title }) }}</span>
+        <span v-else>{{ t('lesson.finish') }}</span>
         <span aria-hidden="true">→</span>
       </button>
     </nav>

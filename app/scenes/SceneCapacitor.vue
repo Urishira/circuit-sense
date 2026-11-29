@@ -104,11 +104,12 @@ const markers = [
   { n: 3, pct: 95 },
 ]
 
+const { tr } = useLocale()
 const metrics = computed(() => [
-  { label: 'Capacitor V', icon: '⊣⊢', value: fmt(vc.value, 'V', 2) },
-  { label: 'Current', icon: '↻', value: fmt(current.value, 'A', 2) },
+  { label: tr('Capacitor V', 'V capacitor'), icon: '⊣⊢', value: fmt(vc.value, 'V', 2) },
+  { label: tr('Current', 'Corriente'), icon: '↻', value: fmt(current.value, 'A', 2) },
   { label: 'τ = RC', icon: '⏱', value: fmt(tau.value, 's', 2) },
-  { label: 'Charge', icon: '%', value: `${Math.round((vc.value / VS) * 100)}%` },
+  { label: tr('Charge', 'Carga'), icon: '%', value: `${Math.round((vc.value / VS) * 100)}%` },
 ])
 
 const capOptions = [0.000047, 0.0001, 0.00022, 0.00047]
@@ -116,7 +117,7 @@ const resOptions = [4700, 10000, 22000, 47000]
 </script>
 
 <template>
-  <SceneFrame :metrics="metrics" aria-label="RC charging circuit">
+  <SceneFrame :metrics="metrics" :aria-label="tr('RC charging circuit', 'Circuito de carga RC')">
     <!-- wires -->
     <CircuitWire d="M80 168 V90 H200" />
     <CircuitWire d="M280 90 H440 V180" />
@@ -134,7 +135,7 @@ const resOptions = [4700, 10000, 22000, 47000]
     <CircuitLed :x="216" :y="262" :rotate="90" color="#ec4a36" :brightness="ledGlow" />
 
     <!-- three-way switch -->
-    <g class="sw clickable" role="button" tabindex="0" aria-label="Toggle charge or discharge" @click="cycleSwitch" @keydown.enter.space.prevent="cycleSwitch">
+    <g class="sw clickable" role="button" tabindex="0" :aria-label="tr('Toggle charge or discharge', 'Alternar carga o descarga')" @click="cycleSwitch" @keydown.enter.space.prevent="cycleSwitch">
       <rect x="186" y="60" width="112" height="96" rx="12" class="sw-hit" />
       <circle cx="200" cy="90" r="6" class="contact" :class="{ on: s.mode === 'charge' }" />
       <circle cx="216" cy="138" r="6" class="contact" :class="{ on: s.mode === 'discharge' }" />
@@ -142,8 +143,8 @@ const resOptions = [4700, 10000, 22000, 47000]
         <line x1="280" y1="90" x2="200" y2="90" class="lever" />
       </g>
       <circle cx="280" cy="90" r="7" class="pivot" />
-      <text x="168" y="80" text-anchor="end" class="sw-t">charge</text>
-      <text x="196" y="160" text-anchor="end" class="sw-t">discharge</text>
+      <text x="168" y="80" text-anchor="end" class="sw-t">{{ tr('charge', 'carga') }}</text>
+      <text x="196" y="160" text-anchor="end" class="sw-t">{{ tr('discharge', 'descarga') }}</text>
     </g>
 
     <!-- live curve -->
@@ -167,20 +168,20 @@ const resOptions = [4700, 10000, 22000, 47000]
         <path :d="curvePath" class="curve" />
         <circle :cx="gx(Math.min(t, 6 * tau))" :cy="gy(vc)" r="6" class="dot" />
         <text :x="G.x - 8" :y="G.y - 8" class="tick">V꜀</text>
-        <text :x="G.x + G.w" :y="G.y + G.h + 30" text-anchor="end" class="tick">time → (6τ = {{ fmt(6 * tau, 's', 2) }})</text>
+        <text :x="G.x + G.w" :y="G.y + G.h + 30" text-anchor="end" class="tick">{{ tr('time', 'tiempo') }} → (6τ = {{ fmt(6 * tau, 's', 2) }})</text>
       </g>
     </Transition>
 
     <Transition v-bind="fx">
-      <g v-if="s.mode === 'idle' && step > 0"><CircuitPill :x="240" :y="210" text="click the switch" tone="green" :size="11" /></g>
+      <g v-if="s.mode === 'idle' && step > 0"><CircuitPill :x="240" :y="210" :text="tr('click the switch', 'haz clic en el interruptor')" tone="green" :size="11" /></g>
     </Transition>
 
     <template v-if="s.controls" #controls>
-      <UiSegment v-model="s.R" label="Resistor" :options="resOptions.map((r) => ({ value: r, label: fmt(r, 'Ω', 2) }))" />
-      <UiSegment v-model="s.C" label="Capacitor" :options="capOptions.map((c) => ({ value: c, label: fmt(c, 'F', 2) }))" />
-      <button class="btn primary" @click="s.mode = 'charge'">Charge</button>
-      <button class="btn" @click="s.mode = 'discharge'">Discharge</button>
-      <button class="btn" @click="emptyIt">Empty it</button>
+      <UiSegment v-model="s.R" :label="tr('Resistor', 'Resistor')" :options="resOptions.map((r) => ({ value: r, label: fmt(r, 'Ω', 2) }))" />
+      <UiSegment v-model="s.C" :label="tr('Capacitor', 'Capacitor')" :options="capOptions.map((c) => ({ value: c, label: fmt(c, 'F', 2) }))" />
+      <button class="btn primary" @click="s.mode = 'charge'">{{ tr('Charge', 'Cargar') }}</button>
+      <button class="btn" @click="s.mode = 'discharge'">{{ tr('Discharge', 'Descargar') }}</button>
+      <button class="btn" @click="emptyIt">{{ tr('Empty it', 'Vaciar') }}</button>
     </template>
   </SceneFrame>
 </template>

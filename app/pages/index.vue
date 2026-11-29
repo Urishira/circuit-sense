@@ -1,17 +1,29 @@
 <script setup lang="ts">
 import gsap from 'gsap'
-import { chapters, isLesson, allLessons } from '~/data/lessons'
+import { isLesson } from '~/data/lessons'
 
-useHead({ title: 'Circuit Sense — learn electronics interactively' })
+const { t } = useLocale()
+const { chapters, allLessons } = useCourse()
+useHead(() => ({ title: t('meta.homeTitle') }))
+
+/** Headline words; the one wrapped in *stars* gets the highlighter. */
+const headline = computed(() =>
+  t('home.headline')
+    .split(' ')
+    .map((w) => {
+      const m = w.match(/^\*(.+)\*(.*)$/)
+      return m ? { mark: m[1]!, rest: m[2]! } : { text: w }
+    }),
+)
 
 const { progress } = useProgress()
 const root = ref<HTMLElement | null>(null)
 const lit = ref(0)
 const speed = ref(0)
 
-const totalSteps = allLessons.reduce((n, l) => n + l.steps.length, 0)
+const totalSteps = computed(() => allLessons.value.reduce((n, l) => n + l.steps.length, 0))
 const resume = computed(() => {
-  const started = allLessons.filter((l) => progress.value[l.slug] !== undefined)
+  const started = allLessons.value.filter((l) => progress.value[l.slug] !== undefined)
   const unfinished = started.find((l) => (progress.value[l.slug] ?? 0) < l.steps.length - 1)
   if (unfinished) return { lesson: unfinished, step: (progress.value[unfinished.slug] ?? 0) + 1 }
   return null
@@ -48,21 +60,18 @@ const done = (slug: string, steps: number) => (progress.value[slug] ?? -1) >= st
   <main ref="root" class="home">
     <section class="hero">
       <div class="copy">
-        <span class="eyebrow">An interactive electronics course</span>
+        <span class="eyebrow">{{ t('home.eyebrow') }}</span>
+        <!-- words are spaced with margin: Vue drops whitespace-only text between elements -->
         <h1>
-          <!-- keep on one line: Vue drops whitespace between elements when it contains a newline -->
-          <span class="w">See</span> <span class="w">what</span> <span class="w">the</span> <span class="w"><mark>electrons</mark></span> <span class="w">are</span> <span class="w">doing.</span>
+          <span v-for="(w, i) in headline" :key="i" class="w"><template v-if="w.mark"><mark>{{ w.mark }}</mark>{{ w.rest }}</template><template v-else>{{ w.text }}</template></span>
         </h1>
-        <p class="lede">
-          Learn electronics by poking at live circuits. Close switches, drag resistances, burn out LEDs (for free) and
-          watch charge actually move, one small step at a time.
-        </p>
+        <p class="lede">{{ t('home.lede') }}</p>
         <div class="cta">
           <NuxtLink v-if="resume" class="btn primary" :to="`/learn/${resume.lesson.slug}/${resume.step}`">
-            Continue: {{ resume.lesson.title }} →
+            {{ t('home.continue', { title: resume.lesson.title }) }}
           </NuxtLink>
-          <NuxtLink v-else class="btn primary" to="/learn/atoms/1">Start with lesson 1 →</NuxtLink>
-          <span class="stats">{{ allLessons.length }} lessons · {{ totalSteps }} interactive steps</span>
+          <NuxtLink v-else class="btn primary" to="/learn/atoms/1">{{ t('home.start') }}</NuxtLink>
+          <span class="stats">{{ t('home.stats', { lessons: allLessons.length, steps: totalSteps }) }}</span>
         </div>
       </div>
 
@@ -93,21 +102,19 @@ const done = (slug: string, steps: number) => (progress.value[slug] ?? -1) >= st
               <span class="state" :class="{ done: done(l.slug, l.steps.length), started: progress[l.slug] !== undefined }" />
               <span class="t">{{ l.title }}</span>
               <span class="d">{{ l.summary }}</span>
-              <span class="meta">{{ l.minutes }} min · {{ l.steps.length }} steps · {{ l.level }}</span>
+              <span class="meta">{{ t('home.meta', { minutes: l.minutes, steps: l.steps.length, level: t(`level.${l.level}`) }) }}</span>
             </NuxtLink>
             <div v-else class="lesson-card soon">
               <span class="state" />
               <span class="t">{{ l.title }}</span>
-              <span class="meta">Coming soon</span>
+              <span class="meta">{{ t('home.soon') }}</span>
             </div>
           </li>
         </ol>
       </article>
     </section>
 
-    <footer class="foot">
-      Built with Nuxt, GSAP and hand-drawn SVG. Electron speeds are exaggerated so you can actually see them.
-    </footer>
+    <footer class="foot">{{ t('home.footer') }}</footer>
   </main>
 </template>
 
@@ -132,6 +139,7 @@ h1 {
 }
 .w {
   display: inline-block;
+  margin-right: 0.24em;
 }
 mark {
   background: linear-gradient(transparent 58%, var(--amber) 58%);

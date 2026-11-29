@@ -10,6 +10,7 @@ import gsap from 'gsap'
 const props = defineProps<{ state?: Record<string, unknown>; step: number }>()
 const fx = useSvgTransition()
 const { paused } = useSim()
+const { tr } = useLocale()
 
 type View = 'power' | 'battery' | 'body'
 const s = useStepState(
@@ -59,20 +60,20 @@ const pct = computed(() => Math.round(left.value * 100))
 function hoursText(h: number) {
   if (h < 1) return `${Math.round(h * 60)} min`
   if (h < 48) return `${sig3(h)} h`
-  return `${sig3(h / 24)} days`
+  return `${sig3(h / 24)} ${tr('days', 'días')}`
 }
 const gaugeTone = computed(() => (left.value > 0.5 ? 'full' : left.value > 0.2 ? 'mid' : 'low'))
 const GAUGE = { x: 86, y: 106, w: 348, h: 108 }
-const CAPS = [
-  { text: 'AA ≈ 2000 mAh', v: 2000 },
-  { text: 'phone ≈ 4000 mAh', v: 4000 },
-  { text: 'coin cell ≈ 220 mAh', v: 220 },
-]
-const LOADS = [
+const CAPS = computed(() => [
+  { text: tr('AA ≈ 2000 mAh', 'pila AA ≈ 2000 mAh'), v: 2000 },
+  { text: tr('phone ≈ 4000 mAh', 'celular ≈ 4000 mAh'), v: 4000 },
+  { text: tr('coin cell ≈ 220 mAh', 'pila de botón ≈ 220 mAh'), v: 220 },
+])
+const LOADS = computed(() => [
   { text: 'LED ≈ 20 mA', v: 20 },
   { text: 'Arduino ≈ 50 mA', v: 50 },
-  { text: 'small motor ≈ 500 mA', v: 500 },
-]
+  { text: tr('small motor ≈ 500 mA', 'motor pequeño ≈ 500 mA'), v: 500 },
+])
 const near = (a: number, b: number) => Math.abs(a - b) / b < 0.04
 
 /* ══════════════════════ BODY ══════════════════════ */
@@ -83,14 +84,14 @@ watch(
 )
 const bodyI = computed(() => s.volts / skin.r)
 
-const BANDS = [
-  { lo: 1e-4, hi: 1e-3, label: 'not felt', fill: 'var(--pcb)' },
-  { lo: 1e-3, hi: 5e-3, label: 'tingle', fill: 'color-mix(in oklab, var(--pcb) 40%, var(--amber-soft))' },
-  { lo: 5e-3, hi: 1e-2, label: 'painful shock', fill: 'var(--amber-soft)' },
-  { lo: 1e-2, hi: 3e-2, label: "can't let go", fill: 'var(--amber)' },
-  { lo: 3e-2, hi: 5e-2, label: 'breathing difficulty', fill: 'color-mix(in oklab, var(--rose) 55%, var(--amber))' },
-  { lo: 5e-2, hi: 1, label: 'heart danger', fill: 'var(--rose)' },
-]
+const BANDS = computed(() => [
+  { lo: 1e-4, hi: 1e-3, label: tr('not felt', 'no se siente'), fill: 'var(--pcb)' },
+  { lo: 1e-3, hi: 5e-3, label: tr('tingle', 'cosquilleo'), fill: 'color-mix(in oklab, var(--pcb) 40%, var(--amber-soft))' },
+  { lo: 5e-3, hi: 1e-2, label: tr('painful shock', 'descarga dolorosa'), fill: 'var(--amber-soft)' },
+  { lo: 1e-2, hi: 3e-2, label: tr("can't let go", 'no puedes soltarte'), fill: 'var(--amber)' },
+  { lo: 3e-2, hi: 5e-2, label: tr('breathing difficulty', 'cuesta respirar'), fill: 'color-mix(in oklab, var(--rose) 55%, var(--amber))' },
+  { lo: 5e-2, hi: 1, label: tr('heart danger', 'peligro cardíaco'), fill: 'var(--rose)' },
+])
 const SC = { x: 494, w: 28, top: 60, bottom: 410 }
 const sy = (i: number) => {
   const c = Math.max(1e-4, Math.min(1, i))
@@ -106,14 +107,22 @@ const TICKS = [
 const bandIdx = computed(() => {
   const i = bodyI.value
   if (i < 1e-3) return 0
-  const k = BANDS.findIndex((b) => i >= b.lo && i < b.hi)
-  return k < 0 ? BANDS.length - 1 : k
+  const k = BANDS.value.findIndex((b) => i >= b.lo && i < b.hi)
+  return k < 0 ? BANDS.value.length - 1 : k
 })
-const effect = computed(() => BANDS[bandIdx.value]!.label)
+const effect = computed(() => BANDS.value[bandIdx.value]!.label)
 const ARMS = 'M240 108 L236 160 L272 212 L300 228 L328 212 L364 160 L360 108'
 const bodySpeed = computed(() => (s.view === 'body' && bodyI.value > 2e-5 ? flowSpeed(bodyI.value, 0.05, 150) : 0))
-const RULES = ['Low volts: battery/USB', 'Power off to rewire', 'Never short a cell', 'Hot or smoky? Unplug', 'Wear eye protection']
-const sourceName = computed(() => (s.volts >= 100 ? 'mains!' : s.volts > 24 ? 'high voltage' : 'battery-level'))
+const RULES = computed(() => [
+  tr('Low volts: battery/USB', 'Bajo voltaje: pila/USB'),
+  tr('Power off to rewire', 'Apaga antes de cambiar'),
+  tr('Never short a cell', 'Nunca cortocircuites'),
+  tr('Hot or smoky? Unplug', '¿Calor o humo? ¡Apaga!'),
+  tr('Wear eye protection', 'Usa lentes protectores'),
+])
+const sourceName = computed(() =>
+  s.volts >= 100 ? tr('mains!', '¡red eléctrica!') : s.volts > 24 ? tr('high voltage', 'alto voltaje') : tr('battery-level', 'nivel de batería'),
+)
 
 /* ══════════════════════ ticker ══════════════════════ */
 function tick(_t: number, dt: number) {
@@ -151,25 +160,25 @@ watch(
 const metrics = computed(() => {
   if (s.view === 'battery')
     return [
-      { label: 'Capacity', icon: '▮', value: `${Math.round(s.mah)} mAh` },
-      { label: 'Load', icon: '↻', value: fmt(s.ma / 1000, 'A', 2) },
-      { label: 'Run time', icon: '◷', value: hoursText(hours.value) },
-      { label: 'Charge left', icon: '%', value: `${pct.value}%`, warn: left.value < 0.2 },
+      { label: tr('Capacity', 'Capacidad'), icon: '▮', value: `${Math.round(s.mah)} mAh` },
+      { label: tr('Load', 'Consumo'), icon: '↻', value: fmt(s.ma / 1000, 'A', 2) },
+      { label: tr('Run time', 'Duración'), icon: '◷', value: hoursText(hours.value) },
+      { label: tr('Charge left', 'Carga restante'), icon: '%', value: `${pct.value}%`, warn: left.value < 0.2 },
     ]
   if (s.view === 'body')
     return [
-      { label: 'Voltage', icon: '⚡', value: fmt(s.volts, 'V', 3) },
-      { label: 'Skin', icon: 'Ω', value: fmt(skin.r, 'Ω', 2) },
-      { label: 'Body current', icon: '↻', value: fmt(bodyI.value, 'A', 2), warn: bodyI.value >= 0.01 },
-      { label: 'Effect', icon: '♥', value: effect.value, warn: bodyI.value >= 0.01 },
+      { label: tr('Voltage', 'Voltaje'), icon: '⚡', value: fmt(s.volts, 'V', 3) },
+      { label: tr('Skin', 'Piel'), icon: 'Ω', value: fmt(skin.r, 'Ω', 2) },
+      { label: tr('Body current', 'Corriente en el cuerpo'), icon: '↻', value: fmt(bodyI.value, 'A', 2), warn: bodyI.value >= 0.01 },
+      { label: tr('Effect', 'Efecto'), icon: '♥', value: effect.value, warn: bodyI.value >= 0.01 },
     ]
   const m = [
-    { label: 'Voltage', icon: '⚡', value: fmt(s.volts, 'V', 3) },
-    { label: 'Resistance', icon: 'Ω', value: fmt(s.ohms, 'Ω', 2) },
-    { label: 'Current', icon: '↻', value: fmt(amps.value, 'A', 3) },
-    { label: 'Power', icon: '☀', value: fmt(watts.value, 'W', 3) },
+    { label: tr('Voltage', 'Voltaje'), icon: '⚡', value: fmt(s.volts, 'V', 3) },
+    { label: tr('Resistance', 'Resistencia'), icon: 'Ω', value: fmt(s.ohms, 'Ω', 2) },
+    { label: tr('Current', 'Corriente'), icon: '↻', value: fmt(amps.value, 'A', 3) },
+    { label: tr('Power', 'Potencia'), icon: '☀', value: fmt(watts.value, 'W', 3) },
   ]
-  if (s.energy) m.push({ label: 'Energy', icon: '∑', value: fmt(wh.value, 'Wh', 3) })
+  if (s.energy) m.push({ label: tr('Energy', 'Energía'), icon: '∑', value: fmt(wh.value, 'Wh', 3) })
   return m
 })
 
@@ -184,7 +193,7 @@ const voltsSnap = (v: number) => (v < 10 ? Math.round(v * 2) / 2 : twoSig(v))
 </script>
 
 <template>
-  <SceneFrame :metrics="metrics" :flow-legend="s.view !== 'battery'" aria-label="Power, energy, battery life and electrical safety">
+  <SceneFrame :metrics="metrics" :flow-legend="s.view !== 'battery'" :aria-label="tr('Power, energy, battery life and electrical safety', 'Potencia, energía, duración de la batería y seguridad eléctrica')">
     <Transition v-bind="fx" mode="out-in">
       <!-- ═════════════ POWER ═════════════ -->
       <g v-if="s.view === 'power'" key="power">
@@ -192,34 +201,36 @@ const voltsSnap = (v: number) => (v < 10 ? Math.round(v * 2) / 2 : twoSig(v))
         <CircuitFlow :d="LOOP" :speed="speed" />
         <CircuitBattery :x="120" :y="240" :volts="s.volts" />
         <CircuitBulb :x="420" :y="240" :rotate="90" :brightness="lampGlow" />
-        <CircuitPill :x="318" :y="240" :text="`lamp · ${fmt(s.ohms, 'Ω', 2)}`" :size="12" />
+        <CircuitPill :x="318" :y="240" :text="`${tr('lamp', 'foco')} · ${fmt(s.ohms, 'Ω', 2)}`" :size="12" />
         <CircuitPill :x="270" :y="132" :text="`I = ${fmt(amps, 'A', 3)}`" tone="amber" :size="12" />
 
         <!-- live formula -->
         <rect x="460" y="30" width="320" height="180" rx="14" class="card" />
-        <text x="480" y="58" class="eyebrow-t">POWER</text>
+        <text x="480" y="58" class="eyebrow-t">{{ tr('POWER', 'POTENCIA') }}</text>
         <text x="760" y="58" text-anchor="end" class="rule-t">P = V × I</text>
         <text x="480" y="104" class="big-t">{{ fmt(s.volts, 'V', 3) }} × {{ fmt(amps, 'A', 3) }}</text>
         <text x="480" y="150" class="huge-t">= {{ fmt(watts, 'W', 3) }}</text>
         <text x="480" y="178" class="small-t">I = V ÷ R = {{ fmt(s.volts, 'V', 3) }} ÷ {{ fmt(s.ohms, 'Ω', 2) }} = {{ fmt(amps, 'A', 3) }}</text>
-        <text x="480" y="198" class="small-t">each second {{ fmt(watts, 'J', 3) }} become light + heat</text>
+        <text x="480" y="198" class="small-t">{{
+          tr(`each second ${fmt(watts, 'J', 3)} become light + heat`, `cada segundo ${fmt(watts, 'J', 3)} se hacen luz + calor`)
+        }}</text>
 
         <!-- energy meter -->
         <Transition v-bind="fx">
           <g v-if="s.energy">
             <rect x="460" y="230" width="320" height="200" rx="14" class="card" />
-            <text x="480" y="256" class="eyebrow-t">ENERGY METER</text>
-            <text x="760" y="256" text-anchor="end" class="rule-t">time × 60</text>
+            <text x="480" y="256" class="eyebrow-t">{{ tr('ENERGY METER', 'MEDIDOR DE ENERGÍA') }}</text>
+            <text x="760" y="256" text-anchor="end" class="rule-t">{{ tr('time × 60', 'tiempo × 60') }}</text>
             <rect x="478" y="300" width="84" height="56" rx="8" class="window" />
             <ellipse cx="520" cy="328" rx="34" ry="9" class="disc" />
             <rect v-if="discMark.front" :x="discMark.x - 3" y="320" width="6" height="16" rx="2" class="disc-mark" />
-            <text x="520" y="372" text-anchor="middle" class="tiny-t">spins with power</text>
+            <text x="520" y="372" text-anchor="middle" class="tiny-t">{{ tr('spins with power', 'gira con potencia') }}</text>
             <g class="rows">
-              <text x="584" y="300" class="row-l">time</text>
+              <text x="584" y="300" class="row-l">{{ tr('time', 'tiempo') }}</text>
               <text x="760" y="300" text-anchor="end" class="row-v">{{ elapsed }}</text>
-              <text x="584" y="334" class="row-l">joules</text>
+              <text x="584" y="334" class="row-l">{{ tr('joules', 'julios') }}</text>
               <text x="760" y="334" text-anchor="end" class="row-v">{{ fmt(joules, 'J', 3) }}</text>
-              <text x="584" y="368" class="row-l">watt-hours</text>
+              <text x="584" y="368" class="row-l">{{ tr('watt-hours', 'vatios-hora') }}</text>
               <text x="760" y="368" text-anchor="end" class="row-v accent">{{ fmt(wh, 'Wh', 3) }}</text>
             </g>
             <text x="480" y="410" class="small-t">
@@ -255,25 +266,27 @@ const voltsSnap = (v: number) => (v < 10 ? Math.round(v * 2) / 2 : twoSig(v))
         />
         <text x="260" y="174" text-anchor="middle" class="pct-t">{{ pct }}%</text>
         <text x="260" y="262" text-anchor="middle" class="small-t">
-          {{ hoursText(hours * phase) }} of {{ hoursText(hours) }} (8 s here)
+          {{
+            tr(`${hoursText(hours * phase)} of ${hoursText(hours)} (8 s here)`, `${hoursText(hours * phase)} de ${hoursText(hours)} (aquí, 8 s)`)
+          }}
         </text>
 
         <rect x="70" y="284" width="404" height="140" rx="14" class="card" />
-        <text x="88" y="312" class="eyebrow-t">RUN TIME</text>
-        <text x="456" y="312" text-anchor="end" class="rule-t">capacity ÷ load</text>
+        <text x="88" y="312" class="eyebrow-t">{{ tr('RUN TIME', 'DURACIÓN') }}</text>
+        <text x="456" y="312" text-anchor="end" class="rule-t">{{ tr('capacity ÷ load', 'capacidad ÷ consumo') }}</text>
         <text x="88" y="360" class="mid-t">{{ Math.round(s.mah) }} mAh ÷ {{ sig3(s.ma) }} mA = {{ sig3(hours) }} h</text>
         <text x="88" y="398" class="accent-t">≈ {{ hoursText(hours) }}</text>
-        <text x="456" y="398" text-anchor="end" class="tiny-t">best case</text>
+        <text x="456" y="398" text-anchor="end" class="tiny-t">{{ tr('best case', 'en el mejor caso') }}</text>
 
-        <text x="520" y="100" class="eyebrow-t">TYPICAL CAPACITY</text>
+        <text x="520" y="100" class="eyebrow-t">{{ tr('TYPICAL CAPACITY', 'CAPACIDAD TÍPICA') }}</text>
         <g v-for="(c, i) in CAPS" :key="c.text" class="clickable" @click="s.mah = c.v">
           <CircuitPill :x="640" :y="136 + i * 40" :text="c.text" :size="12" :tone="near(s.mah, c.v) ? 'amber' : 'paper'" />
         </g>
-        <text x="520" y="280" class="eyebrow-t">TYPICAL LOAD</text>
+        <text x="520" y="280" class="eyebrow-t">{{ tr('TYPICAL LOAD', 'CONSUMO TÍPICO') }}</text>
         <g v-for="(l, i) in LOADS" :key="l.text" class="clickable" @click="s.ma = l.v">
           <CircuitPill :x="640" :y="316 + i * 40" :text="l.text" :size="12" :tone="near(s.ma, l.v) ? 'sky' : 'paper'" />
         </g>
-        <text x="760" y="440" text-anchor="end" class="tiny-t">click a label to try it</text>
+        <text x="760" y="440" text-anchor="end" class="tiny-t">{{ tr('click a label to try it', 'haz clic en una etiqueta para probarla') }}</text>
       </g>
 
       <!-- ═════════════ BODY ═════════════ -->
@@ -320,12 +333,12 @@ const voltsSnap = (v: number) => (v < 10 ? Math.round(v * 2) / 2 : twoSig(v))
           <path d="M222 96 l6 4 -5 3 7 4" />
           <path d="M378 96 l-6 4 5 3 -7 4" />
         </g>
-        <CircuitPill :x="300" :y="424" :text="`skin ≈ ${fmt(skin.r, 'Ω', 2)} · ${s.wet ? 'wet' : 'dry'}`" :tone="s.wet ? 'sky' : 'paper'" :size="12" />
+        <CircuitPill :x="300" :y="424" :text="`${tr('skin', 'piel')} ≈ ${fmt(skin.r, 'Ω', 2)} · ${s.wet ? tr('wet', 'mojada') : tr('dry', 'seca')}`" :tone="s.wet ? 'sky' : 'paper'" :size="12" />
 
         <!-- formula / rules (left column) -->
         <Transition v-bind="fx" mode="out-in">
           <g v-if="!s.rules" key="calc">
-            <text x="24" y="116" class="eyebrow-t">HAND TO HAND</text>
+            <text x="24" y="116" class="eyebrow-t">{{ tr('HAND TO HAND', 'DE MANO A MANO') }}</text>
             <text x="24" y="150" class="rule-t big">I = V ÷ R</text>
             <text x="24" y="178" class="calc-t">= {{ fmt(s.volts, 'V', 3) }} ÷ {{ fmt(skin.r, 'Ω', 2) }}</text>
             <text x="24" y="214" class="mid-t">= {{ fmt(bodyI, 'A', 2) }}</text>
@@ -333,7 +346,7 @@ const voltsSnap = (v: number) => (v < 10 ? Math.round(v * 2) / 2 : twoSig(v))
           </g>
           <g v-else key="rules">
             <rect x="20" y="120" width="198" height="214" rx="12" class="card" />
-            <text x="34" y="146" class="eyebrow-t">BENCH RULES</text>
+            <text x="34" y="146" class="eyebrow-t">{{ tr('BENCH RULES', 'REGLAS DEL TALLER') }}</text>
             <g v-for="(r, i) in RULES" :key="r" :transform="`translate(34 ${176 + i * 32})`">
               <rect x="0" y="-10" width="13" height="13" rx="3" class="check-box" />
               <path d="M2.5 -3.5 L5.5 0 L11 -7.5" class="check" />
@@ -343,7 +356,7 @@ const voltsSnap = (v: number) => (v < 10 ? Math.round(v * 2) / 2 : twoSig(v))
         </Transition>
 
         <!-- effect scale -->
-        <text :x="SC.x" y="42" class="eyebrow-t">EFFECT ON THE BODY</text>
+        <text :x="SC.x" y="42" class="eyebrow-t">{{ tr('EFFECT ON THE BODY', 'EFECTO EN EL CUERPO') }}</text>
         <rect
           v-for="b in BANDS"
           :key="b.label"
@@ -385,22 +398,22 @@ const voltsSnap = (v: number) => (v < 10 ? Math.round(v * 2) / 2 : twoSig(v))
 
     <template v-if="showControls" #controls>
       <template v-if="s.view === 'power'">
-        <UiSlider v-model="s.volts" label="Voltage" :min="1" :max="24" :step="0.5" :format="(v) => fmt(v, 'V', 3)" />
-        <UiSlider v-model="s.ohms" label="Lamp resistance" :min="2" :max="200" log :snap="twoSig" :format="(v) => fmt(v, 'Ω', 2)" />
-        <button v-if="s.energy" class="btn" @click="resetEnergy">Reset meter</button>
+        <UiSlider v-model="s.volts" :label="tr('Voltage', 'Voltaje')" :min="1" :max="24" :step="0.5" :format="(v) => fmt(v, 'V', 3)" />
+        <UiSlider v-model="s.ohms" :label="tr('Lamp resistance', 'Resistencia del foco')" :min="2" :max="200" log :snap="twoSig" :format="(v) => fmt(v, 'Ω', 2)" />
+        <button v-if="s.energy" class="btn" @click="resetEnergy">{{ tr('Reset meter', 'Reiniciar medidor') }}</button>
       </template>
       <template v-else-if="s.view === 'battery'">
-        <UiSlider v-model="s.mah" label="Capacity" :min="200" :max="5000" :step="50" :format="(v) => `${Math.round(v)} mAh`" />
-        <UiSlider v-model="s.ma" label="Load" :min="5" :max="1000" log :snap="twoSig" :format="(v) => `${sig3(v)} mA`" />
+        <UiSlider v-model="s.mah" :label="tr('Capacity', 'Capacidad')" :min="200" :max="5000" :step="50" :format="(v) => `${Math.round(v)} mAh`" />
+        <UiSlider v-model="s.ma" :label="tr('Load', 'Consumo')" :min="5" :max="1000" log :snap="twoSig" :format="(v) => `${sig3(v)} mA`" />
       </template>
       <template v-else>
-        <UiSlider v-model="s.volts" label="Voltage" :min="1.5" :max="230" log :snap="voltsSnap" :format="(v) => fmt(v, 'V', 3)" />
+        <UiSlider v-model="s.volts" :label="tr('Voltage', 'Voltaje')" :min="1.5" :max="230" log :snap="voltsSnap" :format="(v) => fmt(v, 'V', 3)" />
         <UiSegment
           v-model="skinMode"
-          label="Skin"
+          :label="tr('Skin', 'Piel')"
           :options="[
-            { value: 'dry', label: 'dry ≈ 100 kΩ' },
-            { value: 'wet', label: 'wet ≈ 1 kΩ', color: 'var(--sky)' },
+            { value: 'dry', label: tr('dry ≈ 100 kΩ', 'seca ≈ 100 kΩ') },
+            { value: 'wet', label: tr('wet ≈ 1 kΩ', 'mojada ≈ 1 kΩ'), color: 'var(--sky)' },
           ]"
         />
         <button class="btn" @click="s.volts = 9">9 V</button>

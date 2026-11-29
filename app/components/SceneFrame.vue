@@ -17,10 +17,11 @@ const props = withDefaults(
     /** show the electron / conventional-current legend entry */
     flowLegend?: boolean
   }>(),
-  { metrics: () => [], legend: () => [], viewBox: '0 0 800 460', ariaLabel: 'Interactive circuit', flowLegend: true },
+  { metrics: () => [], legend: () => [], viewBox: '0 0 800 460', ariaLabel: undefined, flowLegend: true },
 )
 
 const { paused, restart, flow } = useSim()
+const { t } = useLocale()
 const frame = ref<HTMLElement | null>(null)
 const metricEls = ref<HTMLElement[]>([])
 const isFull = ref(false)
@@ -55,8 +56,8 @@ onBeforeUnmount(() => document.removeEventListener('fullscreenchange', onFsChang
 
 const defaultLegend = computed(() =>
   flow.value === 'electron'
-    ? [{ label: 'electron (−)', color: 'var(--amber)' }]
-    : [{ label: 'conventional current (+)', color: '#f08a5d' }],
+    ? [{ label: t('scene.electron'), color: 'var(--amber)' }]
+    : [{ label: t('scene.conventional'), color: '#f08a5d' }],
 )
 </script>
 
@@ -79,7 +80,7 @@ const defaultLegend = computed(() =>
     </div>
 
     <div class="stage">
-      <svg class="scene-svg" :viewBox="viewBox" role="img" :aria-label="ariaLabel">
+      <svg class="scene-svg" :viewBox="viewBox" role="img" :aria-label="ariaLabel ?? t('scene.aria')">
         <slot />
       </svg>
     </div>
@@ -95,20 +96,20 @@ const defaultLegend = computed(() =>
         </li>
       </ul>
       <div class="buttons">
-        <button class="icon-btn sm" title="Restart scene" aria-label="Restart scene" @click="restart">
+        <button class="icon-btn sm" :title="t('scene.restart')" :aria-label="t('scene.restart')" @click="restart">
           <svg viewBox="0 0 24 24" width="16" height="16"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
         </button>
         <button
           class="icon-btn sm"
           :class="{ active: paused }"
-          :title="paused ? 'Resume' : 'Pause'"
-          :aria-label="paused ? 'Resume animation' : 'Pause animation'"
+          :title="paused ? t('scene.resume') : t('scene.pause')"
+          :aria-label="paused ? t('scene.resumeAria') : t('scene.pauseAria')"
           @click="paused = !paused"
         >
           <svg v-if="!paused" viewBox="0 0 24 24" width="16" height="16"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" /></svg>
           <svg v-else viewBox="0 0 24 24" width="16" height="16"><path d="M7 5l12 7-12 7z" fill="currentColor" /></svg>
         </button>
-        <button class="icon-btn sm" :title="isFull ? 'Exit fullscreen' : 'Fullscreen'" aria-label="Toggle fullscreen" @click="toggleFull">
+        <button class="icon-btn sm" :title="isFull ? t('scene.exitFullscreen') : t('scene.fullscreen')" :aria-label="t('scene.toggleFullscreen')" @click="toggleFull">
           <svg viewBox="0 0 24 24" width="16" height="16"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
         </button>
       </div>

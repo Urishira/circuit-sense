@@ -59,36 +59,38 @@ interface Loop {
   terms: Term[]
 }
 
+const { tr } = useLocale()
+
 const loops = computed<Record<number, Loop>>(() => {
   const { va, v1 } = sim.value
   return {
     1: {
-      name: 'loop 1',
+      name: tr('loop 1', 'malla 1'),
       pts: [[90, 400], [90, 80], [340, 80], [340, 400], [90, 400]],
       start: 0,
       terms: [
-        { at: [90, 245], v: s.V, note: 'battery (− to +)' },
-        { at: [220, 80], v: -v1, note: 'R₁ (with I₁)' },
-        { at: [340, 245], v: -va, note: 'R₂ (with I₂)' },
+        { at: [90, 245], v: s.V, note: tr('battery (− to +)', 'batería (− a +)') },
+        { at: [220, 80], v: -v1, note: tr('R₁ (with I₁)', 'R₁ (con I₁)') },
+        { at: [340, 245], v: -va, note: tr('R₂ (with I₂)', 'R₂ (con I₂)') },
       ],
     },
     2: {
-      name: 'loop 2',
+      name: tr('loop 2', 'malla 2'),
       pts: [[340, 80], [500, 80], [500, 400], [340, 400], [340, 80]],
       start: va,
       terms: [
-        { at: [500, 245], v: -va, note: 'R₃ (with I₃)' },
-        { at: [340, 245], v: va, note: 'R₂ (against I₂)' },
+        { at: [500, 245], v: -va, note: tr('R₃ (with I₃)', 'R₃ (con I₃)') },
+        { at: [340, 245], v: va, note: tr('R₂ (against I₂)', 'R₂ (contra I₂)') },
       ],
     },
     3: {
-      name: 'outer loop',
+      name: tr('outer loop', 'malla externa'),
       pts: [[90, 400], [90, 80], [500, 80], [500, 400], [90, 400]],
       start: 0,
       terms: [
-        { at: [90, 245], v: s.V, note: 'battery (− to +)' },
-        { at: [220, 80], v: -v1, note: 'R₁ (with I₁)' },
-        { at: [500, 245], v: -va, note: 'R₃ (with I₃)' },
+        { at: [90, 245], v: s.V, note: tr('battery (− to +)', 'batería (− a +)') },
+        { at: [220, 80], v: -v1, note: tr('R₁ (with I₁)', 'R₁ (con I₁)') },
+        { at: [500, 245], v: -va, note: tr('R₃ (with I₃)', 'R₃ (con I₃)') },
       ],
     },
   }
@@ -175,13 +177,13 @@ const kclRows = computed(() => {
   const { i1, i2, i3 } = sim.value
   if (s.flipI3)
     return [
-      { t: 'guess: I₃ flows INTO A', c: 'muted' },
+      { t: tr('guess: I₃ flows INTO A', 'supón: I₃ ENTRA a A'), c: 'muted' },
       { t: 'I₁ + I₃ = I₂', c: '' },
       { t: `${amt(i1)} + I₃ = ${amt(i2)}`, c: '' },
       { t: `→ I₃ = −${amt(i3)}`, c: 'bad' },
     ]
   return [
-    { t: s.water ? 'flow in = flow out' : 'I₁ = I₂ + I₃', c: '' },
+    { t: s.water ? tr('flow in = flow out', 'entrada = salida') : 'I₁ = I₂ + I₃', c: '' },
     { t: `${amt(i1)} = ${amt(i2)} + ${amt(i3)}`, c: 'good' },
   ]
 })
@@ -195,11 +197,11 @@ const twoSig = (v: number) => {
 }
 
 const metrics = computed(() => [
-  { label: 'Battery', icon: '⚡', value: fmt(s.V, 'V', 3) },
+  { label: tr('Battery', 'Batería'), icon: '⚡', value: fmt(s.V, 'V', 3) },
   { label: 'I₁', icon: '→', value: fmt(sim.value.i1, 'A') },
   { label: 'I₂', icon: '↓', value: fmt(sim.value.i2, 'A') },
   { label: 'I₃', icon: '↓', value: fmt(sim.value.i3, 'A') },
-  { label: 'Node A', icon: 'A', value: fmt(sim.value.va, 'V') },
+  { label: tr('Node A', 'Nodo A'), icon: 'A', value: fmt(sim.value.va, 'V') },
 ])
 
 const legend = computed(() =>
@@ -213,7 +215,7 @@ const legend = computed(() =>
 </script>
 
 <template>
-  <SceneFrame :metrics="metrics" :legend="legend" :flow-legend="!s.water" aria-label="Kirchhoff's laws: a battery with R1 in series with R2 and R3 in parallel">
+  <SceneFrame :metrics="metrics" :legend="legend" :flow-legend="!s.water" :aria-label="tr(`Kirchhoff's laws: a battery with R1 in series with R2 and R3 in parallel`, 'Leyes de Kirchhoff: una batería con R1 en serie con R2 y R3 en paralelo')">
     <!-- loop highlight (behind everything) -->
     <Transition v-bind="fx">
       <g v-if="loop" :key="s.loop">
@@ -249,8 +251,8 @@ const legend = computed(() =>
       <g v-if="s.nodes">
         <CircuitPill :x="366" :y="104" text="A" tone="amber" :size="12" />
         <CircuitPill :x="366" :y="376" text="B" tone="amber" :size="12" />
-        <CircuitPill :x="215" :y="330" text="↻ loop 1" tone="sky" :size="11" />
-        <CircuitPill :x="420" :y="330" text="↻ loop 2" tone="sky" :size="11" />
+        <CircuitPill :x="215" :y="330" :text="tr('↻ loop 1', '↻ malla 1')" tone="sky" :size="11" />
+        <CircuitPill :x="420" :y="330" :text="tr('↻ loop 2', '↻ malla 2')" tone="sky" :size="11" />
       </g>
     </Transition>
 
@@ -279,7 +281,7 @@ const legend = computed(() =>
     <Transition v-bind="fx">
       <g v-if="s.kcl">
         <rect x="570" y="24" width="210" :height="kclH" rx="12" class="card" />
-        <text x="586" y="46" class="card-t">{{ s.water ? 'Pipe T-junction (A)' : 'KCL at node A' }}</text>
+        <text x="586" y="46" class="card-t">{{ s.water ? tr('Pipe T-junction (A)', 'Tubería en T (A)') : tr('KCL at node A', 'LCK en el nodo A') }}</text>
         <text v-for="(r, k) in kclRows" :key="k" x="586" :y="72 + k * 22" class="row" :class="r.c">{{ r.t }}</text>
       </g>
     </Transition>
@@ -288,14 +290,14 @@ const legend = computed(() =>
     <Transition v-bind="fx">
       <g v-if="loop">
         <rect x="570" :y="kvlY" width="210" :height="kvlH" rx="12" class="card" />
-        <text x="586" :y="kvlY + 22" class="card-t">KVL · {{ loop.name }}</text>
+        <text x="586" :y="kvlY + 22" class="card-t">{{ tr('KVL', 'LVK') }} · {{ loop.name }}</text>
         <text v-for="(t, k) in terms" :key="k" x="586" :y="kvlY + 48 + k * 22" class="row term" :class="{ passed: t.passed, rise: t.v > 0 }">
           {{ signed(t.v) }} · {{ t.note }}
         </text>
         <text x="586" :y="kvlY + 52 + terms.length * 22" class="row sum" :class="{ good: done }">
-          {{ done ? `Σ = ${signed(runSum)} ✓` : `Σ so far = ${signed(runSum)}` }}
+          {{ done ? `Σ = ${signed(runSum)} ✓` : `${tr('Σ so far', 'Σ hasta ahora')} = ${signed(runSum)}` }}
         </text>
-        <text x="586" :y="kvlY + 74 + terms.length * 22" class="row muted">altitude now: {{ fmt(altitude, 'V', 3) }}</text>
+        <text x="586" :y="kvlY + 74 + terms.length * 22" class="row muted">{{ tr('altitude now:', 'altura actual:') }} {{ fmt(altitude, 'V', 3) }}</text>
       </g>
     </Transition>
     <g v-if="loop" :transform="`translate(${walker[0]} ${walker[1]})`" class="walker">
@@ -305,7 +307,7 @@ const legend = computed(() =>
 
     <template v-if="s.controls.length" #controls>
       <template v-if="s.controls.includes('values')">
-        <UiSlider v-model="s.V" label="Battery" :min="1" :max="12" :step="0.5" :format="(v) => fmt(v, 'V', 3)" />
+        <UiSlider v-model="s.V" :label="tr('Battery', 'Batería')" :min="1" :max="12" :step="0.5" :format="(v) => fmt(v, 'V', 3)" />
         <UiSlider v-model="s.R1" label="R₁" :min="10" :max="10000" log :snap="twoSig" :format="(v) => fmt(v, 'Ω', 2)" />
         <UiSlider v-model="s.R2" label="R₂" :min="10" :max="10000" log :snap="twoSig" :format="(v) => fmt(v, 'Ω', 2)" />
         <UiSlider v-model="s.R3" label="R₃" :min="10" :max="10000" log :snap="twoSig" :format="(v) => fmt(v, 'Ω', 2)" />
@@ -313,11 +315,11 @@ const legend = computed(() =>
       <UiSegment
         v-if="s.controls.includes('loop')"
         v-model="s.loop"
-        label="Walk a loop"
+        :label="tr('Walk a loop', 'Recorrer malla')"
         :options="[
-          { value: 1, label: 'loop 1' },
-          { value: 2, label: 'loop 2' },
-          { value: 3, label: 'outer' },
+          { value: 1, label: tr('loop 1', 'malla 1') },
+          { value: 2, label: tr('loop 2', 'malla 2') },
+          { value: 3, label: tr('outer', 'externa') },
         ]"
       />
     </template>

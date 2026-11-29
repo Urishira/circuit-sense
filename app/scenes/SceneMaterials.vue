@@ -22,6 +22,7 @@ const props = defineProps<{ state?: Record<string, unknown>; step: number }>()
 const fx = useSvgTransition()
 const { paused } = useSim()
 const uid = useId()
+const { tr } = useLocale()
 
 const s = useStepState(props, { material: 'air', cable: false, picker: false })
 
@@ -38,7 +39,23 @@ const MATS: Mat[] = [
   { id: 'plastic', short: 'plastic', label: 'plastic', R: 1e14, cls: 'insulator', color: '#3f7bd6', look: 'bound' },
 ]
 const mat = computed(() => MATS.find((m) => m.id === s.material) ?? MATS[0]!)
-const matOpts = MATS.map((m) => ({ value: m.id, label: m.short }))
+/** Spanish [short, label] per material id */
+const ES_NAMES: Record<string, [string, string]> = {
+  air: ['aire', 'aire'],
+  copper: ['cobre', 'cobre'],
+  aluminium: ['aluminio', 'aluminio'],
+  graphite: ['grafito', 'grafito de lápiz'],
+  saltwater: ['agua salada', 'agua salada'],
+  body: ['cuerpo', 'cuerpo (manos secas)'],
+  wood: ['madera', 'madera seca'],
+  glass: ['vidrio', 'vidrio'],
+  rubber: ['caucho', 'caucho'],
+  plastic: ['plástico', 'plástico'],
+}
+const shortOf = (m: Mat) => tr(m.short, ES_NAMES[m.id]?.[0] ?? m.short)
+const labelOf = (m: Mat) => tr(m.label, ES_NAMES[m.id]?.[1] ?? m.label)
+const matLabel = computed(() => labelOf(mat.value))
+const matOpts = computed(() => MATS.map((m) => ({ value: m.id, label: shortOf(m) })))
 
 /* ───────────── circuit ───────────── */
 const V = 9
@@ -67,7 +84,14 @@ function fmtI(I: number) {
   if (I < 1e-9) return `${trimN(I / 1e-12)} pA`
   return fmt(I, 'A')
 }
-const verdict = computed(() => ({ conductor: 'conductor', poor: 'poor conductor', insulator: 'insulator' })[mat.value.cls])
+const verdict = computed(
+  () =>
+    ({
+      conductor: tr('conductor', 'conductor'),
+      poor: tr('poor conductor', 'mal conductor'),
+      insulator: tr('insulator', 'aislante'),
+    })[mat.value.cls],
+)
 const tone = computed(() => ({ conductor: 'green', poor: 'amber', insulator: 'rose' } as const)[mat.value.cls])
 
 /* ───────────── magnifier ───────────── */
@@ -229,13 +253,13 @@ const magBg = computed(() => {
 const caption = computed(
   () =>
     ({
-      free: 'free electrons drift →',
-      few: 'only a few free electrons',
-      bound: 'electrons stuck to atoms',
-      gas: 'air: electrons stay bound',
-      ions: '+ and − ions swim',
-      body: 'salty water, dry skin',
-      cable: 'cable cross-section',
+      free: tr('free electrons drift →', 'electrones libres derivan →'),
+      few: tr('only a few free electrons', 'pocos electrones libres'),
+      bound: tr('electrons stuck to atoms', 'electrones atados al átomo'),
+      gas: tr('air: electrons stay bound', 'aire: electrones ligados'),
+      ions: tr('+ and − ions swim', 'iones + y − nadan'),
+      body: tr('salty water, dry skin', 'agua salada, piel seca'),
+      cable: tr('cable cross-section', 'corte del cable'),
     })[mode.value],
 )
 
@@ -246,36 +270,40 @@ for (let i = 0; i < 12; i++) STRANDS.push({ x: 44 * Math.cos((i * Math.PI) / 6 +
 
 /* ───────────── frame ───────────── */
 const metrics = computed(() => [
-  { label: 'Material', icon: '▭', value: mat.value.label },
-  { label: 'Resistance', icon: 'Ω', value: fmtR(mat.value.R) },
-  { label: 'Current', icon: '↻', value: fmtI(current.value) },
-  { label: 'Verdict', icon: '✓', value: verdict.value },
+  { label: tr('Material', 'Material'), icon: '▭', value: matLabel.value },
+  { label: tr('Resistance', 'Resistencia'), icon: 'Ω', value: fmtR(mat.value.R) },
+  { label: tr('Current', 'Corriente'), icon: '↻', value: fmtI(current.value) },
+  { label: tr('Verdict', 'Veredicto'), icon: '✓', value: verdict.value },
 ])
 const legend = computed(() => {
   switch (mode.value) {
     case 'ions':
     case 'body':
       return [
-        { label: 'positive ion (+)', color: '#e5604f' },
-        { label: 'negative ion (−)', color: 'var(--sky)' },
+        { label: tr('positive ion (+)', 'ion positivo (+)'), color: '#e5604f' },
+        { label: tr('negative ion (−)', 'ion negativo (−)'), color: 'var(--sky)' },
       ]
     case 'free':
     case 'few':
-      return [{ label: 'metal atom (+)', color: mat.value.color }]
+      return [{ label: tr('metal atom (+)', 'átomo metálico (+)'), color: mat.value.color }]
     case 'bound':
     case 'gas':
-      return [{ label: 'atom', color: mode.value === 'gas' ? 'var(--lilac)' : mat.value.color }]
+      return [{ label: tr('atom', 'átomo'), color: mode.value === 'gas' ? 'var(--lilac)' : mat.value.color }]
     default:
       return [
-        { label: 'copper', color: '#c8743a' },
-        { label: 'plastic', color: '#3f7bd6' },
+        { label: tr('copper', 'cobre'), color: '#c8743a' },
+        { label: tr('plastic', 'plástico'), color: '#3f7bd6' },
       ]
   }
 })
 </script>
 
 <template>
-  <SceneFrame :metrics="metrics" :legend="legend" aria-label="Battery and bulb with a material test slot">
+  <SceneFrame
+    :metrics="metrics"
+    :legend="legend"
+    :aria-label="tr('Battery and bulb with a material test slot', 'Batería y foco con una ranura para probar materiales')"
+  >
     <defs>
       <clipPath :id="`mag${uid}`">
         <circle :cx="M.x" :cy="M.y" :r="M.r" />
@@ -321,7 +349,7 @@ const legend = computed(() => {
         <line v-if="mat.id !== 'rubber'" :x1="SLOT.x0 + 8" :y1="SLOT.y0 + 7" :x2="SLOT.x1 - 30" :y2="SLOT.y0 + 7" class="block-shine" />
       </g>
     </g>
-    <CircuitPill :x="400" :y="418" :text="mat.label" :tone="tone" :size="12" />
+    <CircuitPill :x="400" :y="418" :text="matLabel" :tone="tone" :size="12" />
 
     <!-- magnifier -->
     <line x1="326" y1="289" :x2="SLOT.x0" :y2="SLOT.y0" class="cone" />
@@ -392,15 +420,15 @@ const legend = computed(() => {
       <g v-if="mode === 'cable'">
         <line x1="275" y1="150" x2="368" y2="196" class="leader" />
         <line x1="514" y1="150" x2="452" y2="164" class="leader" />
-        <CircuitPill :x="225" :y="150" text="copper core" tone="amber" :size="12" />
-        <text x="225" y="182" text-anchor="middle" class="sub">conductor</text>
-        <CircuitPill :x="575" :y="150" text="plastic jacket" tone="sky" :size="12" />
-        <text x="575" y="182" text-anchor="middle" class="sub">insulator</text>
+        <CircuitPill :x="225" :y="150" :text="tr('copper core', 'núcleo de cobre')" tone="amber" :size="12" />
+        <text x="225" y="182" text-anchor="middle" class="sub">{{ tr('conductor', 'conductor') }}</text>
+        <CircuitPill :x="575" :y="150" :text="tr('plastic jacket', 'funda plástica')" tone="sky" :size="12" />
+        <text x="575" y="182" text-anchor="middle" class="sub">{{ tr('insulator', 'aislante') }}</text>
       </g>
     </Transition>
 
     <template v-if="s.picker" #controls>
-      <UiSegment v-model="s.material" label="Material in the slot" :options="matOpts" />
+      <UiSegment v-model="s.material" :label="tr('Material in the slot', 'Material en la ranura')" :options="matOpts" />
     </template>
   </SceneFrame>
 </template>

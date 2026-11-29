@@ -3,6 +3,7 @@ import gsap from 'gsap'
 import type { Quiz } from '~/data/lessons'
 
 const props = defineProps<{ quiz: Quiz }>()
+const { t } = useLocale()
 const picked = ref<number | null>(null)
 const optionEls = ref<HTMLElement[]>([])
 const correct = computed(() => picked.value === props.quiz.answer)
@@ -22,7 +23,7 @@ function pick(i: number) {
 
 <template>
   <section class="quiz">
-    <span class="eyebrow">Check yourself</span>
+    <span class="eyebrow">{{ t('quiz.title') }}</span>
     <p class="q">{{ quiz.q }}</p>
     <div class="options">
       <button
@@ -37,7 +38,7 @@ function pick(i: number) {
       </button>
     </div>
     <p v-if="picked !== null" class="why" :class="{ ok: correct }">
-      <b>{{ correct ? 'Correct!' : 'Not quite, try again.' }}</b>
+      <b>{{ correct ? t('quiz.right') : t('quiz.wrong') }}</b>
       <template v-if="correct"> {{ quiz.why }}</template>
     </p>
   </section>

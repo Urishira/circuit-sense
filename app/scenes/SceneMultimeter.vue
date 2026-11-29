@@ -158,7 +158,10 @@ const sim = computed(() => {
 const liveWarn = computed(
   () => (s.mode === 'ohm' || s.mode === 'beep') && contact.value && s.probes !== 'rest' && (s.powered || s.probes === 'acrossBatt'),
 )
-const liveText = computed(() => (s.probes === 'acrossBatt' ? '⚠ a battery is a live source' : '⚠ switch the power off first'))
+const { tr } = useLocale()
+const liveText = computed(() =>
+  s.probes === 'acrossBatt' ? tr('⚠ a battery is a live source', '⚠ la batería es una fuente activa') : tr('⚠ switch the power off first', '⚠ primero apaga el circuito'),
+)
 const beeping = computed(() => s.mode === 'beep' && typeof sim.value.reading === 'number' && sim.value.reading < BEEP_MAX)
 
 // ── display formatting ──
@@ -187,9 +190,9 @@ const display = computed(() => {
   const flags: { text: string; warn?: boolean }[] = []
   if (m === 'off' || r === null) return { value: '', unit: '', flags }
   if (m === 'V' || m === 'A') flags.push({ text: 'DC' })
-  flags.push({ text: m === 'V' && s.range !== 'auto' ? `RANGE ${s.range}V` : 'AUTO' })
-  if (m === 'A' && !fuseOK.value) flags.push({ text: 'FUSE', warn: true })
-  if (r === 'LIVE') return { value: '----', unit: 'Ω', flags: [...flags, { text: 'LIVE', warn: true }] }
+  flags.push({ text: m === 'V' && s.range !== 'auto' ? `${tr('RANGE', 'RANGO')} ${s.range}V` : 'AUTO' })
+  if (m === 'A' && !fuseOK.value) flags.push({ text: tr('FUSE', 'FUSIBLE'), warn: true })
+  if (r === 'LIVE') return { value: '----', unit: 'Ω', flags: [...flags, { text: tr('LIVE', 'TENSIÓN'), warn: true }] }
   if (r === 'OL') return { value: 'OL', unit: m === 'V' ? 'V' : 'Ω', flags }
   if (m === 'V') return { ...voltText(r), flags }
   if (m === 'A') return { ...ampText(r), flags }
@@ -245,17 +248,23 @@ function arc(r: number) {
   return `M${(c.x + r * Math.cos(a0)).toFixed(1)} ${(c.y + r * Math.sin(a0)).toFixed(1)} A${r} ${r} 0 0 1 ${(c.x + r * Math.cos(a1)).toFixed(1)} ${(c.y + r * Math.sin(a1)).toFixed(1)}`
 }
 
-const MODE_NAME: Record<Mode, string> = { off: 'off', V: 'DC volts', A: 'DC amps', ohm: 'resistance', beep: 'continuity' }
+const MODE_NAME = computed<Record<Mode, string>>(() => ({
+  off: tr('off', 'apagado'),
+  V: tr('DC volts', 'voltios DC'),
+  A: tr('DC amps', 'amperios DC'),
+  ohm: tr('resistance', 'resistencia'),
+  beep: tr('continuity', 'continuidad'),
+}))
 const metrics = computed(() => [
-  { label: 'Dial', icon: '◔', value: MODE_NAME[s.mode] },
-  { label: 'Red lead', icon: '●', value: `${redJackName.value} jack` },
+  { label: tr('Dial', 'Selector'), icon: '◔', value: MODE_NAME.value[s.mode] },
+  { label: tr('Red lead', 'Cable rojo'), icon: '●', value: tr(`${redJackName.value} jack`, `borne ${redJackName.value}`) },
   {
-    label: 'Display',
+    label: tr('Display', 'Pantalla'),
     icon: '▦',
-    value: s.mode === 'off' ? 'blank' : `${display.value.value} ${display.value.unit}`.trim(),
+    value: s.mode === 'off' ? tr('blank', 'en blanco') : `${display.value.value} ${display.value.unit}`.trim(),
     warn: !fuseOK.value || liveWarn.value,
   },
-  { label: 'LED current', icon: '↻', value: fmt(sim.value.ledI, 'A', 3) },
+  { label: tr('LED current', 'Corriente LED'), icon: '↻', value: fmt(sim.value.ledI, 'A', 3) },
 ])
 
 const MODE_OPTS: { value: Mode; label: string }[] = [
@@ -265,13 +274,13 @@ const MODE_OPTS: { value: Mode; label: string }[] = [
   { value: 'ohm', label: 'Ω' },
   { value: 'beep', label: '•)))' },
 ]
-const PLACE_OPTS: { value: Place; label: string }[] = [
-  { value: 'acrossR', label: 'across R' },
-  { value: 'acrossLed', label: 'across LED' },
-  { value: 'acrossBatt', label: 'across battery' },
-  { value: 'series', label: 'in series' },
-  { value: 'wire', label: 'on a wire' },
-]
+const PLACE_OPTS = computed<{ value: Place; label: string }[]>(() => [
+  { value: 'acrossR', label: tr('across R', 'sobre R') },
+  { value: 'acrossLed', label: tr('across LED', 'sobre el LED') },
+  { value: 'acrossBatt', label: tr('across battery', 'sobre la batería') },
+  { value: 'series', label: tr('in series', 'en serie') },
+  { value: 'wire', label: tr('on a wire', 'en un cable') },
+])
 const RANGE_OPTS: { value: Range; label: string }[] = [
   { value: 'auto', label: 'auto' },
   { value: '2', label: '2 V' },
@@ -287,10 +296,10 @@ function pickMode(m: string) {
   <SceneFrame
     :metrics="metrics"
     :legend="[
-      { label: 'red lead', color: '#d64535' },
-      { label: 'black lead (COM)', color: '#2a2622' },
+      { label: tr('red lead', 'cable rojo'), color: '#d64535' },
+      { label: tr('black lead (COM)', 'cable negro (COM)'), color: '#2a2622' },
     ]"
-    aria-label="Digital multimeter measuring a battery, resistor and LED circuit"
+    :aria-label="tr('Digital multimeter measuring a battery, resistor and LED circuit', 'Multímetro digital midiendo un circuito con batería, resistor y LED')"
   >
     <!-- circuit -->
     <g v-if="s.probes === 'series'">
@@ -307,16 +316,16 @@ function pickMode(m: string) {
     </g>
     <CircuitBattery :x="140" :y="205" :volts="VB" />
     <CircuitSwitch :x="230" :y="80" :closed="s.powered" :clickable="s.controls" @toggle="s.powered = !s.powered" />
-    <text x="230" y="118" text-anchor="middle" class="note-t">power switch</text>
+    <text x="230" y="118" text-anchor="middle" class="note-t">{{ tr('power switch', 'interruptor') }}</text>
     <CircuitResistor :x="370" :y="80" :ohms="R" />
     <CircuitPill :x="370" :y="44" text="470 Ω" :size="11" />
     <CircuitLed :x="500" :y="205" :rotate="90" color="#ec4a36" :brightness="ledGlow" />
 
     <Transition v-bind="fx">
-      <g v-if="s.probes === 'series'"><CircuitPill :x="330" :y="298" text="loop broken" tone="amber" :size="10" /></g>
+      <g v-if="s.probes === 'series'"><CircuitPill :x="330" :y="298" :text="tr('loop broken', 'lazo abierto')" tone="amber" :size="10" /></g>
     </Transition>
     <Transition v-bind="fx">
-      <g v-if="beeping"><CircuitPill :x="320" :y="292" text="beep!" tone="green" :size="12" /></g>
+      <g v-if="beeping"><CircuitPill :x="320" :y="292" :text="tr('beep!', '¡pip!')" tone="green" :size="12" /></g>
     </Transition>
 
     <!-- meter -->
@@ -362,18 +371,18 @@ function pickMode(m: string) {
     </g>
 
     <Transition v-bind="fx">
-      <g v-if="!fuseOK"><CircuitPill :x="METER.x" :y="52" text="✕ FUSE BLOWN" tone="rose" :size="12" /></g>
+      <g v-if="!fuseOK"><CircuitPill :x="METER.x" :y="52" :text="tr('✕ FUSE BLOWN', '✕ FUSIBLE QUEMADO')" tone="rose" :size="12" /></g>
     </Transition>
     <Transition v-bind="fx">
       <g v-if="liveWarn"><CircuitPill :x="METER.x - 4" :y="52" :text="liveText" tone="rose" :size="11" /></g>
     </Transition>
 
     <template v-if="s.controls" #controls>
-      <UiSegment v-model="s.mode" label="Dial" :options="MODE_OPTS" />
-      <UiSegment v-model="s.probes" label="Probes" :options="PLACE_OPTS" />
-      <UiSegment v-if="s.mode === 'V'" v-model="s.range" label="Range" :options="RANGE_OPTS" />
-      <button class="btn" @click="s.powered = !s.powered">{{ s.powered ? 'Power off' : 'Power on' }}</button>
-      <button v-if="!fuseOK" class="btn primary" @click="fuseOK = true">Replace fuse</button>
+      <UiSegment v-model="s.mode" :label="tr('Dial', 'Selector')" :options="MODE_OPTS" />
+      <UiSegment v-model="s.probes" :label="tr('Probes', 'Puntas')" :options="PLACE_OPTS" />
+      <UiSegment v-if="s.mode === 'V'" v-model="s.range" :label="tr('Range', 'Rango')" :options="RANGE_OPTS" />
+      <button class="btn" @click="s.powered = !s.powered">{{ s.powered ? tr('Power off', 'Apagar') : tr('Power on', 'Encender') }}</button>
+      <button v-if="!fuseOK" class="btn primary" @click="fuseOK = true">{{ tr('Replace fuse', 'Cambiar fusible') }}</button>
     </template>
   </SceneFrame>
 </template>

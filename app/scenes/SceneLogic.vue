@@ -8,6 +8,7 @@ import gsap from 'gsap'
 type Gate = 'BUF' | 'NOT' | 'AND' | 'OR' | 'NAND' | 'XOR'
 const props = defineProps<{ state?: Record<string, unknown>; step: number }>()
 const fx = useSvgTransition()
+const { tr } = useLocale()
 
 const s = useStepState(props, {
   gate: 'AND' as Gate,
@@ -129,15 +130,19 @@ watch(activeRow, (r) => {
 
 const gates: Gate[] = ['NOT', 'AND', 'OR', 'NAND', 'XOR']
 const metrics = computed(() => [
-  { label: 'Gate', icon: '⊐', value: s.gate === 'BUF' ? 'wire' : s.gate },
-  { label: 'Input A', icon: 'A', value: `${s.a} (${s.a ? 5 : 0} V)` },
-  ...(single.value ? [] : [{ label: 'Input B', icon: 'B', value: `${s.b} (${s.b ? 5 : 0} V)` }]),
-  { label: 'Output', icon: 'Q', value: `${out.value} (${out.value ? 5 : 0} V)` },
+  { label: tr('Gate', 'Compuerta'), icon: '⊐', value: s.gate === 'BUF' ? tr('wire', 'cable') : s.gate },
+  { label: tr('Input A', 'Entrada A'), icon: 'A', value: `${s.a} (${s.a ? 5 : 0} V)` },
+  ...(single.value ? [] : [{ label: tr('Input B', 'Entrada B'), icon: 'B', value: `${s.b} (${s.b ? 5 : 0} V)` }]),
+  { label: tr('Output', 'Salida'), icon: 'Q', value: `${out.value} (${out.value ? 5 : 0} V)` },
+])
+const legend = computed(() => [
+  { label: tr('1 · high (5 V)', '1 · alto (5 V)'), color: 'var(--v-high)' },
+  { label: tr('0 · low (0 V)', '0 · bajo (0 V)'), color: 'var(--v-zero)' },
 ])
 </script>
 
 <template>
-  <SceneFrame :metrics="metrics" :flow-legend="false" aria-label="Logic gate simulator" :legend="[{ label: '1 · high (5 V)', color: 'var(--v-high)' }, { label: '0 · low (0 V)', color: 'var(--v-zero)' }]">
+  <SceneFrame :metrics="metrics" :flow-legend="false" :aria-label="tr('Logic gate simulator', 'Simulador de compuertas lógicas')" :legend="legend">
     <path ref="measure" d="M0 0" fill="none" stroke="none" />
 
     <CircuitWire :d="wireA" :color="col(s.a)" />
@@ -155,7 +160,7 @@ const metrics = computed(() => [
       class="toggle clickable"
       role="switch"
       :aria-checked="!!s[k]"
-      :aria-label="`Input ${k.toUpperCase()}`"
+      :aria-label="`${tr('Input', 'Entrada')} ${k.toUpperCase()}`"
       tabindex="0"
       :transform="`translate(130 ${k === 'a' ? 160 : 300})`"
       @click="toggle(k)"
@@ -208,8 +213,8 @@ const metrics = computed(() => [
     </Transition>
 
     <template v-if="s.picker" #controls>
-      <UiSegment v-model="s.gate" label="Gate" :options="gates.map((g) => ({ value: g, label: g }))" />
-      <span class="hint">Click A and B in the scene to toggle the inputs.</span>
+      <UiSegment v-model="s.gate" :label="tr('Gate', 'Compuerta')" :options="gates.map((g) => ({ value: g, label: g }))" />
+      <span class="hint">{{ tr('Click A and B in the scene to toggle the inputs.', 'Haz clic en A y B en la escena para cambiar las entradas.') }}</span>
     </template>
   </SceneFrame>
 </template>

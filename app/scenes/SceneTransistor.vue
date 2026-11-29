@@ -41,17 +41,21 @@ const gx = (i: number) => G.x + (i / 0.005) * G.w
 const gy = (i: number) => G.y + G.h - (i / 0.4) * G.h
 const satIb = IC_MAX / BETA
 
+const { tr } = useLocale()
+const statusLabel = computed(() =>
+  status.value === 'off' ? tr('off', 'apagado') : status.value === 'saturated' ? tr('saturated', 'saturado') : tr('active', 'activo'),
+)
 const metrics = computed(() => [
-  { label: 'Base current', icon: 'B', value: fmt(ib.value, 'A', 2) },
-  { label: 'Collector current', icon: 'C', value: fmt(ic.value, 'A', 2) },
-  { label: 'Gain Ic/Ib', icon: 'β', value: ib.value ? `×${Math.round(ic.value / ib.value)}` : '—' },
+  { label: tr('Base current', 'Corriente de base'), icon: 'B', value: fmt(ib.value, 'A', 2) },
+  { label: tr('Collector current', 'Corriente de colector'), icon: 'C', value: fmt(ic.value, 'A', 2) },
+  { label: tr('Gain Ic/Ib', 'Ganancia Ic/Ib'), icon: 'β', value: ib.value ? `×${Math.round(ic.value / ib.value)}` : '—' },
   { label: 'V(C–E)', icon: '⚡', value: fmt(vce.value, 'V', 2) },
-  { label: 'State', icon: '◉', value: status.value },
+  { label: tr('State', 'Estado'), icon: '◉', value: statusLabel.value },
 ])
 </script>
 
 <template>
-  <SceneFrame :metrics="metrics" aria-label="Transistor switching a motor">
+  <SceneFrame :metrics="metrics" :aria-label="tr('Transistor switching a motor', 'Transistor que controla un motor')">
     <!-- control circuit -->
     <CircuitWire d="M90 198 V140 H350 V260 H400" />
     <CircuitWire d="M440 400 H90 V322" />
@@ -64,7 +68,7 @@ const metrics = computed(() => [
 
     <CircuitBattery :x="90" :y="260" :volts="5" />
     <CircuitBattery :x="720" :y="250" :volts="9" />
-    <CircuitSwitch :x="180" :y="140" :closed="s.pressed" clickable label="button" @toggle="s.pressed = !s.pressed" />
+    <CircuitSwitch :x="180" :y="140" :closed="s.pressed" clickable :label="tr('button', 'botón')" @toggle="s.pressed = !s.pressed" />
     <CircuitResistor :x="290" :y="140" :ohms="1000" />
     <CircuitPill :x="290" :y="100" text="1 kΩ" :size="10" />
 
@@ -101,14 +105,14 @@ const metrics = computed(() => [
 
     <Transition v-bind="fx">
       <g v-if="s.mcu">
-        <CircuitPill :x="190" :y="60" text="logic pin: ~20 mA max" tone="sky" :size="11" />
+        <CircuitPill :x="190" :y="60" :text="tr('logic pin: ~20 mA max', 'pin lógico: ~20 mA máx')" tone="sky" :size="11" />
         <CircuitPill :x="580" :y="170" :text="`motor: ${fmt(ic, 'A')}`" tone="amber" :size="11" />
-        <CircuitPill :x="580" :y="210" text="+ flyback diode!" tone="rose" :size="11" />
+        <CircuitPill :x="580" :y="210" :text="tr('+ flyback diode!', '¡+ diodo flyback!')" tone="rose" :size="11" />
       </g>
     </Transition>
 
     <Transition v-bind="fx">
-      <g v-if="!s.pressed"><CircuitPill :x="180" :y="196" text="click to press" tone="green" :size="11" /></g>
+      <g v-if="!s.pressed"><CircuitPill :x="180" :y="196" :text="tr('click to press', 'clic para presionar')" tone="green" :size="11" /></g>
     </Transition>
 
     <!-- gain graph -->
@@ -118,7 +122,7 @@ const metrics = computed(() => [
         <path :d="`M${G.x} ${G.y} V${G.y + G.h} H${G.x + G.w}`" class="axis" />
         <line :x1="G.x" :y1="gy(0)" :x2="gx(satIb)" :y2="gy(IC_MAX)" class="line" />
         <line :x1="gx(satIb)" :y1="gy(IC_MAX)" :x2="gx(0.005)" :y2="gy(IC_MAX)" class="line sat" />
-        <text :x="gx(0.005)" :y="gy(IC_MAX) - 6" text-anchor="end" class="tick">saturated</text>
+        <text :x="gx(0.005)" :y="gy(IC_MAX) - 6" text-anchor="end" class="tick">{{ tr('saturated', 'saturado') }}</text>
         <circle :cx="gx(ib)" :cy="gy(ic)" r="6" class="pt" />
         <text :x="G.x - 6" :y="G.y - 8" class="tick">Ic</text>
         <text :x="G.x + G.w" :y="G.y + G.h + 16" text-anchor="end" class="tick">Ib →</text>
@@ -126,8 +130,8 @@ const metrics = computed(() => [
     </Transition>
 
     <template v-if="s.controls" #controls>
-      <button class="btn" :class="{ primary: s.pressed }" @click="s.pressed = !s.pressed">{{ s.pressed ? 'Release button' : 'Press button' }}</button>
-      <UiSlider v-model="s.baseLevel" label="Base current" :min="0" :max="1" :step="0.01" :format="(v) => fmt(v * IB_MAX, 'A', 2)" />
+      <button class="btn" :class="{ primary: s.pressed }" @click="s.pressed = !s.pressed">{{ s.pressed ? tr('Release button', 'Soltar botón') : tr('Press button', 'Presionar botón') }}</button>
+      <UiSlider v-model="s.baseLevel" :label="tr('Base current', 'Corriente de base')" :min="0" :max="1" :step="0.01" :format="(v) => fmt(v * IB_MAX, 'A', 2)" />
     </template>
   </SceneFrame>
 </template>

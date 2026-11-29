@@ -12,6 +12,7 @@ import gsap from 'gsap'
 const props = defineProps<{ state?: Record<string, unknown>; step: number }>()
 const { paused } = useSim()
 const fx = useSvgTransition()
+const { tr } = useLocale()
 
 const s = useStepState(props, {
   roles: false,
@@ -165,17 +166,30 @@ function replaceFuse() {
   if (blown.value) blown.value = false
 }
 
-const fuseText = computed(() => (!s.fuse ? 'none' : blown.value ? 'blown' : 'ok · 1 A'))
+const fuseText = computed(() => (!s.fuse ? tr('none', 'ninguno') : blown.value ? tr('blown', 'fundido') : 'ok · 1 A'))
 const metrics = computed(() => [
-  { label: 'Current', icon: '↻', value: fmt(current.value, 'A', 2), warn: current.value > FUSE_A },
-  { label: 'Bulb', icon: '☀', value: lit.value ? 'on' : 'off' },
-  { label: 'Circuit', icon: '⎔', value: shorted.value ? 'short!' : complete.value ? 'closed' : 'open', warn: shorted.value },
-  { label: 'Fuse', icon: '⊟', value: fuseText.value, warn: s.fuse && shorted.value },
+  { label: tr('Current', 'Corriente'), icon: '↻', value: fmt(current.value, 'A', 2), warn: current.value > FUSE_A },
+  { label: tr('Bulb', 'Foco'), icon: '☀', value: lit.value ? tr('on', 'encendido') : tr('off', 'apagado') },
+  {
+    label: tr('Circuit', 'Circuito'),
+    icon: '⎔',
+    value: shorted.value ? tr('short!', '¡corto!') : complete.value ? tr('closed', 'cerrado') : tr('open', 'abierto'),
+    warn: shorted.value,
+  },
+  { label: tr('Fuse', 'Fusible'), icon: '⊟', value: fuseText.value, warn: s.fuse && shorted.value },
 ])
 </script>
 
 <template>
-  <SceneFrame :metrics="metrics" aria-label="Battery, fuse, switch and bulb circuit with an optional short circuit">
+  <SceneFrame
+    :metrics="metrics"
+    :aria-label="
+      tr(
+        'Battery, fuse, switch and bulb circuit with an optional short circuit',
+        'Circuito con batería, fusible, interruptor y foco, con un cortocircuito opcional',
+      )
+    "
+  >
     <!-- battery glows when it is being shorted -->
     <ellipse cx="130" cy="250" rx="58" ry="88" class="bat-glow" :opacity="heat.h * 0.4" />
 
@@ -190,7 +204,7 @@ const metrics = computed(() => [
       class="clickable ghost"
       role="button"
       tabindex="0"
-      aria-label="Add a short circuit across the bulb"
+      :aria-label="tr('Add a short circuit across the bulb', 'Agregar un cortocircuito entre los extremos del foco')"
       @click="toggleShort"
       @keydown.enter.space.prevent="toggleShort"
     >
@@ -237,7 +251,7 @@ const metrics = computed(() => [
           :class="{ clickable: blown, blown }"
           :role="blown ? 'button' : 'img'"
           :tabindex="blown ? 0 : undefined"
-          :aria-label="blown ? 'Blown fuse: click to replace it' : '1 A fuse'"
+          :aria-label="blown ? tr('Blown fuse: click to replace it', 'Fusible fundido: haz clic para cambiarlo') : tr('1 A fuse', 'Fusible de 1 A')"
           @click="replaceFuse"
           @keydown.enter.space.prevent="replaceFuse"
         >
@@ -261,7 +275,7 @@ const metrics = computed(() => [
             <line v-for="(l, i) in SPARKS" :key="i" :x1="l.x1" :y1="l.y1" :x2="l.x2" :y2="l.y2" />
           </g>
           <text y="36" text-anchor="middle" font-size="12" font-weight="700" :class="blown ? 'fuse-label bad' : 'fuse-label'">
-            {{ blown ? 'fuse blown' : '1 A fuse' }}
+            {{ blown ? tr('fuse blown', 'fusible fundido') : tr('1 A fuse', 'fusible 1 A') }}
           </text>
         </g>
       </g>
@@ -273,7 +287,7 @@ const metrics = computed(() => [
       class="clickable"
       role="button"
       tabindex="0"
-      :aria-label="s.cut ? 'Repair the bottom wire' : 'Cut the bottom wire'"
+      :aria-label="s.cut ? tr('Repair the bottom wire', 'Reparar el cable de abajo') : tr('Cut the bottom wire', 'Cortar el cable de abajo')"
       @click="toggleCut"
       @keydown.enter.space.prevent="toggleCut"
     >
@@ -287,7 +301,7 @@ const metrics = computed(() => [
       class="clickable"
       role="button"
       tabindex="0"
-      aria-label="Remove the short circuit"
+      :aria-label="tr('Remove the short circuit', 'Quitar el cortocircuito')"
       @click="toggleShort"
       @keydown.enter.space.prevent="toggleShort"
     >
@@ -309,7 +323,9 @@ const metrics = computed(() => [
       <g v-if="heat.h > 0.35">
         <g class="anim" :class="{ paused }">
           <path v-for="(x, i) in [58, 72, 86]" :key="'b' + i" :d="squiggle(x, i === 1 ? 276 : 272)" class="squiggle" :style="{ animationDelay: `${i * 0.3}s` }" />
-          <g class="pulse"><CircuitPill :x="258" :y="215" text="battery heating!" tone="rose" :size="11" icon="⚠" /></g>
+          <g class="pulse">
+            <CircuitPill :x="272" :y="215" :text="tr('battery heating!', '¡batería caliente!')" tone="rose" :size="11" icon="⚠" />
+          </g>
         </g>
       </g>
     </Transition>
@@ -317,51 +333,63 @@ const metrics = computed(() => [
     <!-- role labels -->
     <Transition v-bind="fx">
       <g v-if="s.roles">
-        <CircuitPill :x="252" :y="250" text="source: battery" tone="amber" :size="12" />
-        <CircuitPill :x="375" :y="338" text="path: wires" :size="12" />
-        <CircuitPill :x="530" :y="230" text="load: bulb" tone="sky" :size="12" />
-        <CircuitPill :x="400" :y="140" text="control: switch" tone="green" :size="12" />
+        <CircuitPill :x="252" :y="250" :text="tr('source: battery', 'fuente: batería')" tone="amber" :size="12" />
+        <CircuitPill :x="375" :y="338" :text="tr('path: wires', 'camino: cables')" :size="12" />
+        <CircuitPill :x="530" :y="230" :text="tr('load: bulb', 'carga: foco')" tone="sky" :size="12" />
+        <CircuitPill :x="400" :y="140" :text="tr('control: switch', 'control: interruptor')" tone="green" :size="12" />
       </g>
     </Transition>
 
     <!-- energy labels -->
     <Transition v-bind="fx">
       <g v-if="s.energy">
-        <CircuitPill :x="252" :y="250" text="chemical energy" tone="amber" :size="11" />
-        <CircuitPill :x="520" :y="62" text="electrical energy →" :size="11" />
-        <CircuitPill :x="560" :y="300" text="light + heat" tone="rose" :size="11" />
+        <CircuitPill :x="252" :y="250" :text="tr('chemical energy', 'energía química')" tone="amber" :size="11" />
+        <CircuitPill :x="520" :y="62" :text="tr('electrical energy →', 'energía eléctrica →')" :size="11" />
+        <CircuitPill :x="560" :y="300" :text="tr('light + heat', 'luz + calor')" tone="rose" :size="11" />
       </g>
     </Transition>
 
     <!-- shortcut label -->
     <Transition v-bind="fx">
-      <g v-if="s.short"><CircuitPill :x="702" :y="115" text="bare wire ≈ 0 Ω" :size="11" /></g>
+      <g v-if="s.short"><CircuitPill :x="702" :y="115" :text="tr('bare wire ≈ 0 Ω', 'cable desnudo ≈ 0 Ω')" :size="11" /></g>
     </Transition>
 
     <!-- hints -->
     <Transition v-bind="fx">
-      <g v-if="!s.closed"><CircuitPill :x="400" :y="26" text="click to close" tone="green" :size="11" /></g>
+      <g v-if="!s.closed"><CircuitPill :x="400" :y="26" :text="tr('click to close', 'clic para cerrar')" tone="green" :size="11" /></g>
     </Transition>
     <Transition v-bind="fx">
       <g v-if="editCut && !s.controls">
-        <CircuitPill :x="375" :y="408" :text="s.cut ? 'click to repair' : 'click to cut'" tone="green" :size="11" />
+        <CircuitPill
+          :x="375"
+          :y="408"
+          :text="s.cut ? tr('click to repair', 'clic para reparar') : tr('click to cut', 'clic para cortar')"
+          tone="green"
+          :size="11"
+        />
       </g>
     </Transition>
     <Transition v-bind="fx">
       <g v-if="editShort && !s.controls">
-        <CircuitPill :x="702" :y="345" :text="s.short ? 'click to remove' : 'click to add short'" tone="green" :size="11" />
+        <CircuitPill
+          :x="702"
+          :y="345"
+          :text="s.short ? tr('click to remove', 'clic para quitar') : tr('click to add short', 'clic: crear corto')"
+          tone="green"
+          :size="11"
+        />
       </g>
     </Transition>
     <Transition v-bind="fx">
-      <g v-if="s.fuse && blown"><CircuitPill :x="230" :y="158" text="click to replace" tone="green" :size="11" /></g>
+      <g v-if="s.fuse && blown"><CircuitPill :x="230" :y="158" :text="tr('click to replace', 'clic para cambiar')" tone="green" :size="11" /></g>
     </Transition>
 
     <template v-if="s.controls" #controls>
-      <button class="btn" @click="toggleSwitch">{{ s.closed ? 'Open switch' : 'Close switch' }}</button>
-      <button class="btn" @click="s.cut = !s.cut">{{ s.cut ? 'Repair wire' : 'Cut wire' }}</button>
-      <button class="btn" @click="s.short = !s.short">{{ s.short ? 'Remove short' : 'Add short' }}</button>
-      <button class="btn" @click="s.fuse = !s.fuse">{{ s.fuse ? 'Remove fuse' : 'Fit fuse' }}</button>
-      <button v-if="s.fuse && blown" class="btn primary" @click="replaceFuse">Replace fuse</button>
+      <button class="btn" @click="toggleSwitch">{{ s.closed ? tr('Open switch', 'Abrir interruptor') : tr('Close switch', 'Cerrar interruptor') }}</button>
+      <button class="btn" @click="s.cut = !s.cut">{{ s.cut ? tr('Repair wire', 'Reparar cable') : tr('Cut wire', 'Cortar cable') }}</button>
+      <button class="btn" @click="s.short = !s.short">{{ s.short ? tr('Remove short', 'Quitar corto') : tr('Add short', 'Agregar corto') }}</button>
+      <button class="btn" @click="s.fuse = !s.fuse">{{ s.fuse ? tr('Remove fuse', 'Quitar fusible') : tr('Fit fuse', 'Poner fusible') }}</button>
+      <button v-if="s.fuse && blown" class="btn primary" @click="replaceFuse">{{ tr('Replace fuse', 'Cambiar fusible') }}</button>
     </template>
   </SceneFrame>
 </template>

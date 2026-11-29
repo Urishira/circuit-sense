@@ -67,10 +67,11 @@ const JACKS = [
   { key: 'COM', label: 'COM', x: 0, red: false },
   { key: 'VΩ', label: 'VΩ', x: 55, red: true },
 ]
+const { tr } = useLocale()
 </script>
 
 <template>
-  <g class="multimeter" :transform="`translate(${x} ${y})`" role="img" :aria-label="`multimeter reading ${value} ${unit}`">
+  <g class="multimeter" :transform="`translate(${x} ${y})`" role="img" :aria-label="tr(`multimeter reading ${value} ${unit}`, `multímetro marca ${value} ${unit}`)">
     <!-- holster + face -->
     <rect x="-86" y="-146" width="180" height="300" rx="24" class="shadow" />
     <rect x="-90" y="-150" width="180" height="300" rx="24" class="holster" />
@@ -104,7 +105,7 @@ const JACKS = [
         :class="{ clickable: interactive }"
         :role="interactive ? 'button' : undefined"
         :tabindex="interactive ? 0 : undefined"
-        :aria-label="interactive ? `Turn dial to ${p.label}` : undefined"
+        :aria-label="interactive ? tr(`Turn dial to ${p.label}`, `Girar el selector a ${p.label}`) : undefined"
         @click="interactive && emit('select', p.key)"
         @keydown.enter.space.prevent="interactive && emit('select', p.key)"
       >

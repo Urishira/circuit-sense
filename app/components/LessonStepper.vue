@@ -5,6 +5,7 @@ const props = defineProps<{ labels: string[]; current: number; slug: string }>()
 const bar = ref<HTMLElement | null>(null)
 const track = ref<HTMLElement | null>(null)
 const dots = ref<HTMLElement[]>([])
+const { t, locale } = useLocale()
 
 function moveBar(animate = true) {
   if (!bar.value || !track.value) return
@@ -33,13 +34,15 @@ watch(
     if (el) gsap.fromTo(el, { scale: 0.6 }, { scale: 1, duration: 0.5, ease: 'elastic.out(1, 0.45)' })
   },
 )
+// step labels change width with the language, so re-measure the progress bar
+watch(locale, () => nextTick(() => moveBar(false)))
 </script>
 
 <template>
-  <nav class="stepper panel" aria-label="Lesson steps">
+  <nav class="stepper panel" :aria-label="t('stepper.aria')">
     <div class="head">
-      <span class="eyebrow">In this lesson</span>
-      <span class="count">Step {{ current + 1 }} of {{ labels.length }}</span>
+      <span class="eyebrow">{{ t('stepper.title') }}</span>
+      <span class="count">{{ t('stepper.count', { n: current + 1, total: labels.length }) }}</span>
     </div>
     <div ref="track" class="track">
       <div class="rail" />
