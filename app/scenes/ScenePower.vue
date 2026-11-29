@@ -242,7 +242,6 @@ const voltsSnap = (v: number) => (v < 10 ? Math.round(v * 2) / 2 : twoSig(v))
 
       <!-- ═════════════ BATTERY ═════════════ -->
       <g v-else-if="s.view === 'battery'" key="battery">
-        <rect x="74" y="94" width="380" height="140" rx="22" class="shadow" />
         <rect x="450" y="132" width="24" height="56" rx="6" class="nub" />
         <rect x="70" y="90" width="380" height="140" rx="22" class="cell" />
         <rect :x="GAUGE.x" :y="GAUGE.y" :width="GAUGE.w" :height="GAUGE.h" rx="12" class="well" />
@@ -292,7 +291,6 @@ const voltsSnap = (v: number) => (v < 10 ? Math.round(v * 2) / 2 : twoSig(v))
       <!-- ═════════════ BODY ═════════════ -->
       <g v-else key="body">
         <!-- source -->
-        <rect x="203" y="28" width="200" height="56" rx="10" class="shadow" />
         <rect x="200" y="24" width="200" height="56" rx="10" class="source" :class="{ hot: s.volts >= 50 }" />
         <text x="300" y="54" text-anchor="middle" class="src-t">{{ fmt(s.volts, 'V', 3) }}</text>
         <text x="300" y="72" text-anchor="middle" class="tiny-t">{{ sourceName }}</text>
@@ -427,10 +425,7 @@ const voltsSnap = (v: number) => (v < 10 ? Math.round(v * 2) / 2 : twoSig(v))
 .card {
   fill: var(--paper-3);
   stroke: var(--line);
-  stroke-width: 1.5;
-}
-.shadow {
-  fill: var(--ink);
+  stroke-width: 1;
 }
 .eyebrow-t {
   font-size: 11px;
@@ -487,7 +482,7 @@ const voltsSnap = (v: number) => (v < 10 ? Math.round(v * 2) / 2 : twoSig(v))
   stroke-width: 1.8;
 }
 .disc {
-  fill: #b9b1a5;
+  fill: url(#cs-metal);
   stroke: var(--ink);
   stroke-width: 1.8;
 }
@@ -513,9 +508,10 @@ const voltsSnap = (v: number) => (v < 10 ? Math.round(v * 2) / 2 : twoSig(v))
   fill: var(--paper-3);
   stroke: var(--ink);
   stroke-width: 2.5;
+  filter: url(#cs-lift);
 }
 .nub {
-  fill: #b9b1a5;
+  fill: url(#cs-metal);
   stroke: var(--ink);
   stroke-width: 2;
 }
@@ -558,6 +554,7 @@ const voltsSnap = (v: number) => (v < 10 ? Math.round(v * 2) / 2 : twoSig(v))
   stroke: var(--ink);
   stroke-width: 2.2;
   transition: fill 0.3s;
+  filter: url(#cs-lift);
 }
 .source.hot {
   fill: var(--rose);
@@ -573,7 +570,7 @@ const voltsSnap = (v: number) => (v < 10 ? Math.round(v * 2) / 2 : twoSig(v))
   fill: var(--ink);
 }
 .post {
-  fill: #b9b1a5;
+  fill: url(#cs-metal);
   stroke: var(--ink);
   stroke-width: 2;
 }
@@ -634,6 +631,7 @@ const voltsSnap = (v: number) => (v < 10 ? Math.round(v * 2) / 2 : twoSig(v))
 }
 .sparks path {
   fill: none;
+  filter: url(#cs-glow);
   stroke: var(--amber);
   stroke-width: 2.4;
   stroke-linecap: round;

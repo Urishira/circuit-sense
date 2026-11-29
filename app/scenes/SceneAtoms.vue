@@ -29,8 +29,8 @@ const s = useStepState(
   ['push'],
 )
 
-const PROTON = '#e5604f'
-const NEUTRON = '#b9b1a5'
+const PROTON = 'var(--sky-ink)'
+const NEUTRON = 'var(--faint)'
 const sgn = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0')
 
 /* ───────────────────────── atom ───────────────────────── */
@@ -419,7 +419,7 @@ const legend = computed(() => {
     case 'metal':
       return [
         { label: tr('free electron (−)', 'electrón libre (−)'), color: 'var(--amber)' },
-        { label: tr('copper ion (+)', 'ion de cobre (+)'), color: 'var(--copper)' },
+        { label: tr('copper ion (+)', 'ion de cobre (+)'), color: 'var(--sky-ink)' },
       ]
     case 'static':
       return [electron, { label: tr('positive charge (+)', 'carga positiva (+)'), color: PROTON }]
@@ -496,7 +496,7 @@ const hasControls = computed(
         </Transition>
         <Transition v-bind="fx">
           <g v-if="s.labels">
-            <CircuitPill :x="105" :y="135" :text="tr('proton (+)', 'protón (+)')" tone="rose" :size="12" />
+            <CircuitPill :x="105" :y="135" :text="tr('proton (+)', 'protón (+)')" tone="sky" :size="12" />
             <CircuitPill :x="105" :y="335" :text="tr('neutron (0)', 'neutrón (0)')" :size="12" />
           </g>
         </Transition>
@@ -504,7 +504,6 @@ const hasControls = computed(
         <!-- counts card -->
         <Transition v-bind="fx">
           <g v-if="s.labels" class="card-g">
-            <rect x="548" y="118" width="220" height="240" rx="12" class="card-shadow" />
             <rect x="545" y="115" width="220" height="240" rx="12" class="card" />
             <text x="565" y="144" class="card-title">{{ tr('THIS ATOM', 'ESTE ÁTOMO') }}</text>
             <circle cx="571" cy="174" r="7" class="nucleon" :style="{ fill: PROTON }" />
@@ -521,14 +520,13 @@ const hasControls = computed(
             <line x1="563" y1="262" x2="747" y2="262" class="card-rule" />
             <text x="565" y="292" class="card-row strong">{{ tr('total charge', 'carga total') }}</text>
             <text x="745" y="293" text-anchor="end" class="card-total">{{ sgn(charge) }}</text>
-            <CircuitPill :x="655" :y="328" :text="ionWord" :tone="charge === 0 ? 'green' : charge > 0 ? 'rose' : 'amber'" :size="12" />
+            <CircuitPill :x="655" :y="328" :text="ionWord" :tone="charge === 0 ? 'green' : charge > 0 ? 'sky' : 'amber'" :size="12" />
           </g>
         </Transition>
       </g>
 
       <!-- ───────────── forces between charges ───────────── -->
       <g v-else-if="s.view === 'forces'" key="forces">
-        <rect x="202" y="43" width="400" height="15" rx="5" class="beam-shadow" />
         <rect x="200" y="40" width="400" height="15" rx="5" class="beam" />
         <line :x1="PIV_A" :y1="PIV_Y" :x2="ballA.x" :y2="ballA.y - 40" class="thread" />
         <line :x1="PIV_B" :y1="PIV_Y" :x2="ballB.x" :y2="ballB.y - 40" class="thread" />
@@ -536,7 +534,6 @@ const hasControls = computed(
         <circle :cx="PIV_B" :cy="PIV_Y" r="4" class="pin" />
 
         <g v-for="(ball, bi) in [{ p: ballA, q: s.a, name: 'A', dir: prod < 0 ? 1 : -1 }, { p: ballB, q: s.b, name: 'B', dir: prod < 0 ? -1 : 1 }]" :key="ball.name">
-          <circle :cx="ball.p.x + 3" :cy="ball.p.y + 4" r="40" class="ball-shadow" />
           <circle :cx="ball.p.x" :cy="ball.p.y" r="40" class="ball" :style="{ fill: ballFill(ball.q) }" />
           <ellipse :cx="ball.p.x - 15" :cy="ball.p.y - 18" rx="9" ry="5" class="ball-shine" />
           <text
@@ -583,11 +580,10 @@ const hasControls = computed(
             <rect x="732" y="140" width="24" height="180" rx="6" class="term pos" />
             <text x="744" y="238" text-anchor="middle" class="term-t">+</text>
             <CircuitPill :x="90" :y="100" :text="tr('battery −', 'batería −')" tone="sky" :size="12" />
-            <CircuitPill :x="710" :y="100" :text="tr('battery +', 'batería +')" tone="rose" :size="12" />
+            <CircuitPill :x="710" :y="100" :text="tr('battery +', 'batería +')" tone="sky" :size="12" />
           </g>
         </Transition>
 
-        <rect :x="SL.x0 + 3" :y="SL.y0 + 4" :width="SL.x1 - SL.x0" :height="SL.y1 - SL.y0" rx="22" class="slab-shadow" />
         <rect :x="SL.x0" :y="SL.y0" :width="SL.x1 - SL.x0" :height="SL.y1 - SL.y0" rx="22" class="slab" />
         <g :clip-path="`url(#slab${uid})`">
           <g v-for="(ion, i) in IONS" :key="i" :transform="`translate(${ion.x} ${ion.y})`">
@@ -631,7 +627,6 @@ const hasControls = computed(
       <!-- ───────────── static electricity ───────────── -->
       <g v-else key="static">
         <g ref="woolEl">
-          <circle v-for="(c, i) in WOOL" :key="'o' + i" :cx="c.x + 3" :cy="c.y + 4" :r="c.r" class="wool-shadow" />
           <circle v-for="(c, i) in WOOL" :key="'s' + i" :cx="c.x" :cy="c.y" :r="c.r" class="wool-outline" />
           <circle v-for="(c, i) in WOOL" :key="'f' + i" :cx="c.x" :cy="c.y" :r="c.r" class="wool" />
           <text v-for="(p, i) in woolGrid.plus" :key="'p' + i" :x="p.x" :y="p.y + 6" text-anchor="middle" class="plus-sign">+</text>
@@ -650,7 +645,6 @@ const hasControls = computed(
         <path :d="`M580 300 C 566 340, 612 372, ${PIVOT.x} ${PIVOT.y}`" class="string" :transform="`rotate(${tiltDeg} ${PIVOT.x} ${PIVOT.y})`" />
         <circle :cx="PIVOT.x" :cy="PIVOT.y" r="5" class="pin" />
         <g :transform="`rotate(${tiltDeg} ${PIVOT.x} ${PIVOT.y})`">
-          <ellipse cx="583" cy="204" rx="78" ry="92" class="balloon-shadow" />
           <ellipse cx="580" cy="200" rx="78" ry="92" class="balloon" />
           <path d="M571 302 L589 302 L580 290 Z" class="knot" />
           <ellipse cx="543" cy="140" rx="11" ry="24" transform="rotate(25 543 140)" class="balloon-shine" />
@@ -737,14 +731,14 @@ const hasControls = computed(
   stroke-dasharray: 5 6;
 }
 .nuc-glow {
-  fill: color-mix(in oklab, #e5604f 14%, transparent);
+  fill: color-mix(in oklab, var(--sky-ink) 14%, transparent);
 }
 .nucleon {
   stroke: var(--ink);
   stroke-width: 1.8;
 }
 .nuc-plus {
-  stroke: #fff;
+  stroke: var(--paper-3);
   stroke-width: 2.4;
   stroke-linecap: round;
 }
@@ -773,13 +767,10 @@ const hasControls = computed(
 }
 
 /* card */
-.card-shadow {
-  fill: var(--ink);
-}
 .card {
   fill: var(--paper-3);
-  stroke: var(--ink);
-  stroke-width: 1.8;
+  stroke: var(--line);
+  stroke-width: 1;
 }
 .card-title {
   font-size: 11px;
@@ -813,16 +804,10 @@ const hasControls = computed(
 
 /* forces */
 .beam {
-  fill: #b07a45;
+  fill: url(#cs-metal);
   stroke: var(--ink);
   stroke-width: 2;
-}
-.beam-shadow,
-.ball-shadow,
-.slab-shadow,
-.wool-shadow,
-.balloon-shadow {
-  fill: var(--ink);
+  filter: url(#cs-lift);
 }
 .thread {
   stroke: var(--ink);
@@ -835,6 +820,7 @@ const hasControls = computed(
   stroke: var(--ink);
   stroke-width: 2.2;
   transition: fill 0.35s;
+  filter: url(#cs-lift);
 }
 .ball-shine {
   fill: #fff;
@@ -863,6 +849,7 @@ const hasControls = computed(
 /* metal */
 .slab {
   fill: color-mix(in oklab, var(--copper) 22%, var(--scene-bg));
+  filter: url(#cs-lift);
 }
 .slab-edge {
   fill: none;
@@ -870,12 +857,12 @@ const hasControls = computed(
   stroke-width: 2.2;
 }
 .ion {
-  fill: var(--copper);
+  fill: var(--sky-ink);
   stroke: var(--ink);
   stroke-width: 1.8;
 }
 .ion-plus {
-  stroke: #fff;
+  stroke: var(--paper-3);
   stroke-width: 2.4;
   stroke-linecap: round;
 }
@@ -912,6 +899,7 @@ const hasControls = computed(
   fill: var(--ink);
   stroke: var(--ink);
   stroke-width: 4.4;
+  filter: url(#cs-lift);
 }
 .wool {
   fill: var(--lilac);
@@ -919,7 +907,7 @@ const hasControls = computed(
 .plus-sign {
   font-size: 19px;
   font-weight: 800;
-  fill: var(--rose-ink);
+  fill: var(--sky-ink);
 }
 .slot {
   transition: opacity 0.25s;
@@ -936,6 +924,7 @@ const hasControls = computed(
   fill: var(--sky);
   stroke: var(--ink);
   stroke-width: 2.2;
+  filter: url(#cs-lift);
 }
 .balloon-shine {
   fill: #fff;

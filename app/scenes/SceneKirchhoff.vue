@@ -358,7 +358,7 @@ const legend = computed(() =>
   }
 }
 .arrow {
-  fill: var(--rose);
+  fill: var(--sky-ink);
   stroke: var(--ink);
   stroke-width: 1.8;
   stroke-linejoin: round;
@@ -370,7 +370,7 @@ const legend = computed(() =>
 .card {
   fill: var(--paper-3);
   stroke: var(--line);
-  stroke-width: 1.5;
+  stroke-width: 1;
 }
 .card-t {
   font-size: 12px;

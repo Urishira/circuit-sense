@@ -333,7 +333,6 @@ const metrics = computed(() =>
         <CircuitPill :x="714" :y="140" text="220 Ω" :size="10" />
         <g transform="translate(650 250)" class="led">
           <circle r="80" :fill="`url(#pg${uid})`" :opacity="ledB" class="halo" />
-          <circle r="25" class="led-shadow" />
           <circle r="25" class="dome" :style="{ fill: domeFill }" />
           <path d="M-12 -14 A16 16 0 0 1 2 -19" class="shine" />
           <path d="M-10 -8 L0 9 L10 -8 Z" class="sym" />
@@ -353,7 +352,6 @@ const metrics = computed(() =>
         <CircuitFlow d="M560 168 V80 H700 V380 H560 V292" :speed="motorFlow" :spacing="24" />
         <CircuitBattery :x="560" :y="230" :volts="9" />
         <g class="motor">
-          <circle cx="703" cy="143" r="31" class="m-shadow" />
           <circle cx="700" cy="140" r="31" class="m-body" />
           <g ref="rotor">
             <path d="M700 116 L706 140 L700 164 L694 140 Z" class="blade" />
@@ -382,7 +380,6 @@ const metrics = computed(() =>
         <text x="680" y="126" text-anchor="middle" class="tick">1.5 ms</text>
         <text x="744" y="150" text-anchor="middle" class="tick">2 ms</text>
         <rect x="596" y="214" width="168" height="34" rx="6" class="sv-tab" />
-        <rect x="613" y="203" width="140" height="62" rx="9" class="sv-shadow" />
         <rect x="610" y="200" width="140" height="62" rx="9" class="sv-body" />
         <text x="722" y="248" text-anchor="middle" class="sv-t">servo</text>
         <g :transform="`rotate(${hornDeg} 680 212)`">
@@ -429,59 +426,60 @@ const metrics = computed(() =>
 
 <style scoped>
 .bezel {
-  fill: #2b2722;
-  stroke: var(--ink);
-  stroke-width: 2;
+  fill: #18191c;
+  stroke: var(--line);
+  stroke-width: 1;
+  filter: url(#cs-lift);
 }
 .screen {
-  fill: #0f1d14;
+  fill: #0b0c0e;
 }
 .grat line {
-  stroke: #2f5a3b;
+  stroke: rgba(255, 255, 255, 0.07);
   stroke-width: 1;
 }
 .zero {
-  stroke: #4f8a5e;
+  stroke: rgba(255, 255, 255, 0.24);
   stroke-width: 1.5;
 }
 .trace {
   fill: none;
-  stroke: #7dff9a;
+  stroke: var(--accent);
   stroke-width: 2.6;
   stroke-linejoin: round;
-  filter: drop-shadow(0 0 4px #4dff7a);
+  filter: drop-shadow(0 0 4px var(--accent-glow));
 }
 .now {
-  fill: #fff6c8;
-  stroke: #7dff9a;
+  fill: #fff4ea;
+  stroke: var(--accent);
   stroke-width: 2;
-  filter: drop-shadow(0 0 6px #fff6c8);
+  filter: url(#cs-glow);
 }
 .bracket {
   fill: none;
-  stroke: #f2c14e;
+  stroke: #ffb648;
   stroke-width: 1.5;
 }
 .bracket.dim {
-  stroke: #8fd3a0;
+  stroke: rgba(255, 255, 255, 0.35);
 }
 .scope-t {
   font-size: 10.5px;
-  fill: #b7f5c4;
+  fill: #d2d1cd;
 }
 .avg {
-  stroke: #f2c14e;
+  stroke: #ffb648;
   stroke-width: 2;
   stroke-dasharray: 6 5;
 }
 .avg-bg {
-  fill: #0f1d14;
+  fill: #0b0c0e;
   opacity: 0.85;
 }
 .avg-t {
   font-size: 10.5px;
   font-weight: 700;
-  fill: #f2c14e;
+  fill: #ffb648;
 }
 .hit {
   fill: transparent;
@@ -504,7 +502,7 @@ const metrics = computed(() =>
 .knob-t {
   font-size: 12px;
   font-weight: 800;
-  fill: #1d1b18;
+  fill: #111113;
   pointer-events: none;
 }
 .axis-t {
@@ -577,13 +575,10 @@ const metrics = computed(() =>
 .halo {
   pointer-events: none;
 }
-.led-shadow {
-  fill: var(--ink);
-  transform: translate(2.5px, 3px);
-}
 .dome {
   stroke: var(--ink);
   stroke-width: 2.2;
+  filter: url(#cs-lift);
 }
 .shine {
   fill: none;
@@ -601,14 +596,11 @@ const metrics = computed(() =>
   stroke-width: 3;
   opacity: 0.85;
 }
-.m-shadow,
-.sv-shadow {
-  fill: var(--ink);
-}
 .m-body {
   fill: var(--sky);
   stroke: var(--ink);
   stroke-width: 2.2;
+  filter: url(#cs-lift);
 }
 .blade {
   fill: var(--paper-3);
@@ -659,6 +651,7 @@ const metrics = computed(() =>
   fill: var(--sky);
   stroke: var(--ink);
   stroke-width: 2.2;
+  filter: url(#cs-lift);
 }
 .sv-t {
   font-size: 12px;

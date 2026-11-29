@@ -64,7 +64,7 @@ watch(index, (i) => mark(lesson.value.slug, i))
           <NuxtLink to="/">{{ found!.chapter.id }}. {{ found!.chapter.title }}</NuxtLink>
           <span>/</span> {{ t('lesson.crumb', { n: found!.index + 1, count: found!.count }) }}
         </p>
-        <h1>{{ lesson.title }}</h1>
+        <h1 class="instrument">{{ lesson.title }}</h1>
         <p class="summary">{{ lesson.summary }}</p>
       </div>
       <div class="chips">
@@ -105,39 +105,44 @@ watch(index, (i) => mark(lesson.value.slug, i))
 
 <style scoped>
 .lesson-page {
-  max-width: 1440px;
+  max-width: 1480px;
   margin: 0 auto;
-  padding: 18px 20px 110px;
+  padding: 26px 20px 130px;
 }
 .lesson-head {
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
-  gap: 16px;
+  gap: 18px;
   flex-wrap: wrap;
-  margin-bottom: 14px;
+  margin-bottom: 18px;
 }
 .crumbs {
   margin: 0;
-  font-size: 12px;
-  color: var(--muted);
   display: flex;
   gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
 .crumbs a {
   text-decoration: none;
+  transition: color 0.2s;
 }
 .crumbs a:hover {
-  text-decoration: underline;
+  color: var(--accent);
 }
 h1 {
-  font-size: clamp(24px, 3.2vw, 34px);
-  margin: 4px 0 4px;
+  margin: 10px 0 8px;
+  font-size: clamp(28px, 3.6vw, 52px);
 }
 .summary {
   margin: 0;
-  color: var(--muted);
-  font-size: 13.5px;
+  max-width: 70ch;
+  color: var(--ink-2);
+  font-size: 15px;
 }
 .chips {
   display: flex;
@@ -146,13 +151,13 @@ h1 {
 }
 .grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(360px, 1fr);
-  gap: 16px;
+  grid-template-columns: minmax(0, 1.5fr) minmax(370px, 1fr);
+  gap: 18px;
   align-items: start;
 }
 .scene-col {
   position: sticky;
-  top: 72px;
+  top: 84px;
 }
 .text-col {
   display: flex;
@@ -174,20 +179,40 @@ h1 {
     position: static;
   }
 }
+/* floating liquid-glass pager */
 .pager {
   position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  left: 50%;
+  bottom: 18px;
   z-index: 20;
   display: flex;
-  justify-content: center;
-  gap: 12px;
-  padding: 12px 20px 16px;
-  background: linear-gradient(transparent, var(--paper) 35%);
+  gap: 8px;
+  width: min(640px, calc(100% - 24px));
+  padding: 8px;
+  transform: translateX(-50%);
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  background: var(--glass);
+  backdrop-filter: blur(22px) saturate(1.6);
+  -webkit-backdrop-filter: blur(22px) saturate(1.6);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.12) inset, var(--shadow-hard);
 }
 .next {
-  flex: 0 1 520px;
+  flex: 1;
   justify-content: space-between;
+  min-width: 0;
+}
+.next span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* side by side: float the pager over the text column, never over the scene controls */
+@media (min-width: 1101px) {
+  .pager {
+    left: auto;
+    right: max(20px, calc((100vw - 1480px) / 2 + 20px));
+    transform: none;
+    width: max(370px, calc((min(100vw, 1480px) - 58px) / 2.5));
+  }
 }
 </style>

@@ -245,7 +245,6 @@ function toggleOn() {
 
     <!-- gate driver -->
     <g class="driver">
-      <rect x="123" y="225" width="76" height="56" rx="10" class="d-shadow" />
       <rect x="120" y="222" width="76" height="56" rx="10" class="d-body" :class="{ hiz: !s.connected }" />
       <text x="158" y="240" text-anchor="middle" class="d-cap">{{ tr('gate drive', 'driver G') }}</text>
       <text x="158" y="264" text-anchor="middle" class="d-val">{{ s.connected ? `${Number(s.vgs.toFixed(1))} V` : 'Hi-Z' }}</text>
@@ -253,7 +252,6 @@ function toggleOn() {
 
     <!-- motor -->
     <g class="motor">
-      <circle cx="349" cy="123" r="31" class="m-shadow" />
       <circle cx="346" cy="120" r="31" class="m-body" />
       <g ref="rotor">
         <path d="M346 96 L352 120 L346 144 L340 120 Z" class="blade" />
@@ -278,7 +276,6 @@ function toggleOn() {
 
     <!-- N-channel enhancement MOSFET symbol -->
     <g class="fet">
-      <circle cx="337" cy="253" r="44" class="f-shadow" />
       <circle cx="334" cy="250" r="44" class="f-body" :class="{ on: status === 'fully on', mid: status === 'partly on', hot }" />
       <circle v-if="hot" cx="334" cy="250" r="52" class="f-heat" :style="{ opacity: Math.min(1, ploss / 4) }" />
       <line x1="310" y1="228" x2="310" y2="272" class="f-gate" />
@@ -429,15 +426,11 @@ function toggleOn() {
 .node {
   fill: var(--ink);
 }
-.d-shadow,
-.m-shadow,
-.f-shadow {
-  fill: var(--ink);
-}
 .d-body {
   fill: var(--lilac);
   stroke: var(--ink);
   stroke-width: 2;
+  filter: url(#cs-lift);
 }
 .d-body.hiz {
   fill: var(--paper-2);
@@ -458,6 +451,7 @@ function toggleOn() {
   fill: var(--sky);
   stroke: var(--ink);
   stroke-width: 2.2;
+  filter: url(#cs-lift);
 }
 .blade {
   fill: var(--paper-3);
@@ -490,6 +484,7 @@ function toggleOn() {
   stroke: var(--ink);
   stroke-width: 2.2;
   transition: fill 0.3s;
+  filter: url(#cs-lift);
 }
 .f-body.mid {
   fill: var(--amber-soft);
@@ -529,7 +524,7 @@ function toggleOn() {
 .card {
   fill: var(--paper-3);
   stroke: var(--line);
-  stroke-width: 1.5;
+  stroke-width: 1;
 }
 .c-title {
   font-size: 10.5px;
@@ -570,7 +565,7 @@ function toggleOn() {
   transition: opacity 0.2s;
 }
 .metal {
-  fill: #b9b1a5;
+  fill: url(#cs-metal);
   stroke: var(--ink);
   stroke-width: 1.6;
 }

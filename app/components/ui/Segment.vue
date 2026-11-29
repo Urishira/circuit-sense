@@ -24,52 +24,67 @@ const model = defineModel<T>({ required: true })
 </template>
 
 <style scoped>
+/* iOS-style segmented control */
 .segment {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
 }
 .seg-label {
-  font-size: 12px;
-  font-weight: 700;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   color: var(--muted);
 }
 .seg-track {
   display: inline-flex;
-  border: 1.5px solid var(--ink);
-  border-radius: 9px;
-  overflow: hidden;
-  background: var(--paper-2);
-  box-shadow: var(--shadow-btn);
+  flex-wrap: wrap;
+  gap: 2px;
   width: fit-content;
   max-width: 100%;
-  flex-wrap: wrap;
+  padding: 3px;
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--ink) 6%, var(--paper-2));
+}
+html.dark .seg-track {
+  background: #0f1012;
+  border-color: #2a2d32;
 }
 button {
-  border: 0;
-  background: transparent;
-  padding: 5px 11px;
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  transition: background 0.2s;
+  padding: 6px 13px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background 0.3s var(--ease-out), color 0.25s, box-shadow 0.3s, transform 0.35s var(--ease-spring);
 }
-button + button {
-  border-left: 1.5px solid var(--line);
+button:hover {
+  color: var(--ink);
+}
+button:active {
+  transform: scale(0.95);
 }
 button.on {
-  background: var(--pcb);
+  background: var(--paper-3);
+  color: var(--ink);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.5) inset, 0 2px 8px -3px rgba(0, 0, 0, 0.35);
 }
 html.dark button.on {
-  color: var(--pcb-ink);
+  background: #2a2d33;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 2px 8px -3px rgba(0, 0, 0, 0.8);
 }
 .dot {
-  width: 10px;
-  height: 10px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
-  border: 1.5px solid var(--ink);
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--ink) 15%, transparent);
 }
 </style>

@@ -64,69 +64,75 @@ const fill = computed(() => {
 .slider {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
   min-width: 180px;
   flex: 1;
 }
 label {
   display: flex;
   justify-content: space-between;
-  font-size: 12px;
+  align-items: baseline;
   gap: 8px;
 }
 .name {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   color: var(--muted);
-  font-weight: 700;
 }
 .val {
-  font-weight: 800;
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 input[type='range'] {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
-  height: 22px;
+  height: 26px;
   background: transparent;
   cursor: pointer;
 }
 input[type='range']::-webkit-slider-runnable-track {
-  height: 8px;
+  height: 6px;
   border-radius: 99px;
-  border: 1.5px solid var(--ink);
-  background: linear-gradient(90deg, var(--amber) var(--fill), var(--paper-2) var(--fill));
+  background: linear-gradient(90deg, var(--accent) var(--fill), color-mix(in oklab, var(--ink) 14%, transparent) var(--fill));
 }
 input[type='range']::-moz-range-track {
-  height: 8px;
+  height: 6px;
   border-radius: 99px;
-  border: 1.5px solid var(--ink);
-  background: linear-gradient(90deg, var(--amber) var(--fill), var(--paper-2) var(--fill));
+  background: linear-gradient(90deg, var(--accent) var(--fill), color-mix(in oklab, var(--ink) 14%, transparent) var(--fill));
 }
 input[type='range']::-webkit-slider-thumb {
   -webkit-appearance: none;
-  width: 20px;
-  height: 20px;
-  margin-top: -7.5px;
-  border-radius: 6px;
-  border: 1.5px solid var(--ink);
-  background: var(--paper-3);
-  box-shadow: 1.5px 2px 0 var(--ink);
-  transition: transform 0.15s;
+  width: 24px;
+  height: 24px;
+  margin-top: -9px;
+  border-radius: 50%;
+  border: 0;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 3px 8px rgba(0, 0, 0, 0.3);
+  transition: transform 0.3s var(--ease-spring), box-shadow 0.3s;
 }
 input[type='range']::-moz-range-thumb {
-  width: 18px;
-  height: 18px;
-  border-radius: 6px;
-  border: 1.5px solid var(--ink);
-  background: var(--paper-3);
-  box-shadow: 1.5px 2px 0 var(--ink);
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 0;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 3px 8px rgba(0, 0, 0, 0.3);
+}
+input[type='range']:hover::-webkit-slider-thumb {
+  box-shadow: 0 0 0 6px color-mix(in oklab, var(--accent) 22%, transparent), 0 3px 8px rgba(0, 0, 0, 0.3);
 }
 input[type='range']:active::-webkit-slider-thumb {
-  transform: scale(1.15);
+  transform: scale(1.12);
 }
 input[type='range']:focus-visible {
-  outline: 2px solid var(--copper);
-  outline-offset: 2px;
-  border-radius: 6px;
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 8px;
 }
 </style>

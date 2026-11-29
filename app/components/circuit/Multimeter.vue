@@ -72,13 +72,16 @@ const { tr } = useLocale()
 
 <template>
   <g class="multimeter" :transform="`translate(${x} ${y})`" role="img" :aria-label="tr(`multimeter reading ${value} ${unit}`, `multímetro marca ${value} ${unit}`)">
-    <!-- holster + face -->
-    <rect x="-86" y="-146" width="180" height="300" rx="24" class="shadow" />
+    <!-- charcoal case (soft lift) + shaded right flank + top sheen + face -->
     <rect x="-90" y="-150" width="180" height="300" rx="24" class="holster" />
+    <path d="M30 -150 H66 A24 24 0 0 1 90 -126 V126 A24 24 0 0 1 66 150 H30 Z" class="flank" />
+    <rect x="-84" y="-146" width="168" height="60" rx="20" class="sheen" />
+    <rect x="-90" y="-150" width="180" height="300" rx="24" class="holster-edge" />
     <rect x="-78" y="-138" width="156" height="276" rx="16" class="face" />
 
     <!-- display -->
     <rect x="-66" y="-126" width="132" height="58" rx="6" class="lcd" :class="{ dim: mode === 'off' }" />
+    <rect x="-64" y="-124" width="128" height="22" rx="5" class="lcd-glass" />
     <g v-if="mode !== 'off'">
       <text x="-60" y="-113" class="flag">
         <tspan v-for="(f, i) in flags" :key="f.text" :dx="i ? 7 : 0" :class="{ warn: f.warn }">{{ f.text }}</tspan>
@@ -112,7 +115,6 @@ const { tr } = useLocale()
         <circle :cx="p.lx" :cy="p.ly" r="13" class="hit" :class="{ on: mode === p.key }" />
         <text :x="p.lx" :y="p.ly + 4" text-anchor="middle" class="dial-t" :class="{ on: mode === p.key }">{{ p.label }}</text>
       </g>
-      <circle cx="2" :cy="DIAL_Y + 3" r="34" class="knob-shadow" />
       <circle cx="0" :cy="DIAL_Y" r="34" class="knob" />
       <circle cx="0" :cy="DIAL_Y" r="24" class="knob-in" />
       <g ref="pointer">
@@ -131,53 +133,77 @@ const { tr } = useLocale()
 </template>
 
 <style scoped>
-.shadow {
-  fill: var(--ink);
-}
+/* The instrument is a dark object in both themes (dashboard style), so its
+   internal colours are fixed; only the outer rim follows the theme. */
 .holster {
-  fill: var(--amber);
-  stroke: var(--ink);
+  fill: #2a2c31;
+  filter: url(#cs-lift);
+}
+.flank {
+  fill: #000;
+  opacity: 0.22;
+}
+.sheen {
+  fill: url(#cs-glass);
+  opacity: 0.35;
+}
+.holster-edge {
+  fill: none;
+  stroke: var(--part-edge, var(--ink));
   stroke-width: 2.4;
 }
+html.dark .holster-edge {
+  stroke: rgba(255, 255, 255, 0.16);
+}
 .face {
-  fill: color-mix(in oklab, var(--ink) 86%, var(--paper));
-  stroke: var(--ink);
-  stroke-width: 1.5;
+  fill: #17181b;
+  stroke: var(--accent);
+  stroke-width: 1.2;
+  stroke-opacity: 0.75;
 }
 .lcd {
-  fill: color-mix(in oklab, var(--pcb) 75%, var(--paper-3));
-  stroke: var(--ink);
-  stroke-width: 2;
+  fill: #0b0c0e;
+  stroke: #33353a;
+  stroke-width: 1.5;
   transition: fill 0.3s;
 }
 .lcd.dim {
-  fill: color-mix(in oklab, var(--pcb) 30%, var(--v-zero));
+  fill: #141518;
+}
+.lcd-glass {
+  fill: url(#cs-glass);
+  opacity: 0.12;
+  pointer-events: none;
 }
 .flag {
   font-size: 8.5px;
   font-weight: 800;
   letter-spacing: 0.04em;
-  fill: var(--ink);
+  fill: #ffb648;
   opacity: 0.75;
 }
 .flag .warn {
-  fill: var(--rose-ink);
+  fill: #ff6b57;
 }
 .digits {
   font-size: 28px;
   font-weight: 800;
-  fill: var(--ink);
+  fill: #ffb648;
   font-variant-numeric: tabular-nums;
 }
 .unit {
   font-size: 13px;
   font-weight: 800;
-  fill: var(--ink);
+  fill: #ffb648;
+}
+html.dark .digits,
+html.dark .unit {
+  filter: url(#cs-glow);
 }
 .tick {
-  stroke: var(--paper);
+  stroke: #c9c8c4;
   stroke-width: 2;
-  opacity: 0.6;
+  opacity: 0.5;
 }
 .hit {
   fill: transparent;
@@ -186,61 +212,62 @@ const { tr } = useLocale()
   transition: fill 0.2s;
 }
 .hit.on {
-  fill: var(--amber);
-  stroke: #1d1b18;
+  fill: var(--accent);
+  stroke: none;
+}
+html.dark .hit.on {
+  filter: url(#cs-glow);
 }
 .clickable:hover .hit {
-  stroke: var(--amber);
+  stroke: var(--accent);
 }
 .dial-t {
   font-size: 11px;
   font-weight: 800;
-  fill: var(--paper);
+  fill: #e9e8e4;
   opacity: 0.8;
   pointer-events: none;
 }
 .dial-t.on {
-  fill: #1d1b18;
+  fill: #ffffff;
   opacity: 1;
 }
-.knob-shadow {
-  fill: #000;
-  opacity: 0.35;
-}
 .knob {
-  fill: var(--paper-2);
-  stroke: var(--ink);
+  fill: url(#cs-metal);
+  stroke: #0b0c0e;
   stroke-width: 2.2;
+  filter: url(#cs-lift);
 }
 .knob-in {
-  fill: var(--paper-3);
-  stroke: var(--line);
+  fill: url(#cs-metal-h);
+  stroke: rgba(0, 0, 0, 0.3);
   stroke-width: 1.5;
 }
 .grip {
-  fill: #2a2622;
-  stroke: var(--ink);
+  fill: #1b1c1f;
+  stroke: #0b0c0e;
   stroke-width: 1.5;
 }
 .pointer {
-  stroke: var(--amber);
+  stroke: var(--accent);
   stroke-width: 3;
   stroke-linecap: round;
 }
 .jack-t {
   font-size: 10px;
   font-weight: 800;
-  fill: var(--paper);
+  fill: #e9e8e4;
 }
 .jack-ring {
-  fill: color-mix(in oklab, var(--ink) 70%, var(--paper));
-  stroke: var(--paper);
+  fill: #101113;
+  /* COM: black jack, lifted off the charcoal face by a faint rim */
+  stroke: #45474d;
   stroke-width: 3;
 }
 .jack-ring.red {
   stroke: #d64535;
 }
 .jack-hole {
-  fill: #121010;
+  fill: #050506;
 }
 </style>

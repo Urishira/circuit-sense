@@ -10,16 +10,22 @@ withDefaults(defineProps<{ x: number; y: number; volts: number; polarity?: boole
 
 <template>
   <g class="battery" :transform="`translate(${x} ${y})`">
-    <!-- shadow -->
-    <rect x="-28" y="-50" width="60" height="108" rx="10" class="shadow" />
-    <!-- nub -->
+    <!-- + nub -->
     <rect x="-11" y="-62" width="22" height="12" rx="3" class="nub" />
-    <!-- body -->
+    <!-- shell (soft lift instead of a hard offset shadow) -->
     <rect x="-30" y="-52" width="60" height="108" rx="10" class="body" />
+    <!-- cylinder roundness: brushed sheen across the shell -->
+    <rect x="-30" y="-52" width="60" height="108" rx="10" class="round" />
+    <!-- copper cap band -->
     <rect x="-30" y="-52" width="60" height="34" rx="10" class="cap" />
     <rect x="-30" y="-28" width="60" height="10" class="cap" />
+    <!-- engraved shading on the shadow side -->
+    <path d="M12 -52 H20 A10 10 0 0 1 30 -42 V46 A10 10 0 0 1 20 56 H12 Z" class="hatch" />
     <line x1="-30" x2="30" y1="-18" y2="-18" class="edge" />
-    <!-- shine -->
+    <!-- crisp ink outline on top of the shading -->
+    <rect x="-30" y="-52" width="60" height="108" rx="10" class="outline" />
+    <!-- glass shine -->
+    <rect x="-22" y="-47" width="6" height="24" rx="3" class="shine" />
     <rect x="-22" y="-10" width="6" height="56" rx="3" class="shine" />
     <text y="20" text-anchor="middle" font-size="16" font-weight="800" class="volts">
       {{ label ?? `${Number(volts.toFixed(1))}V` }}
@@ -33,30 +39,40 @@ withDefaults(defineProps<{ x: number; y: number; volts: number; polarity?: boole
 </template>
 
 <style scoped>
-.shadow {
-  fill: var(--ink);
-  transform: translate(3px, 4px);
-}
 .body {
   fill: var(--paper-3);
-  stroke: var(--ink);
-  stroke-width: 2;
+  filter: url(#cs-lift);
+}
+.round {
+  fill: url(#cs-metal-h);
+  opacity: 0.35;
 }
 .cap {
   fill: var(--copper);
 }
+.hatch {
+  fill: url(#cs-hatch);
+  opacity: 0.7;
+}
+html.dark .hatch {
+  opacity: 0.35;
+}
 .edge {
-  stroke: var(--ink);
+  stroke: var(--part-edge, var(--ink));
+  stroke-width: 2;
+}
+.outline {
+  fill: none;
+  stroke: var(--part-edge, var(--ink));
   stroke-width: 2;
 }
 .nub {
-  fill: #b9b1a5;
-  stroke: var(--ink);
-  stroke-width: 2;
+  fill: url(#cs-metal-h);
+  stroke: var(--part-edge, var(--ink));
+  stroke-width: 1.8;
 }
 .shine {
-  fill: #fff;
-  opacity: 0.35;
+  fill: url(#cs-glass);
 }
 .volts {
   fill: var(--ink);

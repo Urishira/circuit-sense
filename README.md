@@ -57,6 +57,21 @@ app/
 - **English / Spanish**: the EN · ES switch in the header changes the whole course live (saved in a `cs-lang`
   cookie; a first visit from a Spanish browser starts in Spanish).
 
+## Design
+
+Two materials and one energy colour, inspired by a grainy monochrome space poster, an EV energy dashboard and
+Apple's design language:
+
+- **Light = paper space**: grey grainy paper, ink-black blobs, parts drawn like engravings (hatching, brushed metal).
+- **Dark = night lab**: charcoal glass panels, orange energy that glows (electrons, lit parts, energised wires).
+- **Type**: Unbounded (display: thin "instrument" titles, extruded hero), Inter (text), JetBrains Mono (readouts
+  and every SVG label, whose fits were measured for a monospace face).
+- **Tokens** live in `app/assets/css/main.css`; every scene uses them, so remapping a token restyles the course.
+  Shared SVG materials (`url(#cs-metal)`, `url(#cs-hatch)`, `url(#cs-glass)`, `filter: url(#cs-glow)`,
+  `url(#cs-lift)`) are defined once in `components/circuit/Defs.vue`.
+- **Motion**: GSAP for scenes and entrances, spring easing on controls, a lift-and-fade between pages; everything
+  respects `prefers-reduced-motion`.
+
 ## Translations
 
 English is the source. Spanish is a text-only overlay, so the steps, states and quiz answers stay in one place:

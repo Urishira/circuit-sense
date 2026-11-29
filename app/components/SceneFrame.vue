@@ -57,7 +57,7 @@ onBeforeUnmount(() => document.removeEventListener('fullscreenchange', onFsChang
 const defaultLegend = computed(() =>
   flow.value === 'electron'
     ? [{ label: t('scene.electron'), color: 'var(--amber)' }]
-    : [{ label: t('scene.conventional'), color: '#f08a5d' }],
+    : [{ label: t('scene.conventional'), color: 'var(--sky-ink)' }],
 )
 </script>
 
@@ -118,20 +118,25 @@ const defaultLegend = computed(() =>
 </template>
 
 <style scoped>
+/* A dashboard tile: readouts across the top, the live circuit, controls, then legend + actions */
 .scene-frame {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 12px;
-  border: 1.5px solid var(--line);
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--line-soft);
   border-radius: var(--r-lg);
   background-color: var(--scene-bg);
-  background-image: radial-gradient(var(--scene-dot) 1.6px, transparent 1.8px);
-  background-size: 20px 20px;
-  background-position: 10px 10px;
+  background-image: radial-gradient(var(--scene-dot) 1.2px, transparent 1.5px);
+  background-size: 22px 22px;
+  background-position: 11px 11px;
   box-shadow: var(--shadow-soft);
   overflow: hidden;
+}
+:global(html.dark .scene-frame) {
+  background-color: var(--scene-bg);
+  border-color: #23262b;
 }
 .scene-frame.full {
   border-radius: 0;
@@ -155,33 +160,43 @@ const defaultLegend = computed(() =>
 .metric {
   display: flex;
   flex-direction: column;
-  min-width: 82px;
-  padding: 5px 10px 6px;
-  border: 1.5px solid var(--line);
-  border-radius: 8px;
-  background: var(--paper-3);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  gap: 2px;
+  min-width: 92px;
+  padding: 8px 12px 9px;
+  border: 1px solid var(--line-soft);
+  border-radius: 14px;
+  background: var(--glass-strong);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+:global(html.dark .scene-frame .metric) {
+  background: linear-gradient(180deg, #1c1e22, #17191c);
+  border-color: #2a2d32;
 }
 .metric.warn {
-  border-color: var(--rose-ink);
-  background: var(--rose) !important;
+  border-color: var(--accent);
+  background: var(--accent-soft) !important;
+  box-shadow: 0 0 18px -6px var(--accent-glow);
 }
 .m-label {
+  display: flex;
+  gap: 5px;
+  align-items: center;
   font-size: 9.5px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
+  font-weight: 600;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted);
-  display: flex;
-  gap: 4px;
-  align-items: center;
 }
 .m-icon {
   font-size: 11px;
+  opacity: 0.8;
 }
 .m-value {
+  font-family: var(--mono);
   font-size: 15px;
-  font-weight: 800;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 .stage {
@@ -198,15 +213,21 @@ const defaultLegend = computed(() =>
   flex-wrap: wrap;
   gap: 10px 18px;
   align-items: center;
-  padding: 10px 12px;
-  border: 1.5px dashed var(--line);
-  border-radius: var(--r);
-  background: color-mix(in oklab, var(--paper-3) 85%, transparent);
+  padding: 12px 14px;
+  border: 1px solid var(--line-soft);
+  border-radius: 18px;
+  background: var(--glass-strong);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+:global(html.dark .scene-frame .controls) {
+  background: rgba(24, 26, 30, 0.85);
+  border-color: #2a2d32;
 }
 .bottombar {
   display: flex;
   justify-content: space-between;
-  align-items: flex-end;
+  align-items: center;
   gap: 8px;
 }
 .legend {
@@ -215,28 +236,28 @@ const defaultLegend = computed(() =>
   flex-wrap: wrap;
   list-style: none;
   margin: 0;
-  padding: 0;
-  font-size: 11px;
+  padding: 0 4px;
+  font-size: 11.5px;
   color: var(--muted);
 }
 .legend li {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
 }
 .swatch {
-  width: 10px;
-  height: 10px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
-  border: 1.5px solid var(--ink);
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--ink) 18%, transparent);
 }
 .buttons {
   display: flex;
   gap: 6px;
 }
 .icon-btn.sm {
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
 }
 @media (max-width: 600px) {
   .scene-frame {
@@ -244,7 +265,7 @@ const defaultLegend = computed(() =>
   }
   .metric {
     min-width: 0;
-    padding: 3px 7px 4px;
+    padding: 5px 9px 6px;
   }
   .m-value {
     font-size: 12.5px;

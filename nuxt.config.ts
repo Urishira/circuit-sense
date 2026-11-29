@@ -4,11 +4,14 @@ export default defineNuxtConfig({
   devtools: { enabled: false },
   css: ['~/assets/css/main.css'],
   app: {
+    pageTransition: { name: 'page', mode: 'out-in' },
     head: {
       title: 'Circuit Sense — electronics, interactively',
       htmlAttrs: { lang: 'en' },
       meta: [
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
+        { name: 'theme-color', content: '#0c0d0f', media: '(prefers-color-scheme: dark)' },
+        { name: 'theme-color', content: '#e4e3df', media: '(prefers-color-scheme: light)' },
         {
           name: 'description',
           content: 'Learn electronics step by step with interactive circuits: voltage, current, Ohm\'s law, LEDs, capacitors, transistors and logic.',
@@ -20,7 +23,7 @@ export default defineNuxtConfig({
         { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
         {
           rel: 'stylesheet',
-          href: 'https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;0,800;1,400&display=swap',
+          href: 'https://fonts.googleapis.com/css2?family=Inter:wght@400..800&family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;0,800;1,400&family=Unbounded:wght@200..900&display=swap',
         },
       ],
       script: [

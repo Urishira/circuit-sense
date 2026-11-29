@@ -134,7 +134,7 @@ const metrics = computed(() => [
 .card {
   fill: var(--paper-3);
   stroke: var(--line);
-  stroke-width: 1.5;
+  stroke-width: 1;
 }
 .grid line {
   stroke: var(--line-soft);

@@ -1,86 +1,128 @@
-/* ───────────────────────── Circuit Sense design tokens ───────────────────────── */
+/* ───────────────────────── Circuit Sense design tokens ─────────────────────────
+ * Two materials, one energy colour:
+ *   light  = "paper space": grainy grey paper, ink-black shapes, engraved parts
+ *   dark   = "night lab":   charcoal glass panels, orange energy, glowing flow
+ * Token names are shared with every scene, so remapping them restyles the whole course.
+ */
 :root {
-  --font: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --display: 'Unbounded', 'SF Pro Display', -apple-system, system-ui, sans-serif;
+  --text: 'Inter', 'SF Pro Text', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* scene labels were measured for a monospace face; keep them on it */
+  --font: var(--mono);
 
-  --paper: #f4ebe0;
-  --paper-2: #f9f3ea;
-  --paper-3: #fbf7f1;
-  --card: #f8f0e6;
-  --ink: #1d1b18;
-  --ink-2: #34302b;
-  --muted: #6f6961;
-  --faint: #9a9286;
-  --line: #c6bbac;
-  --line-soft: #ddd3c5;
+  --paper: #ecebe7;
+  --paper-2: #f3f2ef;
+  --paper-3: #fcfcfa;
+  --card: #f8f7f4;
+  --ink: #0c0c0d;
+  --ink-2: #2a2a2c;
+  --muted: #4b4b50;
+  --faint: #7f7f84;
+  --line: #cdccc6;
+  --line-soft: #e1e0db;
 
-  /* accents */
-  --pcb: #cfe3b2;        /* soldermask green, pale */
-  --pcb-ink: #2f5d2a;
-  --pcb-soft: #eef3e2;
-  --copper: #c8743a;
-  --copper-soft: #f6dcc4;
-  --amber: #f2c14e;      /* electrons */
-  --amber-soft: #fbedc6;
-  --sky: #b9d6ef;
-  --sky-ink: #24527a;
-  --lilac: #ddd1f0;
-  --lilac-ink: #4c3a75;
-  --rose: #f3c9c4;
-  --rose-ink: #8a2c22;
+  /* energy */
+  --accent: #f0521a;
+  --accent-ink: #ffffff;
+  --accent-soft: #f9d6c6;
+  --accent-glow: rgba(240, 82, 26, 0.35);
 
-  /* voltage colors (Falstad-style: high = green, 0 V = grey) */
-  --v-high: #3f9b4b;
-  --v-zero: #a49c90;
+  /* semantic tints (kept for meaning, tuned to the palette) */
+  --pcb: #c9dfcf;
+  --pcb-ink: #1d5236;
+  --pcb-soft: #e3eee6;
+  --copper: #d4642a;
+  --copper-soft: #f4dccd;
+  --amber: #ff7a2e;          /* electrons */
+  --amber-soft: #ffe4cc;
+  --sky: #cbdcea;
+  --sky-ink: #234b6e;
+  --lilac: #dcd8ec;
+  --lilac-ink: #40366a;
+  --rose: #f2cdc6;
+  --rose-ink: #9a2717;
 
-  --shadow-hard: 3px 4px 0 0 var(--ink);
-  --shadow-btn: 1.5px 2.5px 0 0 var(--ink);
-  --shadow-soft: 0 1px 0 0 rgba(255, 255, 255, 0.6), 0 8px 18px -16px rgba(80, 60, 35, 0.45);
+  /* voltage: energised = orange, 0 V = graphite (Falstad idea, night-lab colours) */
+  --v-high: #f0521a;
+  --v-zero: #a3a29d;
+  --wire: #8d8c87;
 
-  --r-sm: 6px;
-  --r: 9px;
-  --r-lg: 14px;
+  /* materials for engraved parts */
+  --metal-hi: #fbfbfa;
+  --metal-lo: #c6c5c0;
+  --glass: rgba(250, 250, 248, 0.62);
+  --glass-strong: rgba(255, 255, 255, 0.86);
+  --glass-border: rgba(255, 255, 255, 0.7);
+  --blob: #0c0c0d;
+  --grain-opacity: 0.1;
 
-  --scene-bg: #f7efe4;
-  --scene-dot: rgba(120, 100, 75, 0.22);
+  --shadow-hard: 0 18px 40px -26px rgba(0, 0, 0, 0.45);
+  --shadow-btn: 0 6px 16px -10px rgba(0, 0, 0, 0.4);
+  --shadow-soft: 0 1px 0 rgba(255, 255, 255, 0.7) inset, 0 20px 40px -32px rgba(0, 0, 0, 0.45);
+
+  --r-sm: 10px;
+  --r: 14px;
+  --r-lg: 24px;
+
+  --scene-bg: #fafaf8;
+  --scene-dot: rgba(12, 12, 13, 0.1);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
   color-scheme: light;
 }
 
 html.dark {
-  --paper: #16140f;
-  --paper-2: #1d1a15;
-  --paper-3: #221f19;
-  --card: #1f1c17;
-  --ink: #efe6d8;
-  --ink-2: #d7ccbb;
-  --muted: #a69c8d;
-  --faint: #7d7468;
-  --line: #4a4339;
-  --line-soft: #37312a;
+  --paper: #0c0d0f;
+  --paper-2: #131418;
+  --paper-3: #1a1c20;
+  --card: #15171a;
+  --ink: #f3f2ef;
+  --ink-2: #dedcd8;
+  --muted: #a3a6ad;
+  --faint: #7b7e86;
+  --line: #3b3f46;
+  --line-soft: #2a2d33;
 
-  --pcb: #3b5a2f;
-  --pcb-ink: #cfe8b5;
-  --pcb-soft: #222b1b;
-  --copper: #e09358;
-  --copper-soft: #4a3020;
-  --amber: #f5c95c;
-  --amber-soft: #43381d;
-  --sky: #2c4a63;
-  --sky-ink: #b9d9f5;
-  --lilac: #3d3352;
-  --lilac-ink: #ddd0f7;
-  --rose: #5b2b26;
-  --rose-ink: #f6c3bc;
+  --accent: #ff5b1f;
+  --accent-ink: #ffffff;
+  --accent-soft: #3a1c10;
+  --accent-glow: rgba(255, 91, 31, 0.5);
 
-  --v-high: #6fd07c;
-  --v-zero: #6b6358;
+  --pcb: #1d3a2a;
+  --pcb-ink: #94e2b4;
+  --pcb-soft: #142219;
+  --copper: #ff6a2b;
+  --copper-soft: #3a2014;
+  --amber: #ffb648;
+  --amber-soft: #3a2a14;
+  --sky: #1b3046;
+  --sky-ink: #a6cdf2;
+  --lilac: #2a2540;
+  --lilac-ink: #cbbff4;
+  --rose: #3e1b16;
+  --rose-ink: #ff9b86;
 
-  --shadow-hard: 3px 4px 0 0 #000;
-  --shadow-btn: 1.5px 2.5px 0 0 #000;
-  --shadow-soft: 0 10px 22px -18px rgba(0, 0, 0, 0.9);
+  --v-high: #ff5b1f;
+  --v-zero: #5a5e66;
+  --wire: #60646c;
 
-  --scene-bg: #1b1813;
-  --scene-dot: rgba(230, 210, 180, 0.1);
+  --metal-hi: #5d6067;
+  --metal-lo: #1d1f23;
+  --glass: rgba(26, 28, 32, 0.58);
+  --glass-strong: rgba(22, 24, 27, 0.82);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --blob: #1a1c20;
+  --grain-opacity: 0.12;
+
+  --shadow-hard: 0 24px 50px -30px rgba(0, 0, 0, 0.9);
+  --shadow-btn: 0 8px 18px -10px rgba(0, 0, 0, 0.8);
+  --shadow-soft: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 30px 60px -40px rgba(0, 0, 0, 0.9);
+
+  --scene-bg: #17191d;
+  --scene-dot: rgba(255, 255, 255, 0.09);
 
   color-scheme: dark;
 }
@@ -98,13 +140,29 @@ body {
 }
 
 body {
-  font-family: var(--font);
+  font-family: var(--text);
   background: var(--paper);
   color: var(--ink);
-  font-size: 14px;
-  line-height: 1.6;
+  font-size: 15px;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
-  transition: background-color 0.25s, color 0.25s;
+  font-feature-settings: 'cv11', 'ss01';
+  transition: background-color 0.35s var(--ease-out), color 0.35s var(--ease-out);
+}
+
+/* faint paper grain, behind the content only: cards, text and circuits stay clean */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: var(--grain-opacity);
+  /* speckles: alpha comes from the noise itself, so the page tone doesn't shift */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 2.2 0 0 0 -0.95'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+html.dark body::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 2.2 0 0 0 -0.95'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 a {
@@ -121,149 +179,185 @@ h2,
 h3,
 h4 {
   margin: 0;
+  font-family: var(--display);
+  font-weight: 500;
   letter-spacing: -0.02em;
-  line-height: 1.15;
+  line-height: 1.08;
 }
 
 code,
 .code {
-  font-family: var(--font);
+  font-family: var(--mono);
   background: var(--paper-3);
   border: 1px solid var(--line-soft);
-  border-radius: 5px;
+  border-radius: 6px;
   padding: 0.05em 0.4em;
-  font-size: 0.92em;
+  font-size: 0.88em;
 }
 
 ::selection {
-  background: var(--pcb);
-  color: var(--ink);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 /* ───────────────────────── Reusable bits ───────────────────────── */
 .btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.5em;
-  padding: 0.55em 1em;
-  border: 1.5px solid var(--ink);
-  border-radius: var(--r);
+  gap: 0.6em;
+  padding: 0.7em 1.15em;
+  border: 1px solid var(--line);
+  border-radius: 999px;
   background: var(--paper-3);
-  box-shadow: var(--shadow-btn);
   cursor: pointer;
-  font-weight: 700;
+  font-weight: 600;
+  font-size: 14px;
   text-decoration: none;
-  transition: transform 0.12s, box-shadow 0.12s, background 0.2s;
+  transition: transform 0.35s var(--ease-spring), background 0.25s, border-color 0.25s, box-shadow 0.3s;
   white-space: nowrap;
 }
 
 .btn:hover {
-  transform: translate(-1px, -1px);
-  box-shadow: 2.5px 3.5px 0 0 var(--ink);
+  transform: translateY(-1px);
+  border-color: var(--ink);
+  box-shadow: var(--shadow-btn);
 }
 
 .btn:active {
-  transform: translate(1px, 1.5px);
-  box-shadow: 0 0 0 0 var(--ink);
+  transform: scale(0.97);
+  box-shadow: none;
 }
 
 .btn.primary {
-  background: var(--pcb);
-  color: var(--ink);
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
 }
 
-html.dark .btn.primary {
-  color: var(--pcb-ink);
+.btn.primary:hover {
+  box-shadow: 0 10px 26px -10px var(--accent-glow);
 }
 
 .btn:disabled {
-  opacity: 0.45;
+  opacity: 0.4;
   cursor: not-allowed;
   transform: none;
+  box-shadow: none;
 }
 
 .icon-btn {
   display: inline-grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
-  border: 1.5px solid var(--line);
-  border-radius: var(--r);
-  background: var(--paper-3);
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--glass-border);
+  border-radius: 50%;
+  background: var(--glass);
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.12) inset, var(--shadow-btn);
   cursor: pointer;
-  transition: border-color 0.2s, background 0.2s;
+  transition: transform 0.35s var(--ease-spring), background 0.25s, border-color 0.25s;
 }
 
 .icon-btn:hover {
-  border-color: var(--ink);
+  transform: translateY(-1px);
+  border-color: var(--line);
+}
+
+.icon-btn:active {
+  transform: scale(0.92);
 }
 
 .icon-btn.active {
-  background: var(--pcb);
-  border-color: var(--ink);
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .chip {
   display: inline-flex;
   align-items: center;
-  gap: 0.4em;
-  padding: 0.15em 0.65em;
-  border: 1.5px solid var(--ink);
+  gap: 0.45em;
+  padding: 0.35em 0.85em;
+  border: 1px solid var(--line);
   border-radius: 999px;
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 600;
   background: var(--paper-3);
-  box-shadow: 1.5px 2px 0 0 var(--ink);
   white-space: nowrap;
 }
 
 .chip.amber {
-  background: var(--amber-soft);
+  border-color: color-mix(in oklab, var(--accent) 45%, var(--line));
 }
-.chip.green {
-  background: var(--pcb-soft);
+.chip.amber::before,
+.chip.green::before,
+.chip.lilac::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
 }
-.chip.lilac {
-  background: var(--lilac);
+.chip.green::before {
+  background: var(--pcb-ink);
+}
+.chip.lilac::before {
+  background: var(--lilac-ink);
 }
 
 .panel {
   background: var(--card);
-  border: 1.5px solid var(--line);
+  border: 1px solid var(--line-soft);
   border-radius: var(--r-lg);
   box-shadow: var(--shadow-soft);
 }
 
+html.dark .panel {
+  background: linear-gradient(180deg, #181a1e, #131417);
+}
+
 .eyebrow {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--muted);
 }
 
 .formula {
   display: inline-block;
-  font-weight: 800;
-  background: var(--amber-soft);
-  border: 1.5px solid var(--ink);
-  border-radius: 7px;
-  padding: 0.05em 0.5em;
-  box-shadow: 1.5px 2px 0 var(--ink);
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: 0.92em;
+  color: var(--ink);
+  background: var(--paper-3);
+  border: 1px solid color-mix(in oklab, var(--accent) 55%, var(--line));
+  border-radius: 8px;
+  padding: 0.05em 0.55em;
   white-space: nowrap;
 }
 
 .term {
-  font-weight: 700;
-  background: linear-gradient(transparent 55%, var(--pcb) 55%);
+  font-weight: 650;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
 }
 
 .kbd {
+  font-family: var(--mono);
   font-size: 11px;
   border: 1px solid var(--line);
-  border-bottom-width: 2px;
-  border-radius: 5px;
-  padding: 0 0.4em;
+  border-radius: 6px;
+  padding: 0.05em 0.45em;
   color: var(--muted);
   background: var(--paper-2);
 }
@@ -279,6 +373,15 @@ html.dark .btn.primary {
   border: 0;
 }
 
+/* thin wide display title, as on an instrument panel */
+.instrument {
+  font-family: var(--display);
+  font-weight: 300;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  line-height: 0.98;
+}
+
 /* ───────────────────────── SVG scene styles ───────────────────────── */
 .scene-svg {
   width: 100%;
@@ -289,7 +392,7 @@ html.dark .btn.primary {
 }
 
 .scene-svg text {
-  font-family: var(--font);
+  font-family: var(--mono);
 }
 
 .wire-outer {
@@ -300,12 +403,16 @@ html.dark .btn.primary {
   stroke-linejoin: round;
 }
 
+html.dark .wire-outer {
+  stroke: #050506;
+}
+
 .wire-inner {
   fill: none;
   stroke-width: 3.5;
   stroke-linecap: round;
   stroke-linejoin: round;
-  transition: stroke 0.35s;
+  transition: stroke 0.45s var(--ease-out);
 }
 
 .ink-stroke {
@@ -329,11 +436,34 @@ html.dark .btn.primary {
   transition: opacity 0.2s;
 }
 
+/* route changes: a short lift-and-fade (steps inside a lesson keep the page mounted) */
+.page-enter-active,
+.page-leave-active {
+  transition: opacity 0.35s var(--ease-out), transform 0.45s var(--ease-out), filter 0.35s;
+}
+.page-enter-from {
+  opacity: 0;
+  transform: translateY(18px) scale(0.995);
+  filter: blur(4px);
+}
+.page-leave-to {
+  opacity: 0;
+  transform: translateY(-10px);
+  filter: blur(4px);
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .page-enter-from,
+  .page-leave-to {
+    transform: none;
+    filter: none;
+  }
+
   *,
   *::before,
   *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
   }
 }

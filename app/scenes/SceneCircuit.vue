@@ -125,7 +125,7 @@ onBeforeUnmount(() => {
   gsap.killTweensOf(heat)
 })
 
-const hot = (base: string) => `color-mix(in oklab, #ff4a1f ${Math.round(heat.h * 88)}%, ${base})`
+const hot = (base: string) => `color-mix(in oklab, var(--accent) ${Math.round(heat.h * 88)}%, ${base})`
 const BARE = 'color-mix(in oklab, var(--faint) 55%, var(--paper-3))'
 
 const sp = (a: number) => flowSpeed(a, 6, 220)
@@ -257,7 +257,6 @@ const metrics = computed(() => [
         >
           <rect x="-48" y="-22" width="96" height="44" rx="12" class="hit-rect" />
           <rect x="-48" y="-22" width="96" height="44" rx="12" class="hover-ring" />
-          <rect x="-38" y="-9" width="76" height="22" rx="4" class="fuse-shadow" />
           <rect x="-27" y="-9" width="54" height="18" rx="4" class="glass" />
           <path v-if="!blown" d="M-26 0 C-18 -6 -12 6 -4 0 S10 -6 26 0" class="element" />
           <g v-else>
@@ -396,12 +395,14 @@ const metrics = computed(() => [
 
 <style scoped>
 .bat-glow {
-  fill: #ff5a2a;
+  fill: var(--accent);
+  filter: url(#cs-glow);
   pointer-events: none;
 }
 .wire-glow {
   fill: none;
-  stroke: #ff6a2a;
+  stroke: var(--accent);
+  filter: url(#cs-glow);
   stroke-width: 20;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -437,14 +438,11 @@ const metrics = computed(() => [
   stroke-width: 2.4;
   stroke-linecap: round;
 }
-.fuse-shadow {
-  fill: var(--ink);
-  transform: translate(2px, 3px);
-}
 .glass {
   fill: color-mix(in oklab, var(--sky) 45%, var(--paper-3));
   stroke: var(--ink);
   stroke-width: 2;
+  filter: url(#cs-lift);
 }
 .glass-shine {
   stroke: #fff;
@@ -459,26 +457,31 @@ const metrics = computed(() => [
   stroke-linecap: round;
 }
 .blown .glass {
-  fill: color-mix(in oklab, #5d5750 35%, var(--paper-3));
+  fill: color-mix(in oklab, var(--faint) 45%, var(--paper-3));
 }
 .soot {
-  fill: #3a332c;
-  opacity: 0.35;
+  fill: #121214;
+  opacity: 0.45;
 }
 .bead {
   fill: var(--ink-2);
 }
 .cap {
-  fill: #b9b1a5;
+  fill: url(#cs-metal);
   stroke: var(--ink);
   stroke-width: 2;
+  filter: url(#cs-lift);
 }
 .flash {
-  fill: #fff6c8;
+  fill: var(--amber);
+  filter: url(#cs-glow);
   pointer-events: none;
 }
+.sparks {
+  filter: url(#cs-glow);
+}
 .sparks line {
-  stroke: #ffb52e;
+  stroke: var(--amber);
   stroke-width: 2.5;
   stroke-linecap: round;
 }
@@ -496,7 +499,7 @@ const metrics = computed(() => [
 }
 .squiggle {
   fill: none;
-  stroke: #ff6a3a;
+  stroke: var(--rose-ink);
   stroke-width: 2.2;
   stroke-linecap: round;
   animation: rise 1.4s ease-in-out infinite;

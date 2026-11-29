@@ -19,54 +19,46 @@ const width = computed(() => {
 })
 const height = computed(() => props.size * 2.1)
 
-const fills: Record<string, string> = {
-  paper: 'var(--paper-3)',
-  amber: 'var(--amber-soft)',
-  green: 'var(--pcb)',
-  rose: 'var(--rose)',
-  sky: 'var(--sky)',
-  ink: 'var(--ink)',
+/** fill · 1px tone-matched border · text colour */
+const tones: Record<string, { fill: string; border: string; text: string }> = {
+  paper: { fill: 'var(--paper-3)', border: 'var(--line)', text: 'var(--ink)' },
+  amber: {
+    fill: 'var(--amber-soft)',
+    border: 'color-mix(in oklab, var(--amber) 45%, var(--amber-soft))',
+    text: 'var(--ink)',
+  },
+  green: { fill: 'var(--pcb)', border: 'color-mix(in oklab, var(--pcb-ink) 30%, var(--pcb))', text: 'var(--pcb-ink)' },
+  rose: { fill: 'var(--rose)', border: 'color-mix(in oklab, var(--rose-ink) 30%, var(--rose))', text: 'var(--rose-ink)' },
+  sky: { fill: 'var(--sky)', border: 'color-mix(in oklab, var(--sky-ink) 30%, var(--sky))', text: 'var(--sky-ink)' },
+  ink: { fill: 'var(--ink)', border: 'var(--ink)', text: 'var(--paper)' },
 }
+const t = computed(() => tones[props.tone] ?? tones.paper!)
 </script>
 
 <template>
   <g class="pill" :transform="`translate(${x} ${y})`">
-    <rect
-      v-if="shadow"
-      :x="-width / 2 + 2"
-      :y="-height / 2 + 2.5"
-      :width="width"
-      :height="height"
-      :rx="height / 2"
-      class="shadow"
-    />
     <rect
       :x="-width / 2"
       :y="-height / 2"
       :width="width"
       :height="height"
       :rx="height / 2"
-      :style="{ fill: fills[tone] }"
+      :style="{ fill: t.fill, stroke: t.border }"
       class="body"
+      :class="{ lifted: shadow }"
     />
-    <text
-      :y="size * 0.36"
-      text-anchor="middle"
-      :font-size="size"
-      font-weight="700"
-      :style="{ fill: tone === 'ink' ? 'var(--paper)' : 'var(--ink)' }"
-    >
+    <text :y="size * 0.36" text-anchor="middle" :font-size="size" font-weight="700" :style="{ fill: t.text }">
       <tspan v-if="icon">{{ icon }} </tspan>{{ text }}
     </text>
   </g>
 </template>
 
 <style scoped>
-.shadow {
-  fill: var(--ink);
-}
 .body {
-  stroke: var(--ink);
-  stroke-width: 1.6;
+  stroke-width: 1;
+  transition: fill 0.25s, stroke 0.25s;
+}
+.lifted {
+  filter: url(#cs-lift-sm);
 }
 </style>

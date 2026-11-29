@@ -124,26 +124,31 @@ function onLeave(el: Element, done: () => void) {
   position: fixed;
   inset: 0;
   z-index: 60;
-  background: rgba(29, 27, 24, 0.35);
   display: flex;
   justify-content: center;
   align-items: flex-start;
   padding-top: 12vh;
+  background: rgba(8, 8, 10, 0.32);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
 }
 .box {
-  width: min(560px, calc(100vw - 24px));
-  background: var(--paper-2);
-  border: 1.5px solid var(--ink);
-  border-radius: var(--r-lg);
-  box-shadow: var(--shadow-hard);
+  width: min(600px, calc(100vw - 24px));
   overflow: hidden;
+  border: 1px solid var(--glass-border);
+  border-radius: 26px;
+  background: var(--glass-strong);
+  backdrop-filter: blur(28px) saturate(1.6);
+  -webkit-backdrop-filter: blur(28px) saturate(1.6);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.12) inset, var(--shadow-hard);
 }
 .field {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 12px 14px;
-  border-bottom: 1.5px solid var(--line-soft);
+  gap: 12px;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--line-soft);
+  color: var(--muted);
 }
 input {
   flex: 1;
@@ -151,14 +156,14 @@ input {
   outline: 0;
   background: transparent;
   font: inherit;
-  font-size: 15px;
+  font-size: 17px;
   color: var(--ink);
 }
 ul {
   list-style: none;
   margin: 0;
-  padding: 6px;
-  max-height: 50vh;
+  padding: 8px;
+  max-height: 52vh;
   overflow-y: auto;
 }
 li button {
@@ -166,29 +171,32 @@ li button {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 1px;
-  padding: 8px 10px;
+  gap: 2px;
+  padding: 10px 12px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 14px;
   background: transparent;
   cursor: pointer;
   text-align: left;
+  transition: background 0.15s;
 }
 li button.active {
-  background: var(--pcb);
+  background: var(--ink);
+  color: var(--paper);
 }
-html.dark li button.active {
-  color: var(--pcb-ink);
+li button.active .s {
+  color: color-mix(in oklab, var(--paper) 70%, transparent);
 }
 .t {
-  font-weight: 700;
+  font-weight: 650;
 }
 .s {
-  font-size: 11.5px;
+  font-family: var(--mono);
+  font-size: 11px;
   color: var(--muted);
 }
 .empty {
-  padding: 14px;
+  padding: 16px;
   color: var(--muted);
 }
 </style>

@@ -170,7 +170,7 @@ const twoSig = (v: number) => {
 .card {
   fill: var(--paper-3);
   stroke: var(--line);
-  stroke-width: 1.5;
+  stroke-width: 1;
   opacity: 0.92;
 }
 .grid {
@@ -207,6 +207,6 @@ const twoSig = (v: number) => {
   transition: cx 0.4s, cy 0.4s;
 }
 .op.dead {
-  fill: #5d5750;
+  fill: var(--faint);
 }
 </style>

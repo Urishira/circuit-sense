@@ -34,7 +34,7 @@ const pillW = (text: string, size: number) => text.length * size * 0.61 + size *
 
 /* ═════════════════════════ units ═════════════════════════ */
 const CARDS = computed(() => [
-  { key: 'V', name: tr('Voltage', 'Voltaje'), sym: 'V', unit: tr('volt (V)', 'voltio (V)'), desc: tr('the push', 'el empuje'), tone: 'amber' as const, fill: 'var(--amber)', x: 45, y: 45 },
+  { key: 'V', name: tr('Voltage', 'Voltaje'), sym: 'V', unit: tr('volt (V)', 'voltio (V)'), desc: tr('the push', 'el empuje'), tone: 'amber' as const, fill: 'var(--amber-soft)', x: 45, y: 45 },
   { key: 'I', name: tr('Current', 'Corriente'), sym: 'I', unit: tr('ampere (A)', 'amperio (A)'), desc: tr('the flow', 'el flujo'), tone: 'sky' as const, fill: 'var(--sky)', x: 415, y: 45 },
   { key: 'R', name: tr('Resistance', 'Resistencia'), sym: 'R', unit: tr('ohm (Ω)', 'ohmio (Ω)'), desc: tr('opposition', 'oposición'), tone: 'rose' as const, fill: 'var(--rose)', x: 45, y: 245 },
   { key: 'P', name: tr('Power', 'Potencia'), sym: 'P', unit: tr('watt (W)', 'vatio (W)'), desc: tr('energy per second', 'energía por segundo'), tone: 'green' as const, fill: 'var(--pcb)', x: 415, y: 245 },
@@ -285,7 +285,6 @@ const snap2 = (v: number) => Number(v.toPrecision(2))
           @pointerenter="hover = c.key"
           @pointerleave="hover = null"
         >
-          <rect x="3" y="4" width="340" height="170" rx="14" class="card-shadow" />
           <rect width="340" height="170" rx="14" class="card-body" />
           <circle cx="62" cy="85" r="36" class="badge" :style="{ fill: c.fill }" />
           <text x="62" y="97" text-anchor="middle" font-size="34" font-weight="800" class="ink">{{ c.sym }}</text>
@@ -546,7 +545,6 @@ const snap2 = (v: number) => Number(v.toPrecision(2))
         <Transition v-bind="fx">
           <g v-if="s.extras">
             <g v-for="(ex, i) in ['junction', 'crossing', 'ground']" :key="ex" :transform="`translate(${50 + i * 240} 346)`">
-              <rect x="2" y="3" width="220" height="92" rx="12" class="card-shadow" />
               <rect width="220" height="92" rx="12" class="card-body" />
               <text x="110" y="20" text-anchor="middle" font-size="12" font-weight="800" class="ink">
                 {{ ex === 'junction' ? tr('junction dot', 'punto de unión') : ex === 'crossing' ? tr('crossing', 'cruce') : tr('ground', 'tierra') }}
@@ -601,18 +599,15 @@ const snap2 = (v: number) => Number(v.toPrecision(2))
   fill: var(--copper);
 }
 /* cards */
-.card-shadow {
-  fill: var(--ink);
-}
 .card-body {
   fill: var(--paper-3);
-  stroke: var(--ink);
-  stroke-width: 1.8;
+  stroke: var(--line);
+  stroke-width: 1;
   transition: stroke 0.2s;
 }
 .card.hl .card-body {
-  stroke: var(--copper);
-  stroke-width: 3;
+  stroke: var(--accent);
+  stroke-width: 2;
 }
 .badge {
   stroke: var(--ink);
@@ -651,7 +646,7 @@ const snap2 = (v: number) => Number(v.toPrecision(2))
   stroke-width: 2;
 }
 .bulb-base {
-  fill: #b9b1a5;
+  fill: url(#cs-metal);
   stroke: var(--ink);
   stroke-width: 2;
 }

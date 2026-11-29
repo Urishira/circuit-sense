@@ -823,7 +823,7 @@ const seriesParallel: Lesson = {
       short: 'Voltage split',
       title: 'The voltage is shared',
       tag: 'technique',
-      body: 'Wire colour now shows voltage: <b style="color:var(--v-high)">green = high</b>, <b style="color:var(--v-zero)">grey = 0 V</b>. It drops in two equal steps, <b>3 V across each bulb</b>.<br><br>Add up the drops around the loop and you get back the battery voltage. This is <b class="term">Kirchhoff\'s voltage law</b>.',
+      body: 'Wire colour now shows voltage: <b style="color:var(--v-high)">orange = high</b>, <b style="color:var(--v-zero)">grey = 0 V</b>. It drops in two equal steps, <b>3 V across each bulb</b>.<br><br>Add up the drops around the loop and you get back the battery voltage. This is <b class="term">Kirchhoff\'s voltage law</b>.',
       changes: ['+ Voltage-coloured wires', '+ 3 V across each bulb'],
       state: { mode: 'series', voltDrops: true },
     },
@@ -893,7 +893,7 @@ const divider: Lesson = {
       short: 'Two in series',
       title: 'Two resistors in series',
       tag: 'concept',
-      body: 'Stack two resistors, R₁ on top and R₂ below, across a 9 V battery. As you saw in series circuits, the voltage <b>drops in steps</b> across them.<br><br>The wires show it: bright green at the top (9 V), grey at the bottom (0 V).',
+      body: 'Stack two resistors, R₁ on top and R₂ below, across a 9 V battery. As you saw in series circuits, the voltage <b>drops in steps</b> across them.<br><br>The wires show it: bright orange at the top (9 V), grey at the bottom (0 V).',
       state: { R1: 1000, R2: 1000 },
     },
     {
@@ -1326,7 +1326,7 @@ const logic: Lesson = {
       short: 'Levels',
       title: 'High and low',
       tag: 'concept',
-      body: 'Digital circuits only care whether a wire is <b>high</b> (near 5 V or 3.3 V) or <b>low</b> (near 0 V). We call those <b>1</b> and <b>0</b>.<br><br>Toggle the input switch: the wire turns green (1) or grey (0). Anything in between is a forbidden zone that gates try hard to avoid.',
+      body: 'Digital circuits only care whether a wire is <b>high</b> (near 5 V or 3.3 V) or <b>low</b> (near 0 V). We call those <b>1</b> and <b>0</b>.<br><br>Toggle the input switch: the wire turns orange (1) or grey (0). Anything in between is a forbidden zone that gates try hard to avoid.',
       state: { gate: 'BUF', a: 1, b: 0, levels: true },
     },
     {

@@ -78,6 +78,7 @@ watch(
   <g class="flow" :class="[kind === 'water' ? 'water' : flow, { thin, hidden: !visible }]" aria-hidden="true">
     <path ref="pathEl" :d="d" fill="none" stroke="none" />
     <g v-for="i in count" :key="i" :ref="(el) => (dots[i - 1] = el as SVGGElement)">
+      <circle :r="(thin ? r * 0.72 : r) * 2.2" class="halo" />
       <circle :r="thin ? r * 0.72 : r" class="dot" />
       <path v-if="kind === 'charge' && flow === 'conventional' && !thin" d="M-2.4 0H2.4M0 -2.4V2.4" class="plus" />
     </g>
@@ -91,20 +92,40 @@ watch(
 .flow.hidden {
   opacity: 0;
 }
+/* electrons: orange energy; a thin ink rim on paper, a glow in the night lab */
 .dot {
   fill: var(--amber);
   stroke: var(--ink);
-  stroke-width: 1.4;
+  stroke-width: 1.1;
+  transition: fill 0.3s;
 }
+html.dark .dot {
+  stroke: none;
+}
+/* a soft halo circle instead of a blur filter per dot: scenes can have hundreds of electrons */
+.halo {
+  display: none;
+  fill: var(--amber);
+  opacity: 0.2;
+}
+html.dark .halo {
+  display: block;
+}
+html.dark .water .halo,
+html.dark .conventional .halo {
+  display: none;
+}
+/* conventional current must never be mistaken for electrons: blue + a plus sign */
 .conventional .dot {
-  fill: #f08a5d;
+  fill: var(--sky-ink);
 }
 .water .dot {
   fill: #6fb3e8;
   stroke-width: 1;
 }
 .plus {
-  stroke: var(--ink);
+  /* light on the dark-blue dot (paper), dark on the light-blue dot (night) */
+  stroke: var(--paper);
   stroke-width: 1.3;
   stroke-linecap: round;
 }

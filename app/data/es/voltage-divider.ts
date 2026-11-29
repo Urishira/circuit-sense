@@ -13,7 +13,7 @@ const lesson: LessonText = {
     {
       short: 'Dos en serie',
       title: 'Dos resistores en serie',
-      body: 'Apila dos resistores, R₁ arriba y R₂ abajo, conectados a una batería de 9 V. Como viste en los circuitos en serie, el voltaje <b>baja por escalones</b> a través de ellos.<br><br>Los cables lo muestran: verde brillante arriba (9 V), gris abajo (0 V).',
+      body: 'Apila dos resistores, R₁ arriba y R₂ abajo, conectados a una batería de 9 V. Como viste en los circuitos en serie, el voltaje <b>baja por escalones</b> a través de ellos.<br><br>Los cables lo muestran: naranja brillante arriba (9 V), gris abajo (0 V).',
     },
     {
       short: 'La toma',

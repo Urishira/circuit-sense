@@ -74,7 +74,6 @@ const metrics = computed(() => [
 
     <!-- motor -->
     <g class="motor">
-      <circle cx="443" cy="123" r="31" class="m-shadow" />
       <circle cx="440" cy="120" r="31" class="m-body" />
       <g ref="rotor">
         <path d="M440 96 L446 120 L440 144 L434 120 Z" class="blade" />
@@ -86,7 +85,6 @@ const metrics = computed(() => [
 
     <!-- NPN transistor -->
     <g class="npn">
-      <circle cx="423" cy="263" r="42" class="t-shadow" />
       <circle cx="420" cy="260" r="42" class="t-body" :class="status" />
       <line x1="400" y1="236" x2="400" y2="284" class="t-bar" />
       <line x1="378" y1="260" x2="400" y2="260" class="t-lead" />
@@ -137,14 +135,11 @@ const metrics = computed(() => [
 </template>
 
 <style scoped>
-.m-shadow,
-.t-shadow {
-  fill: var(--ink);
-}
 .m-body {
   fill: var(--sky);
   stroke: var(--ink);
   stroke-width: 2.2;
+  filter: url(#cs-lift);
 }
 .blade {
   fill: var(--paper-3);
@@ -164,6 +159,7 @@ const metrics = computed(() => [
   stroke: var(--ink);
   stroke-width: 2.2;
   transition: fill 0.3s;
+  filter: url(#cs-lift);
 }
 .t-body.active {
   fill: var(--amber-soft);
@@ -188,7 +184,7 @@ const metrics = computed(() => [
 .card {
   fill: var(--paper-3);
   stroke: var(--line);
-  stroke-width: 1.5;
+  stroke-width: 1;
 }
 .axis {
   fill: none;

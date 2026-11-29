@@ -24,15 +24,21 @@ const bodyFill = computed(() =>
       <path d="M0 -26 q 5 -8 0 -16 q -5 -8 0 -16" />
       <path d="M14 -26 q 5 -8 0 -16 q -5 -8 0 -16" />
     </g>
-    <path
-      d="M-30 -14 Q-36 -14 -36 -7 L-36 7 Q-36 14 -30 14 L-22 14 Q-18 10 -14 10 L14 10 Q18 10 22 14 L30 14 Q36 14 36 7 L36 -7 Q36 -14 30 -14 L22 -14 Q18 -10 14 -10 L-14 -10 Q-18 -10 -22 -14 Z"
-      class="shadow"
-    />
-    <path
-      d="M-30 -14 Q-36 -14 -36 -7 L-36 7 Q-36 14 -30 14 L-22 14 Q-18 10 -14 10 L14 10 Q18 10 22 14 L30 14 Q36 14 36 7 L36 -7 Q36 -14 30 -14 L22 -14 Q18 -10 14 -10 L-14 -10 Q-18 -10 -22 -14 Z"
-      class="body"
-      :style="{ fill: bodyFill }"
-    />
+    <!-- metal leads -->
+    <rect x="-50" y="-2.5" width="15" height="5" rx="1.5" class="leg" />
+    <rect x="35" y="-2.5" width="15" height="5" rx="1.5" class="leg" />
+    <!-- ceramic body: soft lift; glows when it runs hot -->
+    <g class="lifted">
+      <path
+        d="M-30 -14 Q-36 -14 -36 -7 L-36 7 Q-36 14 -30 14 L-22 14 Q-18 10 -14 10 L14 10 Q18 10 22 14 L30 14 Q36 14 36 7 L36 -7 Q36 -14 30 -14 L22 -14 Q18 -10 14 -10 L-14 -10 Q-18 -10 -22 -14 Z"
+        class="body"
+        :class="{ hot: heat > 0.5 }"
+        :style="{ fill: bodyFill }"
+      />
+    </g>
+    <!-- engraved shading along the underside, glaze highlight on top (both under the bands) -->
+    <path d="M-36 3 V7 Q-36 14 -30 14 H-22 Q-18 10 -14 10 H14 Q18 10 22 14 H30 Q36 14 36 7 V3 Z" class="hatch" />
+    <rect x="-33" y="-9" width="66" height="6" rx="3" class="glaze" />
     <rect x="-27" y="-13" width="6" height="26" :style="{ fill: colors[0] }" class="band" />
     <rect x="-13" y="-10" width="6" height="20" :style="{ fill: colors[1] }" class="band" />
     <rect x="-2" y="-10" width="6" height="20" :style="{ fill: colors[2] }" class="band" />
@@ -44,14 +50,36 @@ const bodyFill = computed(() =>
 </template>
 
 <style scoped>
-.shadow {
-  fill: var(--ink);
-  transform: translate(2px, 3px);
+.leg {
+  fill: url(#cs-metal);
+  stroke: var(--part-edge, var(--ink));
+  stroke-width: 1.2;
+}
+.lifted {
+  filter: url(#cs-lift);
 }
 .body {
-  stroke: var(--ink);
+  stroke: var(--part-edge, var(--ink));
   stroke-width: 2;
   transition: fill 0.4s;
+}
+.body.hot {
+  filter: url(#cs-glow);
+}
+.hatch {
+  fill: url(#cs-hatch);
+  opacity: 0.45;
+  pointer-events: none;
+}
+/* in the dark theme the hatch is light and would read as a highlight on the beige ceramic,
+   so the underside is shaded with a plain soft shadow instead */
+html.dark .hatch {
+  fill: #000;
+  opacity: 0.16;
+}
+.glaze {
+  fill: url(#cs-glass);
+  pointer-events: none;
 }
 .band {
   stroke: rgba(0, 0, 0, 0.25);
@@ -63,7 +91,7 @@ const bodyFill = computed(() =>
 }
 .heat-waves path {
   fill: none;
-  stroke: #ff6a3a;
+  stroke: var(--accent);
   stroke-width: 2;
   stroke-linecap: round;
   opacity: 0.8;

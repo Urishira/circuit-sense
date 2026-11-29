@@ -13,7 +13,7 @@ const lesson: LessonText = {
     {
       short: 'Niveles',
       title: 'Alto y bajo',
-      body: 'A los circuitos digitales solo les importa si un cable está en <b>alto</b> (cerca de 5 V o 3.3 V) o en <b>bajo</b> (cerca de 0 V). A eso le llamamos <b>1</b> y <b>0</b>.<br><br>Cambia el interruptor de entrada: el cable se pone verde (1) o gris (0). Todo lo que queda en medio es una zona prohibida que las compuertas intentan evitar a toda costa.',
+      body: 'A los circuitos digitales solo les importa si un cable está en <b>alto</b> (cerca de 5 V o 3.3 V) o en <b>bajo</b> (cerca de 0 V). A eso le llamamos <b>1</b> y <b>0</b>.<br><br>Cambia el interruptor de entrada: el cable se pone naranja (1) o gris (0). Todo lo que queda en medio es una zona prohibida que las compuertas intentan evitar a toda costa.',
     },
     {
       short: 'NOT',

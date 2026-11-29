@@ -194,7 +194,7 @@ const resOptions = [4700, 10000, 22000, 47000]
   fill: color-mix(in oklab, var(--pcb) 25%, transparent);
 }
 .contact {
-  fill: #b9b1a5;
+  fill: url(#cs-metal);
   stroke: var(--ink);
   stroke-width: 2;
 }
@@ -219,7 +219,7 @@ const resOptions = [4700, 10000, 22000, 47000]
 .card {
   fill: var(--paper-3);
   stroke: var(--line);
-  stroke-width: 1.5;
+  stroke-width: 1;
 }
 .axis {
   fill: none;

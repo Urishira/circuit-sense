@@ -13,14 +13,17 @@ const botSign = computed(() => (props.charge >= 0 ? '−' : '+'))
 </script>
 
 <template>
-  <g class="cap" :transform="`translate(${x} ${y})`">
-    <line x1="0" y1="-50" x2="0" y2="-12" class="lead" />
-    <line x1="0" y1="12" x2="0" y2="50" class="lead" />
-    <rect x="-38" y="-22" width="76" height="12" rx="3" class="shadow" />
-    <rect x="-38" y="12" width="76" height="12" rx="3" class="shadow" />
-    <rect x="-40" y="-24" width="80" height="12" rx="3" class="plate top" />
-    <rect x="-40" y="12" width="80" height="12" rx="3" class="plate bot" />
+  <g class="cap" :class="{ charged: shown > 0 }" :transform="`translate(${x} ${y})`">
+    <!-- metal leads (rects, so the brushed gradient has a box to live in) -->
+    <rect x="-3" y="-50" width="6" height="38" class="lead" />
+    <rect x="-3" y="12" width="6" height="38" class="lead" />
+    <g class="plates">
+      <rect x="-40" y="-24" width="80" height="12" rx="3" class="plate top" />
+      <rect x="-40" y="12" width="80" height="12" rx="3" class="plate bot" />
+    </g>
+    <!-- dielectric: a tinted gap with an engraved stipple -->
     <rect x="-40" y="-12" width="80" height="24" class="gap" />
+    <rect x="-40" y="-12" width="80" height="24" class="gap-dots" />
     <g font-size="13" font-weight="800">
       <text
         v-for="i in N"
@@ -47,21 +50,29 @@ const botSign = computed(() => (props.charge >= 0 ? '−' : '+'))
 
 <style scoped>
 .lead {
-  stroke: var(--ink);
-  stroke-width: 6;
+  fill: url(#cs-metal-h);
+  stroke: var(--part-edge, var(--ink));
+  stroke-width: 1.2;
 }
-.shadow {
-  fill: var(--ink);
-  transform: translate(2px, 3px);
+.plates {
+  filter: url(#cs-lift);
 }
 .plate {
-  fill: #b9b1a5;
-  stroke: var(--ink);
+  fill: url(#cs-metal);
+  stroke: var(--part-edge, var(--ink));
   stroke-width: 2;
+  transition: stroke 0.3s;
 }
 .gap {
   fill: var(--sky);
   opacity: 0.5;
+}
+.gap-dots {
+  fill: url(#cs-dots);
+  opacity: 0.6;
+}
+html.dark .gap-dots {
+  opacity: 0.35;
 }
 .sign {
   opacity: 0;
@@ -75,6 +86,10 @@ const botSign = computed(() => (props.charge >= 0 ? '−' : '+'))
 }
 .neg {
   fill: var(--sky-ink);
+}
+/* stored energy: the plates pick up an orange rim in the night lab */
+html.dark .charged .plate {
+  stroke: var(--accent);
 }
 .label {
   fill: var(--ink);

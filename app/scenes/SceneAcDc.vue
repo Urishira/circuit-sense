@@ -82,7 +82,6 @@ const sourceOptions = computed(() => [
 
     <CircuitBattery v-if="s.source === 'dc'" :x="130" :y="230" :volts="VDC" />
     <g v-else class="gen">
-      <rect x="92" y="190" width="80" height="80" rx="14" class="gen-shadow" />
       <rect x="88" y="186" width="84" height="88" rx="14" class="gen-body" />
       <circle cx="130" cy="230" r="28" class="gen-face" />
       <g ref="rotor">
@@ -141,14 +140,11 @@ const sourceOptions = computed(() => [
 </template>
 
 <style scoped>
-.gen-shadow {
-  fill: var(--ink);
-  transform: translate(3px, 4px);
-}
 .gen-body {
   fill: var(--sky);
   stroke: var(--ink);
   stroke-width: 2;
+  filter: url(#cs-lift);
 }
 .gen-face {
   fill: var(--paper-3);
@@ -174,39 +170,40 @@ const sourceOptions = computed(() => [
   fill: var(--ink);
 }
 .bezel {
-  fill: #2b2722;
-  stroke: var(--ink);
-  stroke-width: 2;
+  fill: #18191c;
+  stroke: var(--line);
+  stroke-width: 1;
+  filter: url(#cs-lift);
 }
 .screen {
-  fill: #0f1d14;
+  fill: #0b0c0e;
 }
 .grat line {
-  stroke: #2f5a3b;
+  stroke: rgba(255, 255, 255, 0.07);
   stroke-width: 1;
 }
 .zero {
-  stroke: #4f8a5e;
+  stroke: rgba(255, 255, 255, 0.24);
   stroke-width: 1.5;
 }
 .trace {
   fill: none;
-  stroke: #7dff9a;
+  stroke: var(--accent);
   stroke-width: 2.6;
   stroke-linejoin: round;
-  filter: drop-shadow(0 0 4px #4dff7a);
+  filter: drop-shadow(0 0 4px var(--accent-glow));
 }
 .rms-band {
-  fill: #7dff9a;
+  fill: var(--accent);
   opacity: 0.12;
 }
 .peak {
-  stroke: #f2c14e;
+  stroke: #ffb648;
   stroke-dasharray: 4 4;
 }
 .scope-t {
   font-size: 10.5px;
-  fill: #b7f5c4;
+  fill: #d2d1cd;
 }
 .scope-label {
   font-size: 11px;

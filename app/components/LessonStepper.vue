@@ -65,20 +65,25 @@ watch(locale, () => nextTick(() => moveBar(false)))
 
 <style scoped>
 .stepper {
-  padding: 12px 16px 10px;
+  padding: 16px 18px 12px;
 }
 .head {
   display: flex;
   justify-content: space-between;
+  align-items: baseline;
   font-size: 12px;
   color: var(--muted);
+}
+.count {
+  font-family: var(--mono);
+  font-size: 11px;
 }
 .track {
   position: relative;
   display: flex;
   justify-content: space-between;
   gap: 4px;
-  padding: 10px 2px 4px;
+  padding: 12px 2px 4px;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -86,16 +91,18 @@ watch(locale, () => nextTick(() => moveBar(false)))
   position: absolute;
   left: 20px;
   right: 20px;
-  top: 25px;
+  top: 28px;
   height: 2px;
-  background: var(--line);
+  border-radius: 1px;
+  background: var(--line-soft);
 }
 .bar {
   position: absolute;
-  top: 24px;
+  top: 27px;
   height: 4px;
   border-radius: 2px;
-  background: var(--ink);
+  background: var(--accent);
+  box-shadow: 0 0 12px var(--accent-glow);
   left: 0;
   width: 0;
 }
@@ -104,46 +111,51 @@ watch(locale, () => nextTick(() => moveBar(false)))
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   min-width: 58px;
   text-decoration: none;
   color: var(--muted);
   font-size: 11px;
   text-align: center;
   line-height: 1.25;
+  transition: color 0.25s;
 }
 .n {
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  border: 1.5px solid var(--line);
+  width: 32px;
+  height: 32px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
   background: var(--paper-3);
+  font-family: var(--mono);
   font-weight: 700;
   font-size: 12px;
-  transition: background 0.3s, border-color 0.3s;
+  transition: background 0.3s, border-color 0.3s, box-shadow 0.3s, color 0.3s;
+}
+html.dark .n {
+  background: #1d1f23;
+  border-color: #30333a;
+}
+.step:hover {
+  color: var(--ink);
 }
 .step:hover .n {
   border-color: var(--ink);
 }
 .step.done .n {
-  background: var(--pcb-soft);
+  background: var(--ink);
   border-color: var(--ink);
-  color: var(--ink);
+  color: var(--paper);
 }
 .step.active {
   color: var(--ink);
-  font-weight: 700;
+  font-weight: 650;
 }
 .step.active .n {
-  background: var(--pcb);
-  border-color: var(--ink);
-  box-shadow: 1.5px 2px 0 var(--ink);
-  color: var(--ink);
-}
-html.dark .step.active .n,
-html.dark .step.done .n {
-  color: var(--pcb-ink);
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--accent) 22%, transparent), 0 0 18px -2px var(--accent-glow);
 }
 </style>

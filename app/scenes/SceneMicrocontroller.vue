@@ -362,7 +362,6 @@ const metrics = computed(() => {
       @keydown.enter.space.prevent="s.pressed = !s.pressed"
     >
       <path d="M380 240 H394 M446 240 H460" class="lead" />
-      <rect x="397" y="229" width="52" height="28" rx="5" class="pb-shadow" />
       <rect x="394" y="226" width="52" height="28" rx="5" class="pb-body" />
       <circle cx="399" cy="231" r="2" class="pb-dot" />
       <circle cx="441" cy="231" r="2" class="pb-dot" />
@@ -387,7 +386,6 @@ const metrics = computed(() => {
       @keydown.right.prevent="has('pot') && nudgePot(1)"
     >
       <rect x="370" y="300" width="100" height="64" class="hit" />
-      <rect x="383" y="344" width="80" height="18" rx="5" class="pb-shadow" />
       <rect x="380" y="341" width="80" height="18" rx="5" class="pot-body" />
       <line x1="386" x2="454" y1="350" y2="350" class="pot-track" />
       <path :d="`M${wx - 6} 330 L${wx + 6} 330 L${wx} 341 Z`" class="pot-arrow" />
@@ -397,7 +395,6 @@ const metrics = computed(() => {
 
     <!-- ── the dev board ── -->
     <g class="board">
-      <rect x="44" y="104" width="260" height="320" rx="16" class="b-shadow" />
       <rect x="40" y="100" width="260" height="320" rx="16" class="b-body" />
       <circle cx="60" cy="120" r="6" class="hole" />
       <circle cx="60" cy="400" r="6" class="hole" />
@@ -483,8 +480,7 @@ const metrics = computed(() => {
 
     <!-- ── code panel ── -->
     <g class="code">
-      <rect :x="C.x + 3" :y="C.y + 3" :width="C.w" :height="panelH" rx="10" class="p-shadow" />
-      <rect :x="C.x" :y="C.y" :width="C.w" :height="panelH" rx="10" class="p-body" />
+      <rect :x="C.x" :y="C.y" :width="C.w" :height="panelH" rx="12" class="p-body" />
       <path :d="`M${C.x} ${C.y + 24} H${C.x + C.w}`" class="p-sep" />
       <text :x="C.x + 12" :y="C.y + 16" class="p-title">sketch.ino</text>
       <text :x="C.x + C.w - 12" :y="C.y + 16" text-anchor="end" class="p-status" :class="{ on: s.running }">
@@ -509,8 +505,7 @@ const metrics = computed(() => {
     <!-- ── serial monitor ── -->
     <Transition v-bind="fx">
       <g v-if="prints" class="serial">
-        <rect :x="S.x + 3" :y="S.y + 3" :width="S.w" height="118" rx="10" class="p-shadow" />
-        <rect :x="S.x" :y="S.y" :width="S.w" height="118" rx="10" class="s-body" />
+        <rect :x="S.x" :y="S.y" :width="S.w" height="118" rx="12" class="s-body" />
         <text :x="S.x + 12" :y="S.y + 16" class="s-title">{{ tr('Serial monitor · 9600 baud', 'Monitor serie · 9600 baudios') }}</text>
         <path :d="`M${S.x} ${S.y + 24} H${S.x + S.w}`" class="s-sep" />
         <text v-for="(l, i) in serial" :key="i" :x="S.x + 12" :y="S.y + 42 + i * 17" class="s-line">{{ l }}</text>
@@ -540,18 +535,14 @@ const metrics = computed(() => {
   stroke-width: 3;
   stroke-linecap: round;
 }
-.pb-shadow,
-.p-shadow,
-.b-shadow {
-  fill: var(--ink);
-}
 .pb-body {
-  fill: #3a3631;
+  fill: #1d1e21;
   stroke: var(--ink);
   stroke-width: 2;
+  filter: url(#cs-lift);
 }
 .pb-dot {
-  fill: #8b857d;
+  fill: #8e9096;
 }
 .pb-cap {
   fill: var(--rose);
@@ -581,6 +572,7 @@ const metrics = computed(() => {
   fill: var(--sky);
   stroke: var(--ink);
   stroke-width: 2;
+  filter: url(#cs-lift);
 }
 .pot-track {
   stroke: var(--sky-ink);
@@ -603,6 +595,7 @@ const metrics = computed(() => {
   fill: var(--pcb);
   stroke: var(--ink);
   stroke-width: 2.2;
+  filter: url(#cs-lift);
 }
 .hole {
   fill: var(--scene-bg);
@@ -635,37 +628,37 @@ const metrics = computed(() => {
   stroke-linejoin: round;
 }
 .usb {
-  fill: #b9b3a9;
+  fill: url(#cs-metal);
   stroke: var(--ink);
   stroke-width: 2;
 }
 .usb-slot {
-  fill: #5d5750;
+  fill: #121214;
 }
 .xtal {
-  fill: #cfc9bf;
+  fill: url(#cs-metal);
   stroke: var(--ink);
   stroke-width: 1.5;
 }
 .leg {
-  fill: #b9b3a9;
+  fill: url(#cs-metal);
 }
 .chip-body {
-  fill: #26231f;
+  fill: #1d1e21;
   stroke: #000;
   stroke-width: 1.5;
 }
 .chip-dot {
-  fill: #4a453e;
+  fill: #3a3b40;
 }
 .chip-t {
   font-size: 15px;
   font-weight: 800;
-  fill: #efe6d8;
+  fill: #f3f2ef;
 }
 .chip-s {
   font-size: 8.5px;
-  fill: #b8ae9f;
+  fill: #8e9096;
 }
 .pu-r {
   fill: none;
@@ -679,7 +672,7 @@ const metrics = computed(() => {
   fill: var(--pcb-ink);
 }
 .pad {
-  fill: #d9b45a;
+  fill: url(#cs-metal);
   stroke: var(--ink);
   stroke-width: 1.5;
 }
@@ -693,8 +686,8 @@ const metrics = computed(() => {
 }
 .p-body {
   fill: var(--paper-3);
-  stroke: var(--ink);
-  stroke-width: 2;
+  stroke: var(--line);
+  stroke-width: 1;
 }
 .p-sep,
 .s-sep {
@@ -760,23 +753,23 @@ const metrics = computed(() => {
   fill: var(--muted);
 }
 .s-body {
-  fill: #191713;
-  stroke: var(--ink);
-  stroke-width: 2;
+  fill: #0b0c0e;
+  stroke: var(--line);
+  stroke-width: 1;
 }
 .serial .s-title {
-  fill: #e8dfd0;
+  fill: #d2d1cd;
 }
 .s-sep {
-  stroke: #4a4339;
+  stroke: rgba(255, 255, 255, 0.1);
 }
 .s-line {
   font-size: 11.5px;
   font-weight: 700;
-  fill: #7dff9a;
+  fill: #ffb648;
 }
 .s-line.dim {
-  fill: #8b857d;
+  fill: #8e9096;
   font-weight: 400;
 }
 </style>

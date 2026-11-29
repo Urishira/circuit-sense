@@ -26,7 +26,7 @@ const lesson: LessonText = {
     {
       short: 'Reparto de V',
       title: 'El voltaje se reparte',
-      body: 'Ahora el color del cable muestra el voltaje: <b style="color:var(--v-high)">verde = alto</b>, <b style="color:var(--v-zero)">gris = 0 V</b>. Baja en dos escalones iguales, <b>3 V en cada foco</b>.<br><br>Suma las caídas alrededor del circuito y obtienes de nuevo el voltaje de la batería. Esta es la <b class="term">ley de voltajes de Kirchhoff</b>.',
+      body: 'Ahora el color del cable muestra el voltaje: <b style="color:var(--v-high)">naranja = alto</b>, <b style="color:var(--v-zero)">gris = 0 V</b>. Baja en dos escalones iguales, <b>3 V en cada foco</b>.<br><br>Suma las caídas alrededor del circuito y obtienes de nuevo el voltaje de la batería. Esta es la <b class="term">ley de voltajes de Kirchhoff</b>.',
       changes: ['+ Cables coloreados por voltaje', '+ 3 V en cada foco'],
     },
     {

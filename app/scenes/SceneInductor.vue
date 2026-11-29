@@ -410,7 +410,6 @@ const metrics = computed(() => {
         <CircuitBattery :x="90" :y="275" :volts="RELAY.v" />
         <CircuitSwitch v-if="s.driver === 'switch'" :x="175" :y="180" :closed="s.on" clickable :label="tr('coil switch', 'interruptor')" @toggle="setOn(!s.on)" />
         <g v-else class="npn">
-          <circle cx="178" cy="383" r="22" class="t-shadow" />
           <circle cx="175" cy="380" r="22" class="t-body" :class="{ on: s.on }" />
           <line x1="163" y1="388" x2="187" y2="388" class="t-bar" />
           <path d="M181 388 L195 372" class="t-lead" />
@@ -538,7 +537,7 @@ const metrics = computed(() => {
 .card {
   fill: var(--paper-3);
   stroke: var(--line);
-  stroke-width: 1.5;
+  stroke-width: 1;
 }
 .card-t {
   font-size: 11.5px;
@@ -582,17 +581,19 @@ const metrics = computed(() => {
 .spark-glow {
   fill: var(--amber);
   opacity: 0.45;
+  filter: url(#cs-glow);
 }
 .spark-bolt-o {
   fill: none;
-  stroke: var(--ink);
+  stroke: var(--accent);
+  filter: url(#cs-glow);
   stroke-width: 6;
   stroke-linejoin: round;
   stroke-linecap: round;
 }
 .spark-bolt {
   fill: none;
-  stroke: #fff6c8;
+  stroke: #fff4ea;
   stroke-width: 3;
   stroke-linejoin: round;
   stroke-linecap: round;
@@ -611,19 +612,19 @@ const metrics = computed(() => {
   fill: var(--muted);
 }
 .yoke {
-  fill: #9d958a;
+  fill: url(#cs-metal-h);
   stroke: var(--ink);
   stroke-width: 2;
   stroke-linejoin: round;
 }
 .armature {
-  fill: #b9b1a5;
+  fill: url(#cs-metal);
   stroke: var(--ink);
   stroke-width: 2;
 }
 .contact,
 .pad {
-  fill: #d8d2c8;
+  fill: url(#cs-metal);
   stroke: var(--ink);
   stroke-width: 1.8;
   transition: fill 0.2s;
@@ -637,7 +638,7 @@ const metrics = computed(() => {
   stroke-width: 2;
 }
 .post {
-  fill: #b9b1a5;
+  fill: url(#cs-metal);
   stroke: var(--ink);
   stroke-width: 2;
 }
@@ -660,14 +661,12 @@ const metrics = computed(() => {
   font-weight: 800;
   fill: var(--copper);
 }
-.t-shadow {
-  fill: var(--ink);
-}
 .t-body {
   fill: var(--paper-3);
   stroke: var(--ink);
   stroke-width: 2;
   transition: fill 0.3s;
+  filter: url(#cs-lift);
 }
 .t-body.on {
   fill: var(--pcb);

@@ -20,8 +20,9 @@ watch(
 
 <template>
   <g class="meter" :class="kind" :transform="`translate(${x} ${y})`">
-    <rect x="-56" y="-24" width="116" height="52" rx="10" class="shadow" />
+    <!-- instrument face: near-black in both themes, like a dashboard tile -->
     <rect x="-58" y="-26" width="116" height="52" rx="10" class="body" />
+    <rect x="-56" y="-24" width="112" height="22" rx="8" class="sheen" />
     <circle cx="-38" cy="0" r="12" class="badge" />
     <text x="-38" y="5" text-anchor="middle" font-size="14" font-weight="800" class="badge-t">{{ kind }}</text>
     <text ref="valueEl" x="12" y="5" text-anchor="middle" font-size="14" font-weight="800" class="value">{{ value }}</text>
@@ -30,26 +31,38 @@ watch(
 </template>
 
 <style scoped>
-.shadow {
-  fill: var(--ink);
-  transform: translate(2px, 2px);
+.meter {
+  --meter-badge: var(--accent);
+  --meter-badge-t: #ffffff;
+}
+.meter.V {
+  /* fixed bright green: the screen is dark in both themes */
+  --meter-badge: #7fdca8;
+  --meter-badge-t: #0e0f11;
 }
 .body {
-  stroke: var(--ink);
-  stroke-width: 2;
-  fill: var(--paper-3);
+  fill: #0e0f11;
+  stroke: #2c2e33;
+  stroke-width: 1.5;
+  filter: url(#cs-lift);
+}
+.sheen {
+  fill: url(#cs-glass);
+  opacity: 0.16;
+  pointer-events: none;
 }
 .badge {
-  fill: var(--amber);
-  stroke: var(--ink);
-  stroke-width: 1.6;
+  fill: var(--meter-badge);
 }
-.V .badge {
-  fill: var(--pcb);
+html.dark .badge {
+  filter: url(#cs-glow);
 }
-.badge-t,
+.badge-t {
+  fill: var(--meter-badge-t);
+}
 .value {
-  fill: var(--ink);
+  fill: #f5f4f1;
+  font-variant-numeric: tabular-nums;
 }
 .caption {
   fill: var(--muted);

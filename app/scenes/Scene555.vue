@@ -266,7 +266,6 @@ const dipRight = computed(() => ['VCC', tr('DISCHARGE', 'DESCARGA'), tr('THRESHO
         <circle cx="207" cy="420" r="5" class="node" />
         <!-- trigger button (with its 10 kΩ pull-up) -->
         <g class="trig clickable" role="button" tabindex="0" :aria-label="tr('Press the trigger button', 'Pulsa el botón de disparo')" @click="trigger" @keydown.enter.space.prevent="trigger">
-          <rect x="168" y="375" width="84" height="40" rx="9" class="t-shadow" />
           <rect x="165" y="372" width="84" height="40" rx="9" class="t-body" :class="{ on: timing }" />
           <rect x="161" y="368" width="92" height="48" rx="11" class="hover-ring" />
           <text x="207" y="389" text-anchor="middle" class="t-big">{{ tr('TRIGGER', 'DISPARO') }}</text>
@@ -312,7 +311,6 @@ const dipRight = computed(() => ['VCC', tr('DISCHARGE', 'DESCARGA'), tr('THRESHO
       <line x1="250" y1="107" x2="250" y2="125" class="pin" />
       <line x1="295" y1="107" x2="295" y2="125" class="pin" />
       <line x1="270" y1="330" x2="270" y2="348" class="pin" />
-      <rect x="229" y="129" width="90" height="205" rx="8" class="c-shadow" />
       <rect x="225" y="125" width="90" height="205" rx="8" class="c-body" />
       <text x="270" y="222" text-anchor="middle" class="c-name">NE555</text>
       <text x="270" y="238" text-anchor="middle" class="c-sub">timer</text>
@@ -347,7 +345,6 @@ const dipRight = computed(() => ['VCC', tr('DISCHARGE', 'DESCARGA'), tr('THRESHO
           <rect x="668" :y="144 + i * 50" width="24" height="12" rx="2" class="d-pin" />
           <text x="698" :y="154 + i * 50" class="d-t">{{ 8 - i }} {{ name }}</text>
         </template>
-        <rect x="574" y="124" width="100" height="210" rx="6" class="c-shadow" />
         <rect x="570" y="120" width="100" height="210" rx="6" class="c-body" />
         <path d="M610 120 A10 10 0 0 0 630 120" class="notch" />
         <circle cx="586" cy="140" r="5" class="dot1" />
@@ -428,31 +425,28 @@ const dipRight = computed(() => ['VCC', tr('DISCHARGE', 'DESCARGA'), tr('THRESHO
   fill: var(--ink);
 }
 .pin {
-  stroke: #b9b1a5;
+  stroke: var(--faint);
   stroke-width: 6;
 }
-.c-shadow,
-.t-shadow {
-  fill: var(--ink);
-}
 .c-body {
-  fill: #34302b;
+  fill: #1d1e21;
   stroke: var(--ink);
   stroke-width: 2;
+  filter: url(#cs-lift);
 }
 .c-name {
   font-size: 16px;
   font-weight: 800;
-  fill: #f4ebe0;
+  fill: #f3f2ef;
 }
 .c-sub {
   font-size: 10px;
-  fill: #b9b1a5;
+  fill: #8e9096;
 }
 .pl {
   font-size: 9.5px;
   font-weight: 700;
-  fill: #e8dcc8;
+  fill: #d2d1cd;
 }
 .num {
   font-size: 9px;
@@ -464,6 +458,7 @@ const dipRight = computed(() => ['VCC', tr('DISCHARGE', 'DESCARGA'), tr('THRESHO
   stroke: var(--ink);
   stroke-width: 2;
   transition: fill 0.2s;
+  filter: url(#cs-lift);
 }
 .t-body.on {
   fill: var(--pcb);
@@ -497,7 +492,7 @@ const dipRight = computed(() => ['VCC', tr('DISCHARGE', 'DESCARGA'), tr('THRESHO
 .card {
   fill: var(--paper-3);
   stroke: var(--line);
-  stroke-width: 1.5;
+  stroke-width: 1;
 }
 .h {
   font-size: 10.5px;
@@ -556,7 +551,7 @@ const dipRight = computed(() => ['VCC', tr('DISCHARGE', 'DESCARGA'), tr('THRESHO
   fill: var(--muted);
 }
 .d-pin {
-  fill: #b9b1a5;
+  fill: url(#cs-metal);
   stroke: var(--ink);
   stroke-width: 1.4;
 }
@@ -571,7 +566,7 @@ const dipRight = computed(() => ['VCC', tr('DISCHARGE', 'DESCARGA'), tr('THRESHO
   stroke-width: 1.5;
 }
 .dot1 {
-  fill: #6f6961;
+  fill: #3a3b40;
 }
 .d-note {
   font-size: 11px;

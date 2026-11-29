@@ -33,20 +33,23 @@ watch(
 
 <style scoped>
 .learn {
-  padding: 14px 18px;
+  padding: 18px 22px;
 }
 ul {
   list-style: none;
-  margin: 8px 0 0;
+  margin: 12px 0 0;
   padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
 }
 li {
   display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 13px;
+  gap: 12px;
+  align-items: flex-start;
+  font-size: 14px;
   color: var(--muted);
-  margin: 6px 0;
+  transition: color 0.3s;
 }
 li.done {
   color: var(--ink);
@@ -55,15 +58,17 @@ li.done {
   display: grid;
   place-items: center;
   flex: none;
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  border-radius: 7px;
   border: 1.5px solid var(--line);
-  border-radius: 4px;
-  background: var(--paper-3);
+  color: var(--accent-ink);
+  transition: background 0.3s, border-color 0.3s, box-shadow 0.3s;
 }
 .done .box {
-  background: var(--pcb);
-  border-color: var(--ink);
-  color: var(--ink);
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 12px -2px var(--accent-glow);
 }
 </style>

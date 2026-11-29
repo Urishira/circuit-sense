@@ -31,13 +31,15 @@ const wind = computed(() => `color-mix(in oklab, var(--amber) ${Math.round(Math.
     </template>
     <!-- back halves of the turns -->
     <path v-for="(cx, k) in xs" :key="'b' + k" :d="`M${cx} -22 A7 22 0 0 0 ${cx} 22`" class="back" />
-    <!-- iron core -->
-    <rect :x="-coreH + 2" y="-9" :width="coreH * 2" height="22" rx="3" class="core-shadow" />
+    <!-- iron core (brushed metal, engraved underside) -->
     <rect :x="-coreH" y="-12" :width="coreH * 2" height="24" rx="3" class="core" />
-    <line :x1="-coreH + 6" y1="-5" :x2="coreH - 6" y2="-5" class="core-shine" />
+    <rect :x="-coreH + 1" y="2" :width="coreH * 2 - 2" height="9" rx="2" class="core-hatch" />
+    <rect :x="-coreH + 5" y="-10" :width="coreH * 2 - 10" height="7" rx="3" class="core-shine" />
     <!-- front halves -->
     <path v-for="(cx, k) in xs" :key="'o' + k" :d="`M${cx} -22 A7 22 0 0 1 ${cx} 22`" class="front-outline" />
-    <path v-for="(cx, k) in xs" :key="'f' + k" :d="`M${cx} -22 A7 22 0 0 1 ${cx} 22`" class="front" :style="{ stroke: wind }" />
+    <g class="fronts" :class="{ hot: energy > 0.15 }">
+      <path v-for="(cx, k) in xs" :key="'f' + k" :d="`M${cx} -22 A7 22 0 0 1 ${cx} 22`" class="front" :style="{ stroke: wind }" />
+    </g>
   </g>
 </template>
 
@@ -51,25 +53,34 @@ const wind = computed(() => `color-mix(in oklab, var(--amber) ${Math.round(Math.
   stroke-width: 3;
   opacity: 0.45;
 }
-.core-shadow {
-  fill: var(--ink);
-}
 .core {
-  fill: #b9b1a5;
-  stroke: var(--ink);
+  fill: url(#cs-metal);
+  stroke: var(--part-edge, var(--ink));
   stroke-width: 2;
+  filter: url(#cs-lift);
+}
+.core-hatch {
+  fill: url(#cs-hatch);
+  opacity: 0.6;
+}
+html.dark .core-hatch {
+  opacity: 0.3;
 }
 .core-shine {
-  stroke: #fff;
-  stroke-width: 2;
-  stroke-linecap: round;
-  opacity: 0.4;
+  fill: url(#cs-glass);
 }
 .front-outline {
   fill: none;
   stroke: var(--ink);
   stroke-width: 7;
   stroke-linecap: round;
+}
+/* same near-black outline as the wires in the night lab */
+html.dark .front-outline {
+  stroke: #050506;
+}
+html.dark .fronts.hot {
+  filter: url(#cs-glow);
 }
 .front {
   fill: none;

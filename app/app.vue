@@ -31,6 +31,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 
 <template>
   <div class="app">
+    <CircuitDefs />
     <AppHeader />
     <LessonDrawer />
     <SearchPalette />

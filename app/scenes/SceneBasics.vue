@@ -44,7 +44,7 @@ const metrics = computed(() => [
 
 const flowOptions = computed(() => [
   { value: 'electron' as const, label: tr('electrons', 'electrones'), color: 'var(--amber)' },
-  { value: 'conventional' as const, label: tr('conventional', 'convencional'), color: '#f08a5d' },
+  { value: 'conventional' as const, label: tr('conventional', 'convencional'), color: 'var(--sky-ink)' },
 ])
 
 const volts = computed({

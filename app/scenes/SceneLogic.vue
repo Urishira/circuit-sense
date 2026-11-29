@@ -166,7 +166,6 @@ const legend = computed(() => [
       @click="toggle(k)"
       @keydown.enter.space.prevent="toggle(k)"
     >
-      <rect x="-50" y="-26" width="100" height="52" rx="14" class="t-shadow" />
       <rect x="-52" y="-28" width="100" height="52" rx="14" class="t-body" :class="{ on: s[k] }" />
       <circle :cx="s[k] ? 22 : -26" cy="-2" r="17" class="knob" />
       <text :x="s[k] ? -14 : 12" y="4" text-anchor="middle" class="t-label">{{ k.toUpperCase() }}={{ s[k] }}</text>
@@ -174,7 +173,6 @@ const legend = computed(() => [
 
     <!-- gate -->
     <g class="gate">
-      <path :d="shape" class="g-shadow" transform="translate(3 4)" />
       <path :d="shape" class="g-body" :class="{ hi: out }" />
       <path v-if="s.gate === 'XOR'" d="M350 180 Q383 230 350 280" class="g-extra" />
       <circle v-if="bubble" :cx="480" cy="230" r="8" class="g-bubble" />
@@ -198,7 +196,7 @@ const legend = computed(() => [
     <!-- truth table -->
     <Transition v-bind="fx">
       <g v-if="s.table" class="table">
-        <rect :x="T.x - 10" :y="T.y - 10" width="140" :height="38 + rows.length * T.row" rx="10" class="tb-card" />
+        <rect :x="T.x - 10" :y="T.y - 10" width="140" :height="38 + rows.length * T.row" rx="12" class="tb-card" />
         <rect ref="hl" :x="T.x - 4" :y="T.y + 28 + activeRow * T.row" width="128" :height="T.row - 4" rx="6" class="tb-hl" />
         <text :x="T.x + 20" :y="T.y + 14" text-anchor="middle" class="th">A</text>
         <text v-if="!single" :x="T.x + 60" :y="T.y + 14" text-anchor="middle" class="th">B</text>
@@ -225,14 +223,12 @@ const legend = computed(() => [
   stroke-width: 3;
   stroke-linecap: round;
 }
-.t-shadow {
-  fill: var(--ink);
-}
 .t-body {
   fill: var(--paper-2);
   stroke: var(--ink);
   stroke-width: 2;
   transition: fill 0.25s;
+  filter: url(#cs-lift);
 }
 .t-body.on {
   fill: var(--pcb);
@@ -256,15 +252,13 @@ const legend = computed(() => [
   stroke: var(--copper);
   stroke-width: 3;
 }
-.g-shadow {
-  fill: var(--ink);
-}
 .g-body {
   fill: var(--paper-3);
   stroke: var(--ink);
   stroke-width: 2.5;
   stroke-linejoin: round;
   transition: fill 0.3s;
+  filter: url(#cs-lift);
 }
 .g-body.hi {
   fill: color-mix(in oklab, var(--pcb) 70%, var(--paper-3));
@@ -292,17 +286,17 @@ const legend = computed(() => [
 :deep(.pulse) {
   stroke: var(--ink);
   stroke-width: 2;
-  filter: drop-shadow(0 0 6px rgba(80, 220, 110, 0.8));
+  filter: drop-shadow(0 0 6px var(--accent-glow));
 }
 .tb-card {
   fill: var(--paper-3);
-  stroke: var(--ink);
-  stroke-width: 1.8;
+  stroke: var(--line);
+  stroke-width: 1;
 }
 .tb-hl {
-  fill: var(--amber-soft);
-  stroke: var(--ink);
-  stroke-width: 1.5;
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 1;
 }
 .th {
   font-size: 13px;

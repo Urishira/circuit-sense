@@ -33,7 +33,7 @@ const { tr } = useLocale()
 <template>
   <g
     class="switch"
-    :class="{ clickable }"
+    :class="{ clickable, closed }"
     :transform="`translate(${x} ${y})`"
     :role="clickable ? 'button' : undefined"
     :tabindex="clickable ? 0 : undefined"
@@ -44,13 +44,15 @@ const { tr } = useLocale()
     <rect x="-58" y="-30" width="116" height="52" rx="12" class="hit" />
     <rect v-if="clickable" x="-58" y="-38" width="116" height="62" rx="12" class="hover-ring" />
     <!-- the base plate also hides the wire between the two contacts -->
-    <rect x="-52" y="-9" width="104" height="22" rx="6" class="base-shadow" />
     <rect x="-52" y="-11" width="104" height="22" rx="6" class="base" />
+    <rect x="-50" y="-9" width="100" height="8" rx="4" class="base-sheen" />
+    <rect x="-52" y="-11" width="104" height="22" rx="6" class="base-edge" />
     <circle cx="-40" cy="0" r="7" class="post" />
     <path d="M33 -9 L33 0 M47 -9 L47 0" class="clip" />
     <circle cx="40" cy="0" r="7" class="post" />
     <g ref="lever">
-      <line x1="-40" y1="0" x2="44" y2="0" class="lever" />
+      <!-- a rect (not a line) so the metal gradient has a box to fill -->
+      <rect x="-43.5" y="-3.5" width="91" height="7" rx="3.5" class="lever" />
       <circle cx="44" cy="0" r="5" class="knob" />
     </g>
     <circle cx="-40" cy="0" r="3" class="pivot" />
@@ -64,41 +66,55 @@ const { tr } = useLocale()
 }
 .hover-ring {
   fill: none;
-  stroke: var(--copper);
+  stroke: var(--accent);
   stroke-width: 2;
   stroke-dasharray: 4 5;
+  opacity: 0.55;
+  transition: opacity 0.2s;
 }
-.base-shadow {
-  fill: var(--ink);
-  transform: translate(2px, 1px);
+.clickable:hover .hover-ring,
+.clickable:focus-visible .hover-ring {
+  opacity: 1;
 }
 .base {
-  fill: #e8dcc8;
-  stroke: var(--ink);
-  stroke-width: 2;
+  fill: var(--paper-3);
+  filter: url(#cs-lift);
+}
+.base-sheen {
+  fill: url(#cs-glass);
+  opacity: 0.7;
+}
+.base-edge {
+  fill: none;
+  stroke: var(--part-edge, var(--ink));
+  stroke-width: 1.8;
 }
 .post {
-  fill: #b9b1a5;
-  stroke: var(--ink);
-  stroke-width: 2;
+  fill: url(#cs-metal);
+  stroke: var(--part-edge, var(--ink));
+  stroke-width: 1.8;
 }
 .clip {
-  stroke: var(--ink);
+  stroke: var(--part-edge, var(--ink));
   stroke-width: 3;
   stroke-linecap: round;
 }
 .lever {
-  stroke: var(--ink);
-  stroke-width: 7;
-  stroke-linecap: round;
+  fill: url(#cs-metal);
+  stroke: var(--part-edge, var(--ink));
+  stroke-width: 1.4;
 }
 .knob {
-  fill: var(--rose-ink);
-  stroke: var(--ink);
-  stroke-width: 2;
+  fill: #1b1c1f;
+  stroke: var(--part-edge, var(--ink));
+  stroke-width: 1.8;
 }
 .pivot {
-  fill: var(--paper-3);
+  fill: var(--accent);
+  transition: filter 0.2s;
+}
+html.dark .closed .pivot {
+  filter: url(#cs-glow);
 }
 .label {
   fill: var(--muted);

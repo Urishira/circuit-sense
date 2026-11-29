@@ -106,7 +106,6 @@ const BODY =
     <!-- leads -->
     <line x1="60" y1="150" x2="740" y2="150" class="lead" />
     <g :transform="`translate(400 150) scale(${SCALE})`">
-      <path :d="BODY" class="body-shadow" />
       <path :d="BODY" class="body" />
       <rect
         v-for="(b, i) in bands"
@@ -205,18 +204,15 @@ const BODY =
 
 <style scoped>
 .lead {
-  stroke: #9b958c;
+  stroke: var(--faint);
   stroke-width: 6;
   stroke-linecap: round;
-}
-.body-shadow {
-  fill: var(--ink);
-  transform: translate(0.6px, 0.8px);
 }
 .body {
   fill: #e9cfa3;
   stroke: var(--ink);
   stroke-width: 0.5;
+  filter: url(#cs-lift);
 }
 .band {
   stroke: rgba(0, 0, 0, 0.3);
@@ -277,7 +273,7 @@ const BODY =
 .sw-t {
   font-size: 13px;
   font-weight: 800;
-  fill: #1d1b18;
+  fill: #111113;
 }
 .sw-t.light {
   fill: #fff;

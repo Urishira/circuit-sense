@@ -28,7 +28,7 @@ const s = useStepState(props, { material: 'air', cable: false, picker: false })
 
 const MATS: Mat[] = [
   { id: 'air', short: 'air', label: 'air', R: Infinity, cls: 'insulator', color: 'transparent', look: 'gas' },
-  { id: 'copper', short: 'copper', label: 'copper', R: 0.01, cls: 'conductor', color: '#c8743a', look: 'free' },
+  { id: 'copper', short: 'copper', label: 'copper', R: 0.01, cls: 'conductor', color: 'var(--copper)', look: 'free' },
   { id: 'aluminium', short: 'aluminium', label: 'aluminium', R: 0.02, cls: 'conductor', color: '#c3c8cf', look: 'free' },
   { id: 'graphite', short: 'graphite', label: 'pencil graphite', R: 15, cls: 'poor', color: '#55565c', look: 'few' },
   { id: 'saltwater', short: 'salt water', label: 'salt water', R: 60, cls: 'poor', color: '#8fc3e3', look: 'ions' },
@@ -280,7 +280,7 @@ const legend = computed(() => {
     case 'ions':
     case 'body':
       return [
-        { label: tr('positive ion (+)', 'ion positivo (+)'), color: '#e5604f' },
+        { label: tr('positive ion (+)', 'ion positivo (+)'), color: 'var(--sky-ink)' },
         { label: tr('negative ion (−)', 'ion negativo (−)'), color: 'var(--sky)' },
       ]
     case 'free':
@@ -291,7 +291,7 @@ const legend = computed(() => {
       return [{ label: tr('atom', 'átomo'), color: mode.value === 'gas' ? 'var(--lilac)' : mat.value.color }]
     default:
       return [
-        { label: tr('copper', 'cobre'), color: '#c8743a' },
+        { label: tr('copper', 'cobre'), color: 'var(--copper)' },
         { label: tr('plastic', 'plástico'), color: '#3f7bd6' },
       ]
   }
@@ -329,7 +329,6 @@ const legend = computed(() => {
         class="air"
       />
       <g v-else>
-        <rect :x="SLOT.x0 + 2" :y="SLOT.y0 + 3" :width="SLOT.x1 - SLOT.x0" :height="SLOT.y1 - SLOT.y0" :rx="mat.id === 'body' ? 18 : 6" class="block-shadow" />
         <rect
           :x="SLOT.x0"
           :y="SLOT.y0"
@@ -354,7 +353,6 @@ const legend = computed(() => {
     <!-- magnifier -->
     <line x1="326" y1="289" :x2="SLOT.x0" :y2="SLOT.y0" class="cone" />
     <line x1="474" y1="289" :x2="SLOT.x1" :y2="SLOT.y0" class="cone" />
-    <circle :cx="M.x + 4" :cy="M.y + 5" :r="M.r + 4" class="mag-shadow" />
     <circle :cx="M.x" :cy="M.y" :r="M.r" class="mag-bg" :style="{ fill: magBg }" />
 
     <g :clip-path="`url(#mag${uid})`">
@@ -435,7 +433,7 @@ const legend = computed(() => {
 
 <style scoped>
 .clamp {
-  fill: #b9b1a5;
+  fill: url(#cs-metal);
   stroke: var(--ink);
   stroke-width: 2;
 }
@@ -445,13 +443,11 @@ const legend = computed(() => {
   stroke-width: 1.8;
   stroke-dasharray: 5 5;
 }
-.block-shadow {
-  fill: var(--ink);
-}
 .block {
   stroke: var(--ink);
   stroke-width: 2;
   transition: fill 0.35s;
+  filter: url(#cs-lift);
 }
 .block.glass,
 .block.saltwater {
@@ -477,12 +473,10 @@ const legend = computed(() => {
   stroke-width: 1.6;
   stroke-dasharray: 5 5;
 }
-.mag-shadow {
-  fill: var(--ink);
-}
 .mag-bg {
   stroke: none;
   transition: fill 0.4s;
+  filter: url(#cs-lift);
 }
 .mag-rim {
   fill: none;
@@ -517,12 +511,12 @@ const legend = computed(() => {
   stroke-width: 1.4;
 }
 .ion-pos {
-  fill: #e5604f;
+  fill: var(--sky-ink);
   stroke: var(--ink);
   stroke-width: 1.6;
 }
 .ion-pos-sign {
-  stroke: #fff;
+  stroke: var(--paper-3);
   stroke-width: 2.2;
   stroke-linecap: round;
 }
@@ -555,7 +549,7 @@ const legend = computed(() => {
   stroke-width: 1.6;
 }
 .strand {
-  fill: #c8743a;
+  fill: var(--copper);
   stroke: #5a2e10;
   stroke-width: 1.4;
 }

@@ -65,65 +65,76 @@ const done = (slug: string, steps: number) => (progress.value[slug] ?? -1) >= st
   position: fixed;
   inset: 0;
   z-index: 50;
-  background: rgba(29, 27, 24, 0.35);
-  backdrop-filter: blur(2px);
+  background: rgba(8, 8, 10, 0.32);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
 }
 .panel {
   position: absolute;
-  top: 10px;
-  left: 10px;
-  bottom: 10px;
-  width: min(340px, calc(100vw - 20px));
+  top: 12px;
+  left: 12px;
+  bottom: 12px;
+  width: min(360px, calc(100vw - 24px));
   overflow-y: auto;
-  padding: 16px 18px 24px;
-  background: var(--paper-2);
-  border: 1.5px solid var(--ink);
-  border-radius: var(--r-lg);
-  box-shadow: var(--shadow-hard);
+  padding: 18px 18px 26px;
+  border: 1px solid var(--glass-border);
+  border-radius: 28px;
+  background: var(--glass-strong);
+  backdrop-filter: blur(28px) saturate(1.6);
+  -webkit-backdrop-filter: blur(28px) saturate(1.6);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.12) inset, var(--shadow-hard);
+  scrollbar-width: thin;
 }
 .head {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 8px;
-}
-.chapter {
-  margin-top: 16px;
-}
-h3 {
-  font-size: 13px;
   margin-bottom: 6px;
 }
+.chapter {
+  margin-top: 18px;
+}
+h3 {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
 .num {
-  color: var(--copper);
+  color: var(--accent);
+  font-weight: 800;
 }
 ul {
   list-style: none;
   margin: 0;
   padding: 0;
-  border-left: 1.5px solid var(--line);
-  margin-left: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 li a,
 li .soon {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 6px 10px;
-  margin-left: -7px;
-  font-size: 13px;
+  padding: 8px 12px;
+  font-size: 13.5px;
   text-decoration: none;
-  border-radius: 7px;
+  border-radius: 12px;
+  transition: background 0.2s, transform 0.35s var(--ease-spring);
 }
 li a:hover {
-  background: var(--paper-3);
+  background: color-mix(in oklab, var(--ink) 7%, transparent);
+}
+li a:active {
+  transform: scale(0.98);
 }
 li a.current {
-  background: var(--pcb);
-  font-weight: 700;
-}
-html.dark li a.current {
-  color: var(--pcb-ink);
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 650;
 }
 .soon {
   color: var(--faint);
@@ -136,19 +147,19 @@ html.dark li a.current {
   padding: 0 6px;
 }
 .status {
-  width: 12px;
-  height: 12px;
+  width: 10px;
+  height: 10px;
   flex: none;
   border-radius: 50%;
-  border: 1.5px solid var(--line);
-  background: var(--paper-2);
+  border: 1.5px solid var(--faint);
 }
 .status.started {
-  border-color: var(--ink);
-  background: linear-gradient(90deg, var(--amber) 50%, var(--paper-3) 50%);
+  border-color: var(--accent);
+  background: linear-gradient(90deg, var(--accent) 50%, transparent 50%);
 }
 .status.done {
-  border-color: var(--ink);
-  background: var(--v-high);
+  border-color: var(--accent);
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent-glow);
 }
 </style>

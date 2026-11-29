@@ -72,7 +72,6 @@ const metrics = computed(() => [
       <CircuitPill :x="318" :y="330" :text="`R₂ ${fmt(s.R2, 'Ω', 2)}`" :size="11" />
     </template>
     <g v-else class="pot">
-      <rect x="383" y="96" width="34" height="288" rx="10" class="pot-shadow" />
       <rect x="381" y="94" width="34" height="288" rx="10" class="pot-body" />
       <rect x="389" y="108" width="18" height="260" rx="6" class="pot-track" />
       <path :d="`M432 ${wiperY} L416 ${wiperY - 9} L416 ${wiperY + 9} Z`" class="wiper" />
@@ -132,17 +131,16 @@ const metrics = computed(() => [
 .node {
   fill: var(--ink);
 }
-.pot-shadow {
-  fill: var(--ink);
-}
 .pot-body {
-  fill: #e9cfa3;
+  fill: var(--paper-3);
   stroke: var(--ink);
   stroke-width: 2;
+  filter: url(#cs-lift);
 }
 .pot-track {
-  fill: #6b4a2a;
-  opacity: 0.55;
+  fill: url(#cs-hatch);
+  stroke: var(--line);
+  stroke-width: 1;
 }
 .wiper {
   fill: var(--amber);

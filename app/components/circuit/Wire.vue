@@ -1,7 +1,7 @@
 <script setup lang="ts">
-/** A chunky two-tone wire: dark outline + coloured core (copper by default, or a voltage colour). */
+/** A chunky two-tone wire: dark outline + coloured core (graphite by default, or a voltage colour). */
 withDefaults(defineProps<{ d: string; color?: string; dashed?: boolean }>(), {
-  color: 'var(--copper)',
+  color: 'var(--wire)',
   dashed: false,
 })
 </script>

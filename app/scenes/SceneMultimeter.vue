@@ -297,7 +297,7 @@ function pickMode(m: string) {
     :metrics="metrics"
     :legend="[
       { label: tr('red lead', 'cable rojo'), color: '#d64535' },
-      { label: tr('black lead (COM)', 'cable negro (COM)'), color: '#2a2622' },
+      { label: tr('black lead (COM)', 'cable negro (COM)'), color: '#1a1a1c' },
     ]"
     :aria-label="tr('Digital multimeter measuring a battery, resistor and LED circuit', 'Multímetro digital midiendo un circuito con batería, resistor y LED')"
   >
@@ -412,7 +412,7 @@ function pickMode(m: string) {
   stroke: #d64535;
 }
 .lead-i.black {
-  stroke: #2a2622;
+  stroke: #1a1a1c;
 }
 .plug {
   stroke: var(--ink);
@@ -426,7 +426,7 @@ function pickMode(m: string) {
 .plug.black,
 .guard.black,
 .handle.black {
-  fill: #2a2622;
+  fill: #1a1a1c;
 }
 .guard,
 .handle {
@@ -434,13 +434,14 @@ function pickMode(m: string) {
   stroke-width: 1.5;
 }
 .needle {
-  stroke: #b9b1a5;
+  stroke: var(--faint);
   stroke-width: 3;
   stroke-linecap: round;
 }
 .flash {
-  fill: #fff2b0;
-  stroke: var(--amber);
+  fill: #fff4ea;
+  filter: url(#cs-glow);
+  stroke: var(--accent);
   stroke-width: 3;
   pointer-events: none;
 }

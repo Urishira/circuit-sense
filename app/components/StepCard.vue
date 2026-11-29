@@ -57,100 +57,124 @@ const tipIcon = { know: '💡', warn: '⚠️', myth: '🔎' }
 
 <style scoped>
 .step-card {
-  padding: 18px 20px 20px;
+  padding: 24px 24px 22px;
 }
 header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  margin-bottom: 14px;
 }
 .tag {
-  font-size: 11px;
-  font-weight: 800;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  padding: 3px 10px;
-  border-radius: 99px;
-  border: 1.5px solid var(--ink);
+  padding: 0.35em 0.85em;
+  border-radius: 999px;
 }
 h2 {
-  font-size: 22px;
-  margin: 10px 0 10px;
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: clamp(20px, 1.9vw, 26px);
+  line-height: 1.15;
+  margin-bottom: 14px;
 }
 .body {
-  font-size: 14.5px;
-  line-height: 1.75;
+  font-size: 15.5px;
+  line-height: 1.65;
+  color: var(--ink);
+}
+.body :deep(p) {
+  margin: 0 0 0.85em;
 }
 .body :deep(ul) {
-  padding-left: 1.2em;
-  margin: 0;
+  padding-left: 1.1em;
+  margin: 0.4em 0 0.9em;
 }
 .body :deep(li) {
-  margin: 4px 0;
+  margin: 0.3em 0;
+}
+.body :deep(li)::marker {
+  color: var(--accent);
 }
 .body :deep(.formula) {
-  margin: 2px 0;
+  margin: 0 0.1em;
 }
 .tip {
   display: flex;
   gap: 12px;
   margin-top: 16px;
-  padding: 12px 14px;
-  border-radius: var(--r);
-  border: 1.5px solid var(--pcb-ink);
-  background: var(--pcb-soft);
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--paper-2);
+  border: 1px solid var(--line-soft);
+  position: relative;
+  overflow: hidden;
 }
-.tip.warn,
-.tip.myth {
-  border-color: var(--rose-ink);
-  background: color-mix(in oklab, var(--rose) 45%, var(--paper-3));
+.tip::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--pcb-ink);
+}
+.tip.warn::before,
+.tip.myth::before {
+  background: var(--accent);
+}
+html.dark .tip {
+  background: #1c1e22;
+  border-color: #2a2d32;
 }
 .tip-icon {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 30px;
-  height: 30px;
-  border: 1.5px solid var(--ink);
-  border-radius: 8px;
-  background: var(--paper-3);
-  font-size: 15px;
+  font-size: 18px;
+  line-height: 1.3;
 }
 .tip-title {
+  display: block;
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
   color: var(--muted);
+  margin-bottom: 3px;
 }
 .tip p {
-  margin: 2px 0 0;
-  font-size: 13.5px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
 }
 .changes {
   margin-top: 16px;
 }
 .changes ul {
   list-style: none;
+  margin: 8px 0 0;
   padding: 0;
-  margin: 6px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 .changes li {
   display: flex;
   gap: 10px;
-  align-items: center;
-  font-size: 13px;
-  margin: 4px 0;
+  align-items: baseline;
+  font-size: 14px;
 }
 .plus {
-  display: grid;
+  display: inline-grid;
   place-items: center;
-  width: 16px;
-  height: 16px;
-  border-radius: 4px;
-  background: var(--pcb);
-  color: var(--pcb-ink);
-  font-weight: 800;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 6px;
+  font-family: var(--mono);
   font-size: 12px;
+  font-weight: 800;
+  color: var(--accent-ink);
+  background: var(--accent);
 }
 </style>

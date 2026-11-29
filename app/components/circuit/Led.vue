@@ -51,10 +51,14 @@ const domeFill = computed(() =>
     </defs>
     <circle r="80" :fill="`url(#l${uid})`" :opacity="burnt ? 0 : glow.b" class="halo" />
     <circle ref="flash" r="10" fill="#fff6c8" opacity="0" />
-    <!-- body -->
-    <circle r="25" class="shadow" />
-    <circle r="25" class="dome" :style="{ fill: domeFill }" />
-    <path d="M-12 -14 A16 16 0 0 1 2 -19" class="shine" />
+    <!-- metal leads -->
+    <rect x="-34" y="-3" width="12" height="6" rx="1.5" class="leg" />
+    <rect x="22" y="-3" width="12" height="6" rx="1.5" class="leg" />
+    <!-- body: soft lift, the lens itself glows while lit -->
+    <g class="body">
+      <circle r="25" class="dome" :class="{ lit: !burnt && glow.b > 0.12 }" :style="{ fill: domeFill }" />
+    </g>
+    <path d="M-18.71 -3.3 A19 19 0 0 1 6.5 -17.85 A40 40 0 0 0 -18.71 -3.3 Z" class="shine" />
     <!-- diode symbol (triangle points toward the cathode) -->
     <g :transform="flipped ? 'scale(-1 1)' : undefined" class="symbol">
       <path d="M-9 -10 L9 0 L-9 10 Z" />
@@ -73,20 +77,24 @@ const domeFill = computed(() =>
 .halo {
   pointer-events: none;
 }
-.shadow {
-  fill: var(--ink);
-  transform: translate(2.5px, 3px);
+.leg {
+  fill: url(#cs-metal);
+  stroke: var(--part-edge, var(--ink));
+  stroke-width: 1.4;
+}
+.body {
+  filter: url(#cs-lift);
 }
 .dome {
-  stroke: var(--ink);
+  stroke: var(--part-edge, var(--ink));
   stroke-width: 2.2;
 }
+.dome.lit {
+  filter: url(#cs-glow);
+}
 .shine {
-  fill: none;
-  stroke: #fff;
-  stroke-width: 3;
-  stroke-linecap: round;
-  opacity: 0.6;
+  fill: url(#cs-glass);
+  pointer-events: none;
 }
 .symbol path {
   fill: var(--ink);
