@@ -4,7 +4,7 @@ export type Locale = 'en' | 'es'
 export const locales: Locale[] = ['en', 'es']
 
 /**
- * Current course language. Stored in a cookie so a server render (nuxt dev / SSR) already
+ * Current page language. Stored in a cookie so a server render (nuxt dev / SSR) already
  * matches; static builds render English and switch right after mount (see plugins/locale.client.ts).
  */
 export function useLocale() {
@@ -16,9 +16,6 @@ export function useLocale() {
     cookie.value = l
   }
 
-  /** Inline translation for one-off strings, mostly in scenes: tr('Battery', 'Batería'). */
-  const tr = (en: string, es: string) => (locale.value === 'es' ? es : en)
-
   /** Shared UI strings. `{name}` placeholders are filled from `params`. */
   function t(key: UiKey, params?: Record<string, string | number>) {
     let s: string = ui[locale.value][key] ?? ui.en[key]
@@ -26,5 +23,5 @@ export function useLocale() {
     return s
   }
 
-  return { locale, setLocale, tr, t }
+  return { locale, setLocale, t }
 }

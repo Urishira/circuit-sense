@@ -1,34 +1,17 @@
 <script setup lang="ts">
 import gsap from 'gsap'
-import { isLesson } from '~/data/lessons'
 
 const { t } = useLocale()
-const { chapters, allLessons } = useCourse()
 useHead(() => ({ title: t('meta.homeTitle') }))
 
 /** The headline is set as two lines, split on "|". */
 const lines = computed(() => t('home.headline').split('|'))
 
-const { progress } = useProgress()
+const features = ['live', 'steps', 'bilingual'] as const
+const chapters = ['01', '02', '03', '04', '05'] as const
+
 const root = ref<HTMLElement | null>(null)
 const powered = ref(false)
-
-const resume = computed(() => {
-  const started = allLessons.value.filter((l) => progress.value[l.slug] !== undefined)
-  const unfinished = started.find((l) => (progress.value[l.slug] ?? 0) < l.steps.length - 1)
-  if (unfinished) return { lesson: unfinished, step: (progress.value[unfinished.slug] ?? 0) + 1 }
-  return null
-})
-
-const done = (slug: string, steps: number) => (progress.value[slug] ?? -1) >= steps - 1
-const chapterPct = (c: (typeof chapters.value)[number]) => {
-  const ls = c.lessons.filter(isLesson)
-  const total = ls.reduce((n, l) => n + l.steps.length, 0)
-  const got = ls.reduce((n, l) => n + Math.min(l.steps.length, (progress.value[l.slug] ?? -1) + 1), 0)
-  return Math.round((got / Math.max(1, total)) * 100)
-}
-
-const scrollToFlow = () => document.getElementById('course')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 
 let ctx: gsap.Context | undefined
 onMounted(() => {
@@ -39,8 +22,9 @@ onMounted(() => {
   ctx = gsap.context(() => {
     gsap
       .timeline({ defaults: { ease: 'expo.out' } })
-      .from('.hero h1 .line', { yPercent: 70, opacity: 0, rotateX: -40, stagger: 0.12, duration: 1.2 })
-      .from('.hero .lede, .hero .cta, .hero .power', { y: 24, opacity: 0, stagger: 0.08, duration: 0.9 }, '-=0.8')
+      .from('.hero .badge', { y: 16, opacity: 0, duration: 0.8 })
+      .from('.hero h1 .line', { yPercent: 70, opacity: 0, rotateX: -40, stagger: 0.12, duration: 1.2 }, '-=0.6')
+      .from('.hero .lede, .hero .waitlist, .hero .power', { y: 24, opacity: 0, stagger: 0.08, duration: 0.9 }, '-=0.8')
 
     const io = new IntersectionObserver(
       (entries) =>
@@ -51,7 +35,7 @@ onMounted(() => {
         }),
       { threshold: 0.15 },
     )
-    root.value!.querySelectorAll('.chapter, .foot').forEach((el) => io.observe(el))
+    root.value!.querySelectorAll('.section, .foot').forEach((el) => io.observe(el))
   }, root.value!)
 })
 onBeforeUnmount(() => ctx?.revert())
@@ -62,17 +46,12 @@ onBeforeUnmount(() => ctx?.revert())
     <section class="hero">
       <ClientOnly><HeroArt :powered="powered" /></ClientOnly>
       <div class="copy">
+        <p class="badge"><span class="pulse" aria-hidden="true" />{{ t('home.badge') }}</p>
         <h1 :aria-label="lines.join(' ')">
           <span v-for="(l, i) in lines" :key="i" class="line" aria-hidden="true">{{ l }}</span>
         </h1>
         <p class="lede">{{ t('home.lede') }}</p>
-        <div class="cta">
-          <NuxtLink v-if="resume" class="btn primary" :to="`/learn/${resume.lesson.slug}/${resume.step}`">
-            {{ t('home.continue', { title: resume.lesson.title }) }}
-          </NuxtLink>
-          <NuxtLink v-else class="btn primary" to="/learn/atoms/1">{{ t('home.start') }}</NuxtLink>
-          <button class="btn" @click="scrollToFlow">{{ t('home.browse') }}</button>
-        </div>
+        <WaitlistForm source="hero" />
         <div class="power">
           <span class="p-label">{{ t('home.power') }}</span>
           <button class="knob" :class="{ on: powered }" :aria-pressed="powered" :aria-label="t('home.power')" @click="powered = !powered">
@@ -80,42 +59,40 @@ onBeforeUnmount(() => ctx?.revert())
           </button>
           <span class="p-state"><b :class="{ lit: powered }">{{ t('home.on') }}</b> <b :class="{ lit: !powered }">{{ t('home.off') }}</b></span>
         </div>
-        <p class="p-hint">{{ t('home.powerHint') }}</p>
       </div>
     </section>
 
-    <div id="course" class="course">
-      <CourseFlow />
+    <section class="section features" :aria-label="t('home.featuresLabel')">
+      <article v-for="(f, i) in features" :key="f" class="feature panel reveal">
+        <span class="f-icon" aria-hidden="true">
+          <svg v-if="i === 0" viewBox="0 0 32 32"><circle cx="9" cy="16" r="4" /><path d="M13 16h6M23 10v12M27 13v6" /><path d="M5 26h22" class="hot" /></svg>
+          <svg v-else-if="i === 1" viewBox="0 0 32 32"><path d="M5 25h6v-6h6v-6h6V7h4" /><circle cx="27" cy="7" r="2.5" class="hot-fill" /></svg>
+          <svg v-else viewBox="0 0 32 32"><rect x="4" y="7" width="14" height="11" rx="3" /><rect x="14" y="14" width="14" height="11" rx="3" class="hot" /><path d="M8 12.5h6M18 19.5h6" /></svg>
+        </span>
+        <h2 class="instrument">{{ t(`feature.${f}.title`) }}</h2>
+        <p>{{ t(`feature.${f}.body`) }}</p>
+      </article>
+    </section>
 
-      <section class="chapters">
-        <article v-for="c in chapters" :id="`ch-${c.id}`" :key="c.id" class="chapter panel">
-          <header class="reveal">
-            <span class="num">{{ c.id }}</span>
-            <div class="head-txt">
-              <h2 class="instrument">{{ c.title }}</h2>
-              <p>{{ c.blurb }}</p>
-            </div>
-            <span class="pct" :style="{ '--p': chapterPct(c) }"><span>{{ chapterPct(c) }}%</span></span>
-          </header>
-          <ol>
-            <li v-for="l in c.lessons" :key="l.slug" class="reveal">
-              <NuxtLink v-if="isLesson(l)" :to="`/learn/${l.slug}/1`" class="lesson-card">
-                <span class="state" :class="{ done: done(l.slug, l.steps.length), started: progress[l.slug] !== undefined }" />
-                <span class="t">{{ l.title }}</span>
-                <span class="meta">{{ t('home.meta', { minutes: l.minutes, steps: l.steps.length, level: t(`level.${l.level}`) }) }}</span>
-                <span class="d">{{ l.summary }}</span>
-                <span class="go" aria-hidden="true">→</span>
-              </NuxtLink>
-              <div v-else class="lesson-card soon">
-                <span class="state" />
-                <span class="t">{{ l.title }}</span>
-                <span class="meta">{{ t('home.soon') }}</span>
-              </div>
-            </li>
-          </ol>
-        </article>
-      </section>
-    </div>
+    <section class="section outline panel">
+      <header class="reveal">
+        <p class="eyebrow">{{ t('outline.eyebrow') }}</p>
+        <h2 class="instrument">{{ t('outline.title') }}</h2>
+      </header>
+      <ol>
+        <li v-for="c in chapters" :key="c" class="reveal">
+          <span class="num">{{ c }}</span>
+          <span class="c-t">{{ t(`chapter.${c}.title`) }}</span>
+          <span class="c-d">{{ t(`chapter.${c}.blurb`) }}</span>
+        </li>
+      </ol>
+    </section>
+
+    <section id="join" class="section join panel">
+      <h2 class="instrument reveal">{{ t('join.title') }}</h2>
+      <p class="reveal">{{ t('join.body') }}</p>
+      <div class="reveal"><WaitlistForm source="footer" /></div>
+    </section>
 
     <footer class="foot">
       <p class="wordmark reveal" aria-hidden="true">Circuit Sense</p>
@@ -147,6 +124,39 @@ onBeforeUnmount(() => ctx?.revert())
   align-items: center;
   text-align: center;
   max-width: 1100px;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 22px;
+  padding: 7px 14px;
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  background: var(--glass);
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow: var(--shadow-btn);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.pulse {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 0 var(--accent-glow);
+  animation: pulse 2s infinite;
+}
+@keyframes pulse {
+  70% {
+    box-shadow: 0 0 0 9px transparent;
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
 }
 h1 {
   display: flex;
@@ -182,7 +192,7 @@ h1 {
 }
 .lede {
   max-width: 54ch;
-  margin: 34px 0 0;
+  margin: 34px 0 26px;
   font-size: 17px;
   line-height: 1.6;
   color: var(--ink-2);
@@ -191,22 +201,11 @@ h1 {
   background: color-mix(in oklab, var(--paper) 72%, transparent);
   backdrop-filter: blur(6px);
 }
-.cta {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-  justify-content: center;
-  margin-top: 26px;
-}
-.cta .btn {
-  font-size: 15px;
-  padding: 0.85em 1.4em;
-}
 .power {
   display: flex;
   align-items: center;
   gap: 14px;
-  margin-top: 34px;
+  margin-top: 22px;
   padding: 8px 18px 8px 20px;
   border-radius: 999px;
   border: 1px solid var(--glass-border);
@@ -253,178 +252,132 @@ h1 {
   color: var(--accent);
   box-shadow: 0 0 0 5px color-mix(in oklab, var(--accent) 30%, transparent), 0 0 34px -4px var(--accent-glow);
 }
-.p-hint {
-  margin: 10px 0 0;
-  padding: 3px 10px;
-  border-radius: 8px;
-  font-size: 12.5px;
-  color: var(--muted);
-  background: color-mix(in oklab, var(--paper) 72%, transparent);
-  backdrop-filter: blur(6px);
-}
 
-/* ── course: flow panel + chapters ── */
-.course {
+/* ── sections ── */
+.section {
   max-width: 1320px;
-  margin: 0 auto;
-  padding: 40px 20px 0;
-  scroll-margin-top: 80px;
-  display: flex;
-  flex-direction: column;
+  margin: 18px auto 0;
+  padding-left: 20px;
+  padding-right: 20px;
+}
+.section.panel {
+  width: calc(100% - 40px);
+  padding: 34px;
+}
+.features {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 18px;
+  margin-top: 40px;
 }
-.chapters {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
+.feature {
+  padding: 26px;
 }
-.chapter {
-  padding: 22px;
-  scroll-margin-top: 90px;
-}
-.chapter:first-child {
-  grid-column: 1 / -1;
-}
-.chapter:first-child ol {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-}
-.chapter header {
-  display: flex;
-  gap: 16px;
-  align-items: center;
-  margin-bottom: 16px;
-}
-.num {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 48px;
-  height: 48px;
-  font-family: var(--display);
-  font-weight: 800;
-  font-size: 16px;
-  border-radius: 14px;
-  background: var(--ink);
-  color: var(--paper);
-}
-.head-txt {
-  flex: 1;
-  min-width: 0;
-}
-.head-txt h2 {
-  font-size: 24px;
-}
-.head-txt p {
-  margin: 4px 0 0;
-  font-size: 13px;
-  color: var(--muted);
-}
-/* chapter progress ring, like the charging gauge */
-.pct {
-  --p: 0;
-  flex: none;
+.f-icon {
   display: grid;
   place-items: center;
   width: 52px;
   height: 52px;
-  border-radius: 50%;
-  background: conic-gradient(var(--accent) calc(var(--p) * 1%), var(--line-soft) 0);
+  margin-bottom: 18px;
+  border-radius: 14px;
+  background: var(--ink);
+  color: var(--paper);
 }
-.pct span {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  background: var(--card);
-  font-family: var(--mono);
-  font-size: 11px;
-  font-weight: 700;
+.f-icon svg {
+  width: 30px;
+  height: 30px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
-:global(html.dark .home .pct span) {
-  background: #16181b;
+.f-icon .hot {
+  stroke: var(--accent);
 }
-ol {
+.f-icon .hot-fill {
+  fill: var(--accent);
+  stroke: none;
+}
+.feature h2 {
+  font-size: 22px;
+}
+.feature p {
+  margin: 10px 0 0;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+
+.outline header {
+  margin-bottom: 22px;
+}
+.outline h2,
+.join h2 {
+  font-size: clamp(24px, 3.4vw, 36px);
+}
+.outline ol {
   list-style: none;
-  padding: 0;
   margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+.outline li {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-}
-.lesson-card {
-  position: relative;
-  display: grid;
-  grid-template-columns: 14px 1fr auto;
-  column-gap: 12px;
-  row-gap: 3px;
-  height: 100%;
-  padding: 13px 16px;
+  gap: 6px;
+  padding: 16px;
   border: 1px solid var(--line-soft);
   border-radius: 16px;
   background: var(--paper-3);
-  text-decoration: none;
-  transition: border-color 0.25s, transform 0.4s var(--ease-spring), box-shadow 0.3s, background 0.25s;
 }
-:global(html.dark .home .lesson-card) {
+:global(html.dark .home .outline li) {
   background: #1b1d21;
 }
-a.lesson-card:hover {
-  border-color: var(--ink);
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-hard);
+.num {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 6px;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 14px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--paper);
 }
-a.lesson-card:active {
-  transform: scale(0.985);
-}
-.state {
-  grid-row: 1 / span 3;
-  margin-top: 5px;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  border: 1.5px solid var(--faint);
-}
-.state.started {
-  border-color: var(--accent);
-  background: linear-gradient(90deg, var(--accent) 50%, transparent 50%);
-}
-.state.done {
-  border-color: var(--accent);
-  background: var(--accent);
-  box-shadow: 0 0 10px var(--accent-glow);
-}
-.t {
-  grid-column: 2;
+.c-t {
   font-weight: 650;
   font-size: 15px;
 }
-.meta {
-  grid-column: 2;
-  font-family: var(--mono);
-  font-size: 11px;
+.c-d {
+  font-size: 13px;
+  line-height: 1.5;
   color: var(--muted);
 }
-.d {
-  grid-column: 2;
-  font-size: 13px;
+
+.join {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding-top: 48px !important;
+  padding-bottom: 40px !important;
+  scroll-margin-top: 90px;
+}
+.join > p {
+  max-width: 48ch;
+  margin: 12px 0 24px;
   color: var(--ink-2);
-  line-height: 1.5;
+  line-height: 1.6;
 }
-.go {
-  grid-column: 3;
-  grid-row: 1;
-  color: var(--faint);
-  transition: transform 0.35s var(--ease-spring), color 0.25s;
-}
-a.lesson-card:hover .go {
-  color: var(--accent);
-  transform: translateX(4px);
-}
-.soon {
-  opacity: 0.6;
-  border-style: dashed;
+.join > div {
+  display: flex;
+  justify-content: center;
+  width: 100%;
 }
 
 /* ── footer: the name returns at full width ── */
@@ -452,8 +405,13 @@ a.lesson-card:hover .go {
   color: var(--muted);
 }
 
+@media (max-width: 1000px) {
+  .outline ol {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 @media (max-width: 900px) {
-  .chapters {
+  .features {
     grid-template-columns: 1fr;
   }
   .hero {
@@ -468,6 +426,17 @@ a.lesson-card:hover .go {
   .power {
     gap: 10px;
     padding: 6px 14px;
+  }
+  .section.panel {
+    padding: 24px;
+  }
+  .outline ol {
+    grid-template-columns: 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pulse {
+    animation: none;
   }
 }
 </style>

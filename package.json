@@ -2,7 +2,7 @@
   "name": "circuit-sense",
   "private": true,
   "type": "module",
-  "description": "Circuit Sense — an interactive electronics course built with Nuxt, GSAP and SVG",
+  "description": "Circuit Sense — landing page and waitlist for an interactive electronics course, built with Nuxt, GSAP and SVG",
   "engines": {
     "node": ">=22.22.0"
   },

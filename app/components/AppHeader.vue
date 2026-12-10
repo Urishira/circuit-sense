@@ -1,6 +1,4 @@
 <script setup lang="ts">
-const drawer = useState('drawer-open', () => false)
-const search = useState('search-open', () => false)
 const { dark, toggle } = useTheme()
 const { locale, setLocale, t } = useLocale()
 
@@ -21,19 +19,8 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
         <span class="word">Circuit<b>Sense</b></span>
       </NuxtLink>
 
-      <nav class="nav" :aria-label="t('header.menu')">
-        <button class="link" @click="drawer = true">
-          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
-          <span class="link-t">{{ t('header.course') }}</span>
-        </button>
-        <button class="search" @click="search = true">
-          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2" /><path d="M16 16l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
-          <span class="ph">{{ t('header.search') }}</span>
-          <span class="kbd">Ctrl K</span>
-        </button>
-      </nav>
-
       <div class="right">
+        <a href="#join" class="join-btn">{{ t('header.join') }}</a>
         <div class="lang" role="group" :aria-label="t('header.lang')">
           <span class="thumb" :class="locale" aria-hidden="true" />
           <button :class="{ on: locale === 'en' }" :aria-pressed="locale === 'en'" lang="en" @click="setLocale('en')">EN</button>
@@ -61,7 +48,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
   max-width: 1440px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: auto 1fr;
   align-items: center;
   gap: 16px;
   padding: 8px 8px 8px 16px;
@@ -96,52 +83,27 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
   color: var(--accent);
   margin-left: 0.35em;
 }
-.nav {
+.join-btn {
   display: flex;
   align-items: center;
-  gap: 6px;
-}
-.link,
-.search {
-  display: flex;
-  align-items: center;
-  gap: 8px;
   height: 38px;
-  padding: 0 14px;
-  border: 1px solid transparent;
+  padding: 0 16px;
   border-radius: 999px;
-  background: transparent;
+  background: var(--ink);
+  color: var(--paper);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  cursor: pointer;
-  transition: background 0.25s, border-color 0.25s, transform 0.35s var(--ease-spring);
+  text-decoration: none;
+  transition: background 0.25s, transform 0.35s var(--ease-spring);
 }
-.link:hover {
-  background: var(--paper-3);
+.join-btn:hover {
+  background: var(--accent);
+  color: var(--accent-ink);
 }
-.link:active,
-.search:active {
+.join-btn:active {
   transform: scale(0.96);
-}
-.search {
-  min-width: 260px;
-  color: var(--muted);
-  border-color: var(--line);
-  background: color-mix(in oklab, var(--paper-3) 70%, transparent);
-  text-transform: none;
-  letter-spacing: 0;
-  font-weight: 500;
-  font-size: 13px;
-}
-.search:hover {
-  border-color: var(--ink);
-  color: var(--ink);
-}
-.ph {
-  flex: 1;
-  text-align: left;
 }
 .right {
   display: flex;
@@ -203,15 +165,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
   transform: rotate(90deg) scale(0.6);
   opacity: 0;
 }
-@media (max-width: 820px) {
-  .bar {
-    grid-template-columns: auto 1fr auto;
-  }
-  .search {
-    min-width: 0;
-  }
-  .ph,
-  .search .kbd,
+@media (max-width: 560px) {
   .word {
     display: none;
   }
@@ -224,11 +178,8 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
     gap: 6px;
     padding: 6px;
   }
-  .link {
-    padding: 0 10px;
-  }
-  .link-t {
-    display: none;
+  .join-btn {
+    padding: 0 12px;
   }
   .lang button {
     width: 32px;

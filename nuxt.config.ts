@@ -3,8 +3,13 @@ export default defineNuxtConfig({
   compatibilityDate: '2026-11-01',
   devtools: { enabled: false },
   css: ['~/assets/css/main.css'],
+  runtimeConfig: {
+    public: {
+      // Where the waitlist form POSTs { email, lang, source }. Set NUXT_PUBLIC_WAITLIST_ENDPOINT at build time.
+      waitlistEndpoint: '',
+    },
+  },
   app: {
-    pageTransition: { name: 'page', mode: 'out-in' },
     head: {
       title: 'Circuit Sense — electronics, interactively',
       htmlAttrs: { lang: 'en' },
@@ -14,7 +19,7 @@ export default defineNuxtConfig({
         { name: 'theme-color', content: '#e4e3df', media: '(prefers-color-scheme: light)' },
         {
           name: 'description',
-          content: 'Learn electronics step by step with interactive circuits: voltage, current, Ohm\'s law, LEDs, capacitors, transistors and logic.',
+          content: 'Circuit Sense is an interactive electronics course on its way. Join the waitlist.',
         },
       ],
       link: [
